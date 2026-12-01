@@ -5,7 +5,7 @@ import { orbitBasis } from './orbitCamera.ts';
 const picture: Picture = {
   camera: orbitBasis(0.72, 0.42, 4.1), width: 2520, height: 1575, shift: [0, 0.12], focal: 1.6,
   offset: [160, 160, 160], threshold: 20, trail: new Float32Array(16).fill(20), samples: 2,
-  carve: [0, 0, 1, 0], filterK: 6, options: { sun: true, colorBy: 'both', glow: false }, volume: 3, program: 'variant',
+  carve: [0, 0, 1, 0], sun: null, filterK: 6, options: { sun: true, colorBy: 'both', glow: false }, volume: 3, program: 'variant',
 };
 
 describe('pictureKey', () => {
@@ -13,7 +13,7 @@ describe('pictureKey', () => {
     const changed: Partial<Picture>[] = [
       { camera: orbitBasis(0.7201, 0.42, 4.1) }, { width: 2519 }, { shift: [0, 0.13] }, { focal: 1.61 },
       { offset: [160.5, 160, 160] }, { threshold: 20.01 }, { trail: new Float32Array(16).fill(20).fill(21, 15) },
-      { samples: 4 }, { carve: [0, 0, 1, 0.6] }, { filterK: 5 }, { options: { sun: false, colorBy: 'both', glow: false } },
+      { samples: 4 }, { carve: [0, 0, 1, 0.6] }, { sun: [0, 1, 0] }, { filterK: 5 }, { options: { sun: false, colorBy: 'both', glow: false } },
       { volume: 4 }, { program: 'generic' },
     ];
     const keys = new Set([pictureKey(picture), ...changed.map(c => pictureKey({ ...picture, ...c }))]);

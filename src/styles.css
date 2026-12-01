@@ -1,26 +1,62 @@
 @import './base.css';
 
 /* Cards over the cube let it show through. */
-.hero .card, .nav__card { background: var(--card-glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+.hero .card, .nav__glass, .nav__menu { background: var(--card-glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
 
 /* ---------- nav ---------- */
 
+/* One card: brand and links along the top lane, and the project tabs on a curve rising from a
+   second lane into the first (navLayout.ts places them, sets the card's height and draws its
+   outline: glass clipped to it, an outline and a shadow). "Main menu" sits under it. */
 .nav { position: absolute; top: 20px; left: 0; right: 0; z-index: 5; }
-.nav__card { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 16px; border-radius: 999px; transition: background-color 0.5s; }
-.nav__brand { display: flex; align-items: center; gap: 10px; }
+.nav__card { --lane: 56px; position: relative; height: var(--lane); }
+.nav__glass, .nav__shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.nav__glass { transition: background-color 0.5s; }
+.nav__shadow { fill: #000; }
+.nav__outline { fill: none; stroke: var(--card-border); stroke-width: 1; }
+/* Red as the "what is this" brace (see index.html's gradient). */
+.nav__accent { fill: none; stroke-width: 2; stroke-linecap: round; }
+.nav__brand { position: absolute; left: 16px; top: 0; height: var(--lane); display: flex; align-items: center; gap: 10px; }
 .nav__brand img:first-child { width: 26px; height: auto; }
 .nav__word { width: 104px; height: auto; }
+.nav__tray { position: absolute; right: 8px; top: 0; height: var(--lane); display: flex; align-items: center; gap: 8px; }
 .nav nav { display: flex; gap: 4px; font-size: 14px; }
 .nav nav a { white-space: nowrap; padding: 10px 16px; border-radius: 999px; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
 .nav nav a:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
 .nav__linkedin { border-radius: 999px; }
 .nav__linkedin svg { width: 16px; height: 16px; }
 
+/* Its own pill under the card; it drops in and fades, and goes back up as it leaves. */
+.nav__menu {
+  display: block; margin-top: 10px;
+  white-space: nowrap; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--card-border); box-shadow: var(--shadow);
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  transition: background-color 0.2s, opacity 0.3s var(--ease), translate 0.35s var(--ease), display 0.35s allow-discrete;
+}
+.nav__menu:hover { background: rgba(58, 58, 64, 0.8); }
+.nav__menu[hidden] { display: none; opacity: 0; translate: 0 -10px; }
+@starting-style { .nav__menu:not([hidden]) { opacity: 0; translate: 0 -10px; } }
+/* "Main menu" at a project, "See source code" at the whole cube: one pill's place, so they trade
+   places rather than stack while one leaves and the other arrives. */
+.nav__pills { display: grid; justify-items: start; pointer-events: none; } /* over the cube: only the pills take clicks */
+.nav__pills > * { grid-area: 1 / 1; pointer-events: auto; }
+.nav__source::after { content: '\00a0↗'; color: var(--accent-ink); }
+
 /* Project tabs: a marker slides under the open one. */
-.tabs { position: relative; display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; }
-.tabs__label { padding: 0 10px 0 4px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tabs { position: absolute; inset: 0; font-size: 13px; pointer-events: none; }
+/* Each one placed and turned along the curve by navLayout.ts. */
+.tabs > * { position: absolute; left: 0; top: 0; transform-origin: center; white-space: nowrap; }
+.tabs > :not(.tabs__marker) { pointer-events: auto; }
+/* Group headings, not tabs: dimmer, each with a colon, and a short rule where a new group starts. */
+.tabs__label { padding: 9px 2px 9px 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); cursor: default; }
+.tabs__label::after { content: ':'; }
+.tabs__label--group { padding-left: 14px; }
+.tabs__label--group::before {
+  content: ''; display: inline-block; width: 1px; height: 14px; margin-right: 14px; vertical-align: -3px;
+  background: var(--card-border-hover);
+}
 .tabs__tab {
-  position: relative; z-index: 1; flex: none; padding: 9px 13px; border: 0; border-radius: 999px; background: none;
+  z-index: 1; padding: 9px 13px; border: 0; border-radius: 999px; background: none;
   color: var(--muted); white-space: nowrap; cursor: pointer; transition: color 0.2s;
 }
 .tabs__tab:hover, .tabs__tab[aria-pressed='true'] { color: var(--ink); }
@@ -32,24 +68,21 @@
 }
 .tabs__marker.is-shown { opacity: 1; }
 
-@media (max-width: 960px) {
-  /* The tabs take a row of their own under the brand, and wrap when that is too narrow. */
-  .nav__card { flex-wrap: wrap; border-radius: 24px; padding: 8px 16px 6px; }
-  .tabs { order: 3; flex: 0 0 100%; flex-wrap: wrap; margin-left: -8px; }
-  .tabs__label { padding-left: 13px; }
-}
 @media (max-width: 720px) {
-  /* Phones: the project list below the cube takes the tabs' place, so the header stays one row. */
+  /* Phones: the project list below the cube takes the tabs' place, so the header is one lane. */
   .nav { top: 12px; }
-  .nav__card { flex-wrap: nowrap; gap: 4px; border-radius: 999px; padding: 6px 6px 6px 14px; }
+  .nav__card { --lane: 52px; }
+  .nav__brand { left: 14px; }
+  .nav__tray { right: 6px; gap: 0; }
   .tabs { display: none; }
-  .nav nav { margin-left: auto; gap: 0; }
+  .nav nav { gap: 0; }
   .nav nav a { padding: 10px 10px; }
+  .nav__menu { padding: 10px 14px; }
   .nav__aside { display: none; }
 }
 @media (max-width: 380px) { .nav__word { width: 84px; } }
 /* At a project the voxels run under the header, so it lets less through. */
-body:has(.hero.is-touring) .nav__card { background: rgba(30, 30, 33, 0.92); }
+body:has(.hero.is-touring) .nav__glass { background: rgba(30, 30, 33, 0.92); }
 
 /* ---------- small controls ---------- */
 
@@ -100,6 +133,10 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .id-card__head h1 { flex: none; width: min-content; }
 /* Same monospace as the contact email; sized so the 12 characters stay on one line in the card. */
 .id-card h1 { font-family: var(--mono); font-size: clamp(34px, 4vw, 56px); line-height: 0.95; font-weight: 500; letter-spacing: -0.04em; margin-left: -0.04em; }
+/* Drawn as voxels (voxelName.ts) on a canvas over it; the text stays for screen readers and search. */
+.id-card h1 { position: relative; }
+.id-card h1.has-voxels { color: transparent; cursor: pointer; user-select: none; -webkit-user-select: none; } /* clicks break it, so a double click mustn't select the hidden text */
+.voxel-name { position: absolute; pointer-events: none; }
 .id-card__sub { max-width: 240px; color: var(--muted); font-size: 15px; }
 .id-card__sub a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 0.2s; }
 .id-card__sub a:hover { color: var(--ink); }
@@ -121,6 +158,13 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .sim-card__readout { margin-top: 4px; font-size: 12px; color: var(--muted); }
 .sim-card__readout span { white-space: nowrap; }
 .sim-card__readout b { color: var(--ink); font-weight: 500; }
+/* The download line: a cube still on its way, or the connection it's waiting for. */
+.sim-card__net { margin-top: 2px; font-size: 11px; color: var(--faint); }
+.sim-card__net.is-trouble { color: var(--muted); }
+.sim-card__retry, .loader__retry {
+  font: inherit; color: var(--accent-ink); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px;
+}
 .sim-card__actions { display: flex; gap: 6px; }
 .sim-card__settings {
   display: grid; gap: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
@@ -182,10 +226,10 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 
 
 .hint {
-  position: absolute; left: 50%; top: 96px; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 148px; transform: translateX(-50%); /* under the header's tray */
   font-size: 11px; color: var(--faint); letter-spacing: 0.06em; pointer-events: none; white-space: nowrap;
   transition: opacity 0.6s;
-  animation: hint-in 1s 2.5s var(--ease) both;
+  animation: hint-in 1s 2.5s var(--ease) backwards;
 }
 @keyframes hint-in { from { opacity: 0; } }
 
@@ -239,7 +283,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   background: var(--card-glass); border: 1px solid var(--card-border); box-shadow: var(--shadow);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   transition: opacity 0.6s var(--ease) 0.15s, transform 0.6s var(--ease) 0.15s;
-  animation: enter 0.8s var(--ease) both;
+  animation: enter 0.8s var(--ease) backwards;
 }
 .loader.is-done { opacity: 0; transform: translate(-50%, calc(-50% - 8px)); }
 .loader__row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
@@ -251,6 +295,25 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 }
 .loader__detail { margin-top: 8px; font-size: 11px; color: var(--faint); }
 .loader.is-failed .loader__fill { background: var(--faint); box-shadow: none; }
+.loader__retry { display: block; margin-top: 8px; font-size: 12px; pointer-events: auto; }
+
+/* ---------- live views ---------- */
+
+/* The live model and its shadow sit over the cube canvas. The dive controls the frame's opacity. */
+.live-host { position: absolute; inset: 0; pointer-events: none; }
+.live {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent;
+  opacity: 0; visibility: hidden;
+}
+.live.is-shown { pointer-events: auto; }
+/* Where the model sits, between the project's panels. */
+.rig__live { width: 100%; height: min(58svh, 540px); }
+/* Its explainer has a card of its own, so the project's panels make way while it's open. */
+.stage { transition: opacity 0.3s var(--ease); }
+.hero.is-explaining .stage { opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease), visibility 0s 0.3s; }
+/* `.rig.is-active` sets visibility back to visible, so the invisible panels would still sit over the
+   frame and take the explainer's clicks: hide the rig itself too. */
+.hero.is-explaining .stage .rig { visibility: hidden; transition: visibility 0s 0.3s; }
 
 /* ---------- project panels ---------- */
 
@@ -287,11 +350,12 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 /* A card's back, shown over its face once the camera is behind the rig. Seen from behind the card
    is mirrored, so the back is mirrored too, and reads the right way round. */
 .card-back {
-  position: absolute; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center;
+  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 10px; padding: 12px; border-radius: inherit; background: #18181b; color: var(--muted); text-align: center;
   transform: scaleX(-1); cursor: default;
+  opacity: 0; visibility: hidden; transition: opacity 0.25s var(--ease), visibility 0s 0.25s;
 }
-.stage.is-behind .rig.is-active .card-back { display: flex; }
+.stage.is-behind .rig.is-active .card-back { opacity: 1; visibility: visible; transition: opacity 0.25s var(--ease); }
 .card-back svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .card-back .card-back__eye { fill: currentColor; stroke: none; }
 .card-back__text { font: 500 15px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--soft); }
@@ -311,7 +375,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .panel__tagline { margin-top: 10px; font-size: 15px; line-height: 1.35; }
 .panel__summary { margin-top: 12px; font-size: 13.5px; line-height: 1.55; color: var(--soft); }
 .panel__links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
-.panel__link { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--card-border-hover); transition: border-color 0.2s, background-color 0.2s; }
+.panel__link { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--card-border-hover); background: none; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
 .panel__link::after { content: ' ↗'; color: var(--accent-ink); }
 .panel__link--page::after { content: ' →'; }
 .panel__link:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); }
@@ -366,6 +430,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .stage--flat .rig.is-active { display: grid; }
 .stage--flat .rig :is(.panel, .shot) { transform: none !important; }
 .stage--flat .shot { cursor: default; }
+.stage--flat .panel__link--explain { display: none; } /* no cube, so no live view to explain in */
 
 @media (max-width: 720px) {
   /* Phones: the cube fills the screen at a station (see .hero.is-touring below). The screenshots
@@ -379,6 +444,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   }
   .panel--facts { display: none; }
   .rig__shots { grid-row: 1; align-self: center; }
+  .rig__live { height: min(46svh, 420px); }
   .shot img { max-height: min(240px, 28svh); }
   .shot + .shot { right: 0; bottom: -12%; width: 36%; }
   .shot + .shot + .shot { left: 0; top: -12%; }
@@ -406,7 +472,13 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   .stage--flat .panel--facts { display: block; }
   .stage--flat .rig__shots { order: 1; gap: 12px; }
   .stage--flat .shot + .shot { position: static; width: auto; }
+  /* Out of the layout once its cards have faded (see .hero__inner > *), and back in before they
+     fade in again: from below, as they left, once there has been a project to come back from. */
+  .hero__inner { transition: display 0.45s allow-discrete; }
   .hero.is-touring .hero__inner { display: none; }
+  @starting-style {
+    .hero.has-toured:not(.is-touring) .hero__inner > * { opacity: 0; transform: translateY(20px); }
+  }
 }
 
 @media (max-width: 720px) {
@@ -435,6 +507,8 @@ h2 { font-size: 12px; font-family: var(--mono); font-weight: 400; color: var(--f
 /* ---------- project list ---------- */
 
 .work { padding: 96px 0 72px; scroll-margin-top: 16px; }
+.work--mechanical { padding-top: 0; }
+.work--mechanical .work__intro { margin-bottom: 32px; }
 .work__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 48px; margin-bottom: 32px; }
 .work__intro { display: grid; gap: 12px; max-width: 560px; }
 
@@ -525,7 +599,10 @@ a.pill--page::after { content: '\00a0→'; }
 
 /* ---------- entrance (once, on load) ---------- */
 
-[data-enter] { animation: enter 1s var(--ease) both; }
+/* Backwards only: filled forwards, a finished entrance would keep holding opacity and transform, and
+   the cards' own transitions (stepping aside at a project) would jump instead. The same goes for the
+   loader and the hint above. */
+[data-enter] { animation: enter 1s var(--ease) backwards; }
 .sim-card[data-enter] { animation-delay: 0.15s; }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } }
 

@@ -7,6 +7,8 @@
 // one still turns the cube; `grabs` picks which. A press there that doesn't move stays theirs: it
 // clicks them, and isn't a tap.
 
+import { cross, normalize } from './vec.ts';
+
 export type V3 = [number, number, number];
 
 export interface CameraBasis {
@@ -47,6 +49,8 @@ export class OrbitCamera {
   onPan: ((dx: number, dy: number) => void) | null = null;
   /** One-pointer drags pan instead of rotate (shift swaps). */
   panMode = false;
+  /** Hold the pose: presses, pinches and the lean toward the mouse are ignored, and a lean eases off. */
+  still = false;
 
   constructor(opts: OrbitOptions) {
     this.opts = opts;
@@ -60,7 +64,7 @@ export class OrbitCamera {
    * mouse over `canvas`. */
   attach(canvas: HTMLElement, surface: HTMLElement, grabs: (target: Element) => boolean): void {
     surface.addEventListener('pointerdown', e => {
-      if (!(e.target instanceof Element) || !grabs(e.target)) return;
+      if (this.still || !(e.target instanceof Element) || !grabs(e.target)) return;
       // Captured by what was pressed, so a drag off the page still ends, and a press that started
       // on a screenshot still clicks it.
       e.target.setPointerCapture(e.pointerId);
@@ -81,7 +85,7 @@ export class OrbitCamera {
       if (e.pointerType !== 'mouse') return;
       const r = canvas.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      const over = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      const over = !this.still && x >= 0 && x <= 1 && y >= 0 && y <= 1;
       this.lean.tx = over ? x * 2 - 1 : 0;
       this.lean.ty = over ? y * 2 - 1 : 0;
     });
@@ -114,7 +118,7 @@ export class OrbitCamera {
     });
     surface.addEventListener('pointercancel', e => this.pointers.delete(e.pointerId));
     canvas.addEventListener('wheel', e => {
-      if (!e.ctrlKey) return; // trackpad pinch arrives as ctrl+wheel
+      if (!e.ctrlKey || this.still) return; // trackpad pinch arrives as ctrl+wheel
       e.preventDefault();
       this.zoomTo(this.distance * Math.exp(e.deltaY * 0.01));
       this.lastInput = performance.now();
@@ -187,10 +191,3 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const LEAN_EPSILON = 1e-4;
 const SPIN_EPSILON = 1e-6; // radians per frame
 const settle = (v: number, goal: number, epsilon: number) => (Math.abs(v - goal) < epsilon ? goal : v);
-function normalize(v: V3): V3 {
-  const l = Math.hypot(v[0], v[1], v[2]);
-  return [v[0] / l, v[1] / l, v[2] / l];
-}
-function cross(a: V3, b: V3): V3 {
-  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-}

@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="Elliot Scully" />
   <meta property="og:url" content="https://elliotscully.dev/" />
   <meta property="og:title" content="Elliot Scully · Scythe Engineering" />
-  <meta property="og:description" content="UMich student at Speechify building robot vision, machine learning and tools. Plus a cube of millions of chaotic triple pendulums, one voxel each." />
+  <meta property="og:description" content="University of Michigan student at Speechify building robot vision, machine learning and tools. Plus a cube of millions of chaotic triple pendulums, one voxel each." />
   <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -71,12 +71,56 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
+  <script>
+    // If the page's own script fails to download (a dropped connection), the load bar would wait
+    // forever: offer a reload instead.
+    addEventListener('error', (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLScriptElement || (el instanceof HTMLLinkElement && el.rel === 'modulepreload'))) return;
+      const detail = document.querySelector('.loader__detail');
+      const retry = document.querySelector('.loader__retry');
+      if (!detail || !retry) return;
+      detail.textContent = 'could not load the page';
+      retry.textContent = 'Reload';
+      retry.hidden = false;
+      retry.onclick = () => location.reload();
+    }, true);
+  </script>
 </head>
 <body>
   <a class="skip" href="#top">Skip to content</a>
 
   <header class="nav wrap">
-    <div class="card nav__card">
+    <!-- One card: brand and links along the top, and the project tabs on a curve rising from a
+         second lane into the first (laid out and drawn by navLayout.ts). -->
+    <div class="nav__card" id="nav-card">
+      <div class="nav__glass" aria-hidden="true"></div>
+      <svg class="nav__shape" aria-hidden="true">
+        <defs>
+          <filter id="nav-shadow" x="-10%" y="-40%" width="120%" height="220%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="near" />
+            <feOffset in="near" dy="2" result="near" />
+            <feFlood flood-color="#000" flood-opacity="0.22" />
+            <feComposite in2="near" operator="in" result="near" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="far" />
+            <feOffset in="far" dy="14" result="far" />
+            <feFlood flood-color="#000" flood-opacity="0.45" />
+            <feComposite in2="far" operator="in" result="far" />
+            <feMerge><feMergeNode in="far" /><feMergeNode in="near" /></feMerge>
+            <feComposite in2="SourceAlpha" operator="out" />
+          </filter>
+        </defs>
+        <path class="nav__shadow" filter="url(#nav-shadow)" />
+        <path class="nav__outline" />
+        <!-- Red where the bottom edge bends up, fading into the outline either side (navLayout.ts). -->
+        <linearGradient id="nav-accent-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff4044" stop-opacity="0" />
+          <stop offset="0" stop-color="#ff4044" stop-opacity="0.55" />
+          <stop offset="0" stop-color="#ff4044" stop-opacity="0.55" />
+          <stop offset="0" stop-color="#ff4044" stop-opacity="0" />
+        </linearGradient>
+        <path class="nav__accent" stroke="url(#nav-accent-fade)" />
+      </svg>
       <a class="nav__brand" href="#top" aria-label="Scythe Engineering, back to top">
         <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
         <img class="nav__word" src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
@@ -84,13 +128,19 @@
       <div class="tabs" id="project-tabs" role="group" aria-label="Projects">
         <span class="tabs__label mono" aria-hidden="true">Projects</span>
       </div>
-      <nav aria-label="Sections">
-        <a href="#projects">Projects<span class="nav__aside"> (boring view)</span></a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <a class="icon-btn nav__linkedin" href="https://www.linkedin.com/in/elliot-scully-79028344b" aria-label="LinkedIn" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-      </a>
+      <div class="nav__tray">
+        <nav aria-label="Sections">
+          <a href="#projects" id="nav-projects">Projects<span class="nav__aside"> (boring view)</span></a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a class="icon-btn nav__linkedin" href="https://www.linkedin.com/in/elliot-scully-79028344b" aria-label="LinkedIn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="nav__pills">
+      <button class="nav__menu" id="main-menu" type="button" hidden>&larr; Main menu</button>
+      <a class="nav__menu nav__source" id="nav-source" href="https://github.com/DarkEden-coding/Scythe-Portfolio-Website" target="_blank" rel="noopener">See source code</a>
     </div>
   </header>
 
@@ -99,18 +149,21 @@
       <canvas class="hero__canvas" aria-label="A cube of voxels. Each voxel is a triple pendulum, drawn when its motion is chaotic enough. Drag to rotate, shift-drag to move the volume, click for the next one."></canvas>
       <!-- The still for browsers without WebGL2. main.ts gives it a source only then, so others skip the download. -->
       <img class="hero__poster" alt="" width="1440" height="900" hidden />
+      <!-- A project's live 3D view goes here, over the cube and under its panels (see liveView.ts). -->
+      <div class="live-host" id="live"></div>
       <div class="stage" id="stage"></div>
-      <div class="loader" id="loader" role="progressbar" aria-label="Loading the cube" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="loader" id="loader">
         <div class="loader__row"><span>Loading the cube</span><span class="loader__value mono">0%</span></div>
-        <div class="loader__track"><div class="loader__fill"></div></div>
+        <div class="loader__track" role="progressbar" aria-label="Loading the cube" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="loader__fill"></div></div>
         <p class="loader__detail mono">connecting</p>
+        <button class="loader__retry" type="button" hidden>Try again</button>
       </div>
 
       <div class="wrap hero__inner">
         <div class="card id-card" data-enter>
           <div class="id-card__head">
             <h1>Elliot Scully</h1>
-            <p class="id-card__sub">Currently at <a href="https://speechify.com">Speechify</a>. UMich student working in vision, machine learning and tools.</p>
+            <p class="id-card__sub">Currently at <a href="https://speechify.com">Speechify</a>. University of Michigan student working in vision, machine learning and tools.</p>
           </div>
           <dl class="id-card__facts mono">
             <div><dt>GitHub</dt><dd><a href="https://github.com/DarkEden-coding">github.com/DarkEden-coding</a></dd></div>
@@ -123,6 +176,7 @@
             <div class="mono">
               <p class="sim-card__label">Chaos cube</p>
               <p class="sim-card__readout"><b id="sim-count">4,096,000</b> pendulums<br /><span id="sim-status">loading</span><span id="sim-fps-wrap" hidden> · <span id="sim-fps">–</span> fps</span></p>
+              <p class="sim-card__net" id="sim-net" hidden><span id="sim-net-text"></span> <button class="sim-card__retry" id="sim-retry" type="button" hidden>Retry</button></p>
             </div>
             <div class="sim-card__actions">
               <button class="icon-btn" id="sim-regrow" type="button" aria-label="Grow a new cube">
@@ -305,6 +359,14 @@
         <div class="card contrib" id="contributions"></div>
       </div>
       <div class="work__grid" id="project-list"></div>
+    </section>
+
+    <section class="wrap work work--mechanical" id="mechanical" aria-labelledby="mechanical-title">
+      <div class="work__intro">
+        <h2 id="mechanical-title">Mechanical</h2>
+        <p class="work__lede">Hardware I’ve designed and built. Open one in the cube to take it apart.</p>
+      </div>
+      <div class="work__grid" id="mechanical-list"></div>
     </section>
   </main>
 

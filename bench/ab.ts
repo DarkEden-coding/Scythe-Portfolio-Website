@@ -9,7 +9,7 @@ import { Flight, type Pose } from '../src/cube/flight.ts';
 import { orbitBasis } from '../src/cube/orbitCamera.ts';
 import type { CubeView } from '../src/cube/view.ts';
 import { cubeUrl } from '../src/presets.ts';
-import { BORE, layout, viewOptions } from '../src/scene.ts';
+import { layout, viewOptions } from '../src/scene.ts';
 import { GpuTimer, WallTimer } from './gpuTimer.ts';
 import { FLIGHT, HOME_LOW, type Scene, SCENES, SWEEP } from './scenes.ts';
 
@@ -73,7 +73,7 @@ function draw(c: Contestant, pose: Pose): void {
 /** Puts the volume and the bore where a pose has them, as main.ts draw() does. */
 function place(c: Contestant, pose: Pose): void {
   c.view.offset = pose.move.map(m => m * scene.n) as [number, number, number];
-  c.view.carve = [...pose.axis, BORE * pose.tour];
+  c.view.carve = [...pose.axis, pose.bore * pose.tour];
 }
 
 function sync(c: Contestant): void {

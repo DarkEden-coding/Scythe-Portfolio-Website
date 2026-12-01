@@ -5,10 +5,16 @@ import { el, externalLink } from '../ui/dom.ts';
 import { pageLink } from './pageLink.ts';
 import type { ProjectContent } from './content.ts';
 
-/** Fills root with one card per project. `onView` gets the project's index when its "See it in
- * the cube" button is pressed; pass null to leave the button out (no WebGL). */
-export function buildProjectList(root: HTMLElement, projects: ProjectContent[], onView: ((index: number) => void) | null): void {
+/** Fills root with a card for each project `include` picks. `onView` gets the project's index when
+ * its "See it in the cube" button is pressed; pass null to leave the button out (no WebGL). */
+export function buildProjectList(
+  root: HTMLElement,
+  projects: ProjectContent[],
+  include: (project: ProjectContent) => boolean,
+  onView: ((index: number) => void) | null,
+): void {
   projects.forEach((project, index) => {
+    if (!include(project)) return;
     const card = el('article', 'card work-card');
     card.setAttribute('aria-labelledby', `work-${project.id}`);
 
@@ -35,8 +41,8 @@ export function buildProjectList(root: HTMLElement, projects: ProjectContent[], 
     for (const item of project.stack) stack.append(el('li', '', item));
 
     const actions = el('div', 'work-card__actions');
-    if (project.page) actions.append(pageLink(project.page, project.name, 'pill pill--page'));
-    actions.append(externalLink(project.repo, 'GitHub', 'pill'));
+    if (project.page) actions.append(pageLink(project.page, project.name, 'pill pill--page', !!project.viewer));
+    if (project.repo) actions.append(externalLink(project.repo, 'GitHub', 'pill'));
     if (project.live) actions.append(externalLink(project.live, 'Live site', 'pill'));
     if (onView) {
       const view = el('button', 'pill pill--cube', 'See it in the cube');

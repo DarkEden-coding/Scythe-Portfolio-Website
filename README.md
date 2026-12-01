@@ -118,6 +118,36 @@ Aerie), built as extra Vite entries (`vite.config.ts`) and styled by `src/pages/
 with its camera pose and chaos threshold. `stage.ts` lays the panels out in 3D with CSS
 `matrix3d` so they line up with the WebGL camera.
 
+Hardware projects (`mechanical`) are listed under Mechanical, in the tabs and below the cube. A
+project can have a live 3D view (`viewer`) instead of screenshots; so far that's the robotic
+actuator, whose interactive cutaway is its own page (`projects/actuator/`, code in `src/actuator/`,
+data pipeline and Blender renders in `actuator/`; see [actuator/README.md](actuator/README.md)). Its
+station (`dive` in `stations.ts`, with a narrower bore than the others) doesn't stop at the bore:
+the actuator stands on a voxel near the cube's centre, five times its height, and the camera goes on
+down the bore to it.
+
+- **Choosing the voxel:** `src/cube/pedestal.ts` casts rays from the station across the middle of
+  the view, by the ray-cast's own rules (filter, threshold and bore; `src/cube/hit.ts`), and keeps
+  the voxels they meet that have three cells of empty space above them every way, room to look
+  around in. The nearest the cube's centre wins, with each voxel beside it counting against it. It
+  runs on a worker (`pedestal.worker.ts`), started as soon as the station's cube is on screen, and
+  main.ts then takes the best one the camera can get down to without passing through a voxel.
+- **One camera.** The page draws the viewer and cube in the same animation frame using the viewer's
+  camera and lens (`src/actuator/embed.ts`). Dragging the model or moving through the explainer
+  turns the cube around the voxel's top face. The cube uses each voxel surface's distance from
+  the camera to blur surfaces away from the focal plane. At this station the cube loads at least a medium
+  grid and traces at 75% resolution or higher during motion. The embedded model can drop to 1.5
+  render pixels per CSS pixel on high-density displays.
+- **The way down.** The camera eases toward the placement point while it turns to face it. Focus
+  tightens as it approaches, and the model appears near the end. Leaving reverses the approach
+  before the camera flies on.
+- **Loading.** The viewer shares this page's thread, so starting it during the flight stalled it.
+  It starts at the station after the initial flight and before the dive. The same viewer can
+  resume on later visits without loading the model or compiling its shaders again.
+
+`src/projects/liveView.ts` runs the frame. "Explain how it works" opens the viewer's guided
+explainer, and the project's panels step aside until it closes.
+
 ## Baking the cubes
 
 The chaos maps are computed on an NVIDIA GPU by [`bake/lyapunov.cu`](bake/lyapunov.cu). It

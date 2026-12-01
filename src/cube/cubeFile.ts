@@ -3,6 +3,7 @@
 // presets.ts). scripts/bake.mjs writes them.
 
 import { CHAOS, CUBE_VERSION } from '../presets.ts';
+import { download, type DownloadStatus } from './download.ts';
 
 // Cube files are kept in Cache Storage after their first download, so a later visit, or the
 // slideshow coming back round to a preset, doesn't fetch 20 MB again, whatever the host's cache
@@ -21,15 +22,21 @@ function openCache(): Promise<Cache | null> {
   })().catch(() => null);
 }
 
-/** The cube file from Cache Storage, else from the network, saved for next time. */
-async function fetchCubeFile(url: string): Promise<Response> {
+/** The packed cube file from Cache Storage, else downloaded (see download.ts) and saved for next time. */
+async function cubeFile(url: string, onStatus?: (status: DownloadStatus) => void, signal?: AbortSignal): Promise<Uint8Array> {
   const cache = await openCache();
   const hit = await cache?.match(url);
-  if (hit) return hit;
-  const res = await fetch(url);
-  // A full disk or quota only costs the saving; the download still goes on.
-  if (res.ok && cache) cache.put(url, res.clone()).catch(() => {});
-  return res;
+  if (hit) return new Uint8Array(await hit.arrayBuffer());
+  const packed = await download(url, onStatus, signal);
+  // A full disk or quota only costs the saving.
+  cache?.put(url, new Response(packed as BlobPart, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
+  return packed;
+}
+
+/** Whether a cube file is in Cache Storage, so it loads without the network. */
+export async function isCached(url: string): Promise<boolean> {
+  const cache = await openCache();
+  return !!(await cache?.match(url));
 }
 
 /** Chaos level to e-folds per second. */
@@ -40,23 +47,10 @@ export async function gzip(bytes: Uint8Array): Promise<Uint8Array> {
   return pipe(bytes, new CompressionStream('gzip'));
 }
 
-/** Fetches and unpacks an n³ cube file. `onProgress` hears bytes received so far and the file's
- * size (0 if the server doesn't say) as they arrive. */
-export async function loadCube(url: string, n: number, onProgress?: (loaded: number, total: number) => void): Promise<Uint8Array> {
-  const res = await fetchCubeFile(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  const total = Number(res.headers.get('content-length')) || 0;
-  const chunks: Uint8Array[] = [];
-  let loaded = 0;
-  const reader = res.body!.getReader();
-  for (let read = await reader.read(); !read.done; read = await reader.read()) {
-    chunks.push(read.value);
-    loaded += read.value.length;
-    onProgress?.(loaded, total);
-  }
-  const packed = new Uint8Array(loaded);
-  let at = 0;
-  for (const chunk of chunks) { packed.set(chunk, at); at += chunk.length; }
+/** Fetches and unpacks an n³ cube file. `onStatus` hears the download's progress, and its waits when
+ * the connection drops; `signal` cancels it. */
+export async function loadCube(url: string, n: number, onStatus?: (status: DownloadStatus) => void, signal?: AbortSignal): Promise<Uint8Array> {
+  const packed = await cubeFile(url, onStatus, signal);
   const bytes = await pipe(packed, new DecompressionStream('gzip'));
   if (bytes.length !== n ** 3) throw new Error(`${url}: expected ${n ** 3} voxels, got ${bytes.length}`);
   return bytes;

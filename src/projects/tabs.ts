@@ -1,5 +1,5 @@
 // The project tabs in the header: one small button per project, with a marker that slides to the
-// open one.
+// open one. Where each sits, and its turn, is up to the header's layout (ui/navLayout.ts).
 
 import type { ProjectContent } from './content.ts';
 
@@ -13,6 +13,14 @@ export function buildTabs(root: HTMLElement, projects: ProjectContent[], onPick:
 
   let open: number | null = null;
   const buttons = projects.map((project, index) => {
+    // Hardware comes last, under its own label.
+    if (project.mechanical && !projects[index - 1]?.mechanical) {
+      const label = document.createElement('span');
+      label.className = 'tabs__label tabs__label--group mono';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = 'Mechanical';
+      root.append(label);
+    }
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tabs__tab';
@@ -30,9 +38,9 @@ export function buildTabs(root: HTMLElement, projects: ProjectContent[], onPick:
     if (!button) return;
     marker.style.width = `${button.offsetWidth}px`;
     marker.style.height = `${button.offsetHeight}px`;
-    marker.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`; // the tabs wrap on narrow screens
+    marker.style.transform = button.style.transform;
   };
-  new ResizeObserver(moveMarker).observe(root); // also once the fonts load and widths settle
+  root.addEventListener('nav-layout', moveMarker);
 
   return index => {
     open = index;

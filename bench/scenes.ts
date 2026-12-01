@@ -6,7 +6,7 @@ import type { Pose } from '../src/cube/flight.ts';
 import type { Samples } from '../src/cube/view.ts';
 import { GRID, type Quality } from '../src/presets.ts';
 import { STATIONS } from '../src/projects/stations.ts';
-import { CENTER, FLOOR, HOME, stationPose } from '../src/scene.ts';
+import { BORE, CENTER, FLOOR, HOME, stationPose } from '../src/scene.ts';
 
 export interface Resolution {
   id: string;
@@ -42,7 +42,7 @@ export interface Scene {
   motion?: Motion;
 }
 
-const home: Pose = { yaw: HOME.yaw, pitch: HOME.pitch, distance: HOME.distance, move: CENTER, axis: [0, 0, 1], tour: 0 };
+const home: Pose = { yaw: HOME.yaw, pitch: HOME.pitch, distance: HOME.distance, move: CENTER, axis: [0, 0, 1], bore: BORE, tour: 0, dive: 0 };
 const station = STATIONS['spaghetti-detection'];
 
 type Base = Omit<Scene, 'id' | 'n' | 'resolution'> & { name: string; quality: Quality };

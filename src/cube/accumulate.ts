@@ -7,6 +7,7 @@
 // puts each where it landed in the full-resolution history (see RESOLVE_FS's UPSCALE).
 
 import { createProgram, type Program, SCRATCH_UNIT } from './gl.ts';
+import { MACRO_FOCUS_FS, MACRO_PREFILTER_FS, type MacroFocus } from './macroFocus.ts';
 import type { CameraBasis } from './orbitCamera.ts';
 import { type Rect, union } from './screenRect.ts';
 import { FULLSCREEN_VS, PRESENT_FS, RESOLVE_FS } from './shaders.ts';
@@ -55,11 +56,14 @@ export class Accumulator {
   private readonly resolveProgram: Program;
   private readonly upscaleProgram: Program;
   private readonly presentProgram: Program;
+  private readonly focusProgram: Program;
+  private readonly prefilterProgram: Program;
   private width = 0;
   private height = 0;
   private rays = { width: 0, height: 0, scale: 1 }; // the frame target's size (see raySize)
   private frame: { framebuffer: WebGLFramebuffer; color: WebGLTexture; depth: WebGLTexture; stencil: WebGLRenderbuffer } | null = null;
   private history: [Target, Target] | null = null;
+  private focusTarget: { width: number; height: number; framebuffer: WebGLFramebuffer; texture: WebGLTexture } | null = null;
   private frames = 0; // frames blended since the last reset
   private weighed = false; // whether the last frame was upscaled, so the history's weights are up to date
   private previous: Camera | null = null;
@@ -70,6 +74,8 @@ export class Accumulator {
     this.resolveProgram = createProgram(gl, FULLSCREEN_VS, RESOLVE_FS);
     this.upscaleProgram = createProgram(gl, FULLSCREEN_VS, RESOLVE_FS.replace('\n', '\n#define UPSCALE\n'));
     this.presentProgram = createProgram(gl, FULLSCREEN_VS, PRESENT_FS);
+    this.focusProgram = createProgram(gl, FULLSCREEN_VS, MACRO_FOCUS_FS);
+    this.prefilterProgram = createProgram(gl, FULLSCREEN_VS, MACRO_PREFILTER_FS);
   }
 
   /** Drops the history; the next frame starts a new one. */
@@ -100,8 +106,17 @@ export class Accumulator {
    * carries on when only the rays' size changes, so the scale can change between moving and still. */
   begin(w: number, h: number, rays: { width: number; height: number; scale: number }): void {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT); // not a unit the volume's textures are bound to
-    if (w !== this.width || h !== this.height || !this.history) this.allocateHistory(w, h);
+    if (w !== this.width || h !== this.height || !this.history) {
+      gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT); // leave the volume's textures bound
+      this.allocateHistory(w, h);
+    }
+    this.beginFrame(rays);
+  }
+
+  /** Bind the colour and distance target, also used by the focus pass with accumulation off. */
+  beginFrame(rays: { width: number; height: number; scale: number }): void {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT);
     if (rays.width !== this.rays.width || rays.height !== this.rays.height || !this.frame) this.allocateFrame(rays);
     this.rays = { ...rays };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame!.framebuffer);
@@ -122,7 +137,7 @@ export class Accumulator {
    * frame, in world units. `settled`: the cube isn't changing, so still pixels can keep a long history.
    * `rect`: the pixels the cube can cover (see screenRect.ts); the blend is transparent outside it.
    * `jitter`: where in their pixels this frame's rays went, from the centre. */
-  finish(camera: CameraBasis, shift: [number, number], focal: number, motion: [number, number, number], settled: boolean, rect: Rect, jitter: [number, number]): void {
+  finish(camera: CameraBasis, shift: [number, number], focal: number, motion: [number, number, number], settled: boolean, rect: Rect, jitter: [number, number], focus?: MacroFocus): void {
     const { gl } = this;
     const [from, to] = this.history!;
     const upscale = this.rays.scale < 1;
@@ -161,24 +176,74 @@ export class Accumulator {
     this.previous = { basis: camera, shift: [...shift], focal };
     this.frames++;
     this.weighed = upscale;
-    this.present(rect);
+    this.present(rect, focus);
   }
 
   /** Draws the history as it stands into the default framebuffer (premultiplied, over whatever is
    * there), over `rect`. */
-  present(rect: Rect): void {
+  present(rect: Rect, focus?: MacroFocus): void {
+    this.drawToScreen(this.history![0].texture, this.width, this.height, rect, this.previous!, focus);
+  }
+
+  /** With accumulation off, present the full-size rays directly through the focus pass. */
+  presentFrame(rect: Rect, lens: Pick<Camera, 'shift' | 'focal'>, focus: MacroFocus): void {
+    this.drawToScreen(this.frame!.color, this.rays.width, this.rays.height, rect, lens, focus);
+  }
+
+  private drawToScreen(image: WebGLTexture, width: number, height: number, rect: Rect, lens: Pick<Camera, 'shift' | 'focal'>, focus?: MacroFocus): void {
     const { gl } = this;
     this.onPass?.('present');
+    const softened = focus ? this.prefilter(image, Math.ceil(width / 4), Math.ceil(height / 4)) : null;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.width, this.height);
+    gl.viewport(0, 0, width, height);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(this.presentProgram.program);
-    this.bindTexture(0, this.history![0].texture, this.presentProgram.uniforms.uImage);
+    const program = focus ? this.focusProgram : this.presentProgram;
+    const u = program.uniforms;
+    gl.useProgram(program.program);
+    this.bindTexture(0, image, u.uImage);
+    if (focus && softened) {
+      this.bindTexture(1, this.frame!.depth, u.uDepth);
+      this.bindTexture(2, softened, u.uSoft);
+      gl.uniform2f(u.uResolution, width, height);
+      gl.uniform2fv(u.uShift, lens.shift);
+      gl.uniform1f(u.uFocal, lens.focal);
+      gl.uniform1f(u.uRayScale, this.rays.scale);
+      gl.uniform1f(u.uFocus, focus.distance);
+      gl.uniform1f(u.uStrength, focus.strength);
+    }
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(...rect);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.SCISSOR_TEST);
+  }
+
+  private prefilter(image: WebGLTexture, width: number, height: number): WebGLTexture {
+    const { gl } = this;
+    const old = this.focusTarget;
+    if (!old || width !== old.width || height !== old.height) {
+      if (old) {
+        gl.deleteTexture(old.texture);
+        gl.deleteFramebuffer(old.framebuffer);
+      }
+      gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT);
+      const texture = texture2d(gl, gl.RGBA8, width, height, gl.LINEAR);
+      const framebuffer = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      this.focusTarget = { width, height, texture, framebuffer };
+    }
+    const { framebuffer, texture } = this.focusTarget!;
+    const program = this.prefilterProgram;
+    gl.disable(gl.SCISSOR_TEST);
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.viewport(0, 0, width, height);
+    gl.useProgram(program.program);
+    this.bindTexture(0, image, program.uniforms.uImage);
+    gl.uniform2f(program.uniforms.uSize, width, height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return texture;
   }
 
   private bindTexture(unit: number, texture: WebGLTexture, location: WebGLUniformLocation): void {

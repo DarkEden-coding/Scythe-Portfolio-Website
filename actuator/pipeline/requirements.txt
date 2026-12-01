@@ -1,0 +1,6 @@
+cadquery-ocp
+numpy
+scipy
+shapely>=2.1
+trimesh
+networkx

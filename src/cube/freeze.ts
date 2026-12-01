@@ -21,6 +21,7 @@ export interface Picture {
   trail: ArrayLike<number>; // the glow's threshold trail, which keeps moving for a while after the threshold stops
   samples: number;
   carve: readonly number[];
+  sun: readonly number[] | null;
   filterK: number;
   options: object; // colouring, palette, lighting, glow
   volume: number; // counts changes to the volume's textures (a load, a new filter), which the rest can't see

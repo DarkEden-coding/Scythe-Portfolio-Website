@@ -8,6 +8,8 @@ export interface Station {
   yaw: number;
   pitch: number;
   distance: number;
+  bore?: number; // the bore's radius here, box units (default BORE, scene.ts); 0 for none
+  dive?: true; // once there, the camera goes on down the bore to the project's live view, standing on a voxel (main.ts)
 }
 
 // Each looks at a different face of the box, a little off square, from close enough that the
@@ -19,5 +21,7 @@ export const STATIONS: Record<string, Station> = {
   aerie: { preset: 1, move: [0.3, 0.7, 0.2], lambda: 1.7, yaw: 2.4, pitch: 0.3, distance: 2.3 },
   mutual: { preset: 2, move: [0.6, 0.12, 0.85], lambda: 2.0, yaw: -1.44, pitch: 0.14, distance: 2.3 },
   'slop-block': { preset: 4, move: [0.38, 0.44, 0.1], lambda: 1.5, yaw: 0.5, pitch: 1.15, distance: 2.4 },
-  swath: { preset: 4, move: [0.7, 0.8, 0.55], lambda: 2.2, yaw: -2.5, pitch: 0.6, distance: 2.4 },
+  dripstamp: { preset: 4, move: [0.7, 0.8, 0.55], lambda: 2.2, yaw: -2.5, pitch: 0.6, distance: 2.4 },
+  // No bore: the actuator stands in a gap the cube leaves open by itself, found from here.
+  actuator: { preset: 3, move: [0.45, 0.35, 0.7], lambda: 1.6, yaw: -0.62, pitch: 0.22, distance: 2.3, bore: 0, dive: true },
 };

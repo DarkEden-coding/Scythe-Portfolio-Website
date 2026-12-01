@@ -933,9 +933,12 @@ vec4 trace(vec2 pixel, vec2 sunOffset) {
   ivec3 column = ivec3(floor(p));
   int layerCell = inward > 0.0 ? int(floor(face)) : int(ceil(face)) - 1;
   float tPrev = 0.0;
+  // A camera inside the box (standing at a live view's voxel, see main.ts) enters through no face:
+  // no band, or it would cut a flat slab out of the voxels around the camera.
+  bool inside = tNear < 0.0;
   shadingSheet = true;
   for (int j = 0; j <= int(FADE); j++) {
-    if (tPrev > tLimit) break;
+    if (inside || tPrev > tLimit) break;
     float tNext = (plane - face) / rd[axis];
     ivec3 cell = column;
     cell[axis] = layerCell;
@@ -964,13 +967,16 @@ vec4 trace(vec2 pixel, vec2 sunOffset) {
 
   // Past the band, voxels are solid cubes. Near the other faces they still fade, so those blend.
   if (tPrev <= tLimit) {
-    ivec3 cell = ivec3(floor(p + rd * tPrev));
-    cell[axis] = int(plane - inward) - (inward < 0.0 ? 1 : 0); // exactly the layer past the band
-    Ray r = startRay(p, rd, cell, outerNormal, tLimit);
-    r.t = tPrev;
-    // floor() can land one cell behind the ray on the other axes; step those forward.
-    for (int k = 0; k < 3; k++) {
-      if (k != axis && r.tMax[k] < tPrev) { r.cell[k] += int(r.stepDir[k]); r.tMax[k] += r.tDelta[k]; }
+    Ray r = startRay(p, rd, ivec3(floor(p)), outerNormal, tLimit);
+    if (!inside) {
+      ivec3 cell = ivec3(floor(p + rd * tPrev));
+      cell[axis] = int(plane - inward) - (inward < 0.0 ? 1 : 0); // exactly the layer past the band
+      r = startRay(p, rd, cell, outerNormal, tLimit);
+      r.t = tPrev;
+      // floor() can land one cell behind the ray on the other axes; step those forward.
+      for (int k = 0; k < 3; k++) {
+        if (k != axis && r.tMax[k] < tPrev) { r.cell[k] += int(r.stepDir[k]); r.tMax[k] += r.tDelta[k]; }
+      }
     }
     for (int layer = 0; layer < 8; layer++) {
       if (!findShowing(r)) break;

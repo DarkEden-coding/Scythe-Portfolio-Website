@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planetary robotic actuator · Elliot Scully</title>
+  <meta name="description" content="Interactive cutaway of a 3D-printed planetary robotic actuator with cross sections and animated gears." />
+  <meta name="theme-color" content="#1c1c1f" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/actuator/" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>
+    // If the page's own script fails to download (a dropped connection), the load bar would wait
+    // forever: offer a reload instead.
+    addEventListener('error', (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLScriptElement || (el instanceof HTMLLinkElement && el.rel === 'modulepreload'))) return;
+      const detail = document.querySelector('#loading p');
+      const retry = document.querySelector('#loading .retry');
+      if (!detail || !retry) return;
+      document.querySelector('#loading').classList.add('failed');
+      detail.textContent = 'Could not load the page';
+      retry.textContent = 'Reload';
+      retry.hidden = false;
+      retry.onclick = () => location.reload();
+    }, true);
+  </script>
+</head>
+<body>
+  <canvas id="view" aria-label="3D view of the actuator. Drag to orbit, scroll to zoom."></canvas>
+
+  <header class="card intro">
+    <p class="eyebrow">Hardware · Robotic actuator</p>
+    <h1>Planetary robotic actuator</h1>
+    <p class="lede">
+      An outer-rotor BLDC drives a stackable 3D-printed planetary gearbox, controlled by an
+      ODrive S1. Cut it open, spread it out, stack stages and watch the gears turn.
+    </p>
+    <dl class="specs">
+      <div><dt>Reduction</dt><dd id="spec-ratio"></dd></div>
+      <div><dt>Teeth</dt><dd id="spec-teeth"></dd></div>
+      <div><dt>Printed parts</dt><dd id="spec-parts">13</dd></div>
+      <div><dt>Controller</dt><dd>ODrive S1</dd></div>
+    </dl>
+    <button class="button primary explain" id="explain">Explain how this all works</button>
+  </header>
+
+  <div class="callouts" id="callouts"></div>
+  <section class="card tour" id="tour" aria-label="How it works" inert></section>
+
+  <aside class="card panel" id="panel" aria-label="View controls"></aside>
+
+  <p class="caption">Drag to orbit, scroll to zoom. Hover a part group to highlight it.</p>
+
+  <div class="loading" id="loading">
+    <p>Loading model</p>
+    <div class="bar"><span id="loading-bar"></span></div>
+    <button class="retry" type="button" hidden>Try again</button>
+  </div>
+
+  <script type="module" src="/src/actuator/main.ts"></script>
+</body>
+</html>

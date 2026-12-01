@@ -1,5 +1,7 @@
 // Wiring for the simulation card: chaos threshold, segmented choices and the denoise filter.
 
+import { reveal } from './reveal.ts';
+
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /** Wires the threshold slider. Returns a function that moves it without firing changes. */
@@ -42,8 +44,8 @@ export function bindDisclosure(buttonId: string, label: string): void {
   const button = byId<HTMLButtonElement>(buttonId);
   const panel = byId<HTMLElement>(button.getAttribute('aria-controls')!);
   button.addEventListener('click', () => {
-    const open = panel.hidden;
-    panel.hidden = !open;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    reveal(panel, open);
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} ${label}`);
   });

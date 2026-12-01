@@ -46,5 +46,8 @@ export function layout(w: number, h: number, stacked: boolean, tour: number): { 
 /** The pose parked at a station. The bore points at the camera. */
 export function stationPose(at: Station): Pose {
   const { forward } = orbitBasis(at.yaw, at.pitch, at.distance);
-  return { yaw: at.yaw, pitch: at.pitch, distance: at.distance, move: at.move, axis: [-forward[0], -forward[1], -forward[2]], tour: 1 };
+  return {
+    yaw: at.yaw, pitch: at.pitch, distance: at.distance, move: at.move, axis: [-forward[0], -forward[1], -forward[2]],
+    bore: at.bore ?? BORE, tour: 1, dive: 0,
+  };
 }

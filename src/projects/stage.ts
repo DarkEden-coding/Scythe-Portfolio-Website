@@ -35,12 +35,19 @@ export class ProjectStage {
   private leaving: number | null = null;
 
   /** `onStep` gets -1 or 1 when a rig's previous or next button is pressed (shown on phones, which
-   * have no tabs). */
-  constructor(root: HTMLElement, projects: ProjectContent[], stations: Record<string, Station>, onClose: () => void, onStep: (step: number) => void) {
+   * have no tabs). `onExplain` is for the "Explain how it works" button of a project with a live view. */
+  constructor(
+    root: HTMLElement,
+    projects: ProjectContent[],
+    stations: Record<string, Station>,
+    onClose: () => void,
+    onStep: (step: number) => void,
+    onExplain: () => void,
+  ) {
     this.root = root;
     this.rigs = projects.map(project => {
       const station = stations[project.id];
-      const el = buildRig(project, onClose, onStep);
+      const el = buildRig(project, onClose, onStep, onExplain);
       el.inert = true;
       root.append(el);
       return { el, facing: orbitBasis(station.yaw, station.pitch, station.distance), distance: station.distance };
@@ -49,6 +56,11 @@ export class ProjectStage {
     document.addEventListener('pointerdown', e => {
       if (this.active !== null && !(e.target instanceof Element && e.target.closest('.shot'))) zoomShot(this.rigs[this.active].el, null);
     });
+  }
+
+  /** Where a project's live view goes (see ProjectContent.viewer): the space between its panels. */
+  liveSlot(index: number): HTMLElement | null {
+    return this.rigs[index].el.querySelector('.rig__live');
   }
 
   /** Shows one project's panels (null: none). The last one stays placed while it fades out. */
@@ -138,7 +150,7 @@ function zoomShot(rig: HTMLElement, shot: HTMLElement | null): void {
   }
 }
 
-function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: number) => void): HTMLElement {
+function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: number) => void, onExplain: () => void): HTMLElement {
   const rig = el('article', 'rig');
   rig.id = `project-${project.id}`;
   rig.setAttribute('aria-label', project.name);
@@ -151,8 +163,14 @@ function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: n
   close.addEventListener('click', onClose);
   const meta = [project.year, project.stars ? `${project.stars} GitHub stars` : ''].filter(Boolean).join(' · ');
   const links = el('p', 'panel__links');
-  if (project.page) links.append(pageLink(project.page, project.name, 'panel__link panel__link--page'));
-  links.append(externalLink(project.repo, 'GitHub', 'panel__link'));
+  if (project.viewer) {
+    const explain = el('button', 'panel__link panel__link--page panel__link--explain', 'Explain how it works');
+    explain.type = 'button';
+    explain.addEventListener('click', onExplain);
+    links.append(explain);
+  }
+  if (project.page) links.append(pageLink(project.page, project.name, project.viewer ? 'panel__link' : 'panel__link panel__link--page', !!project.viewer));
+  if (project.repo) links.append(externalLink(project.repo, 'GitHub', 'panel__link'));
   if (project.live) links.append(externalLink(project.live, 'Live site', 'panel__link'));
   const steps = el('p', 'panel__steps');
   for (const [step, text] of [[-1, 'Previous'], [1, 'Next']] as const) {
@@ -173,7 +191,9 @@ function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: n
   );
 
   const shots = el('div', 'rig__shots');
-  for (const image of project.images) {
+  // A live view takes the screenshots' place; main.ts lays it over this slot.
+  if (project.viewer) shots.append(el('div', 'rig__live'));
+  else for (const image of project.images) {
     // A button, so a click or Enter brings the screenshot forward to read it, and again puts it back.
     const shot = el('button', 'shot');
     shot.type = 'button';

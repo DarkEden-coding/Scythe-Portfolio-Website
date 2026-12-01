@@ -6,7 +6,8 @@ import { CHAOS } from '../presets.ts';
 import { Accumulator, raySize } from './accumulate.ts';
 import { pictureKey, Stillness } from './freeze.ts';
 import { createProgram, hexToRgb, type Program } from './gl.ts';
-import type { CameraBasis } from './orbitCamera.ts';
+import type { MacroFocus } from './macroFocus.ts';
+import type { CameraBasis, V3 } from './orbitCamera.ts';
 import { ProbeTarget } from './probe.ts';
 import { cubeRect, type Rect, scaleRect } from './screenRect.ts';
 import { ShadowReuse } from './shadowReuse.ts';
@@ -104,6 +105,14 @@ interface Incoming {
   done: () => void;
 }
 
+/** The sun's usual place: relative to the viewer (high, upper left, behind them), so orbiting looks
+ * like the cube turning under a fixed sun. A unit vector towards it. */
+export function viewerSun(camera: CameraBasis): V3 {
+  const sun = camera.right.map((r, i) => -0.5 * r + 0.85 * (i === 1 ? 1 : 0) - 0.45 * camera.forward[i]);
+  const len = Math.hypot(...sun);
+  return [sun[0] / len, sun[1] / len, sun[2] / len];
+}
+
 export class CubeView {
   readonly gl: WebGL2RenderingContext;
   readonly opts: ViewOptions;
@@ -118,6 +127,8 @@ export class CubeView {
   /** A bore cut into the voxels from the centre out: its axis (a unit vector) and radius, where the
    * box spans -1..1. Radius 0 is no bore. */
   carve: [number, number, number, number] = [0, 0, 1, 0];
+  /** Unit vector towards the sun, in box space. Null: it keeps its place relative to the viewer (see viewerSun). */
+  sunDir: V3 | null = null;
   /** 0 = no filter; otherwise the number of showing neighbours (of 26) a voxel needs. */
   filterK = 0;
   /** Accumulate rays over frames (see accumulate.ts): each frame's `samples` rays per pixel go to
@@ -264,11 +275,12 @@ export class CubeView {
     }
   }
 
-  draw(camera: CameraBasis, pixelWidth: number, pixelHeight: number, shift: [number, number], focal: number): void {
+  draw(camera: CameraBasis, pixelWidth: number, pixelHeight: number, shift: [number, number], focal: number, macro?: MacroFocus): void {
     const { gl } = this;
     if (this.incoming) this.continueLoad(this.incoming);
     const debug = DEBUG_VIEWS[this.debugView];
     const temporal = !debug && this.accumulate && this.accumulator.supported;
+    const focus = !debug && this.accumulator.supported ? macro : undefined;
     if (!temporal) this.accumulator.reset();
     this.trail.sample(this.trailPoints);
     const n = this.volume?.n ?? 0;
@@ -300,7 +312,7 @@ export class CubeView {
     const rect = cubeRect(camera, pixelWidth, pixelHeight, shift, focal);
     const key = temporal && this.settled ? pictureKey({
       camera, width: pixelWidth, height: pixelHeight, shift, focal, offset: this.offset, threshold: this.threshold,
-      trail: this.trailPoints, samples: this.samples, carve: this.carve, filterK: this.filterK, options: this.opts,
+      trail: this.trailPoints, samples: this.samples, carve: this.carve, sun: this.sunDir, filterK: this.filterK, options: this.opts,
       volume: this.volumeVersion, program: base === this.render.generic ? 'generic' : 'variant',
     }) : '';
     const frozen = this.stillness.frozen(key) && this.freezeWhenStill && this.accumulator.holds(pixelWidth, pixelHeight);
@@ -345,7 +357,7 @@ export class CubeView {
     gl.drawArrays(gl.TRIANGLES, 0, 72); // 12 edges, a quad each (see EDGES_VS)
 
     if (frozen) {
-      this.accumulator.present(rect);
+      this.accumulator.present(rect, focus);
       gl.disable(gl.BLEND);
       this.passHook?.(null);
       return;
@@ -391,6 +403,9 @@ export class CubeView {
       if (temporal) {
         this.accumulator.begin(pixelWidth, pixelHeight, rays);
         gl.disable(gl.BLEND);
+      } else if (focus) {
+        this.accumulator.beginFrame(rays);
+        gl.disable(gl.BLEND);
       } else {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.viewport(0, 0, pixelWidth, pixelHeight);
@@ -420,7 +435,8 @@ export class CubeView {
         }
       }
       gl.disable(gl.SCISSOR_TEST);
-      if (temporal) this.accumulator.finish(camera, shift, focal, this.motion(n), this.settled, rect, this.jitter(temporal));
+      if (temporal) this.accumulator.finish(camera, shift, focal, this.motion(n), this.settled, rect, this.jitter(temporal), focus);
+      else if (focus) this.accumulator.presentFrame(rect, { shift, focal }, focus);
     }
     gl.disable(gl.BLEND);
     this.passHook?.(null);
@@ -511,11 +527,7 @@ export class CubeView {
     gl.uniform1i(u.uSunFrame, temporal ? this.accumulator.frameIndex : 0);
     gl.uniform4fv(u.uCarve, this.carve);
     gl.uniform1f(u.uHollow, boreHollowRadius(this.carve[3], this.threshold, n));
-    // The sun keeps its place relative to the viewer (high, upper left, behind them), so orbiting
-    // looks like the cube turning under a fixed sun.
-    const sun = camera.right.map((r, i) => -0.5 * r + 0.85 * (i === 1 ? 1 : 0) - 0.45 * camera.forward[i]);
-    const len = Math.hypot(...sun);
-    gl.uniform3f(u.uSunDir, sun[0] / len, sun[1] / len, sun[2] / len);
+    gl.uniform3fv(u.uSunDir, this.sunDir ?? viewerSun(camera));
     gl.uniform1i(u.uMode, mode);
   }
 

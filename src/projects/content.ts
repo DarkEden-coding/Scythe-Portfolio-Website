@@ -19,10 +19,12 @@ export interface ProjectContent {
   highlights: string[]; // exactly 3 items, each max 60 chars: concrete technical facts (numbers, techniques, models)
   stack: string[];     // 3-5 tech names, e.g. ['Rust', 'PPO', 'Lua']
   year: string;        // e.g. '2026' or '2025–26'
-  repo: string;        // https://github.com/<owner>/<repo>
+  repo?: string;       // https://github.com/<owner>/<repo>, if the code is public
   live?: string;       // only if a deployed site really exists and responds
   stars?: number;      // only if > 0
   page?: string;       // path of its write-up page, if it has one, e.g. '/projects/eagleeye/'
+  viewer?: string;     // path of a live 3D view shown at its station instead of the screenshots, which the page also opens full size
+  mechanical?: true;   // hardware: listed under Mechanical instead of Projects
   images: { src: string; alt: string; width: number; height: number }[]; // 0-3 images, src: shot('<id>-1') for src/assets/projects/<id>-1.webp
   thumbFocus?: string; // where the list's 16:9 crop of the first image centres (CSS object-position); default its top
 }
@@ -223,27 +225,60 @@ export const PROJECTS: ProjectContent[] = [
     ],
   },
   {
-    id: 'swath',
-    name: 'Swath',
-    tab: 'Swath',
-    tagline: 'Desktop workspace manager for terminals and coding agents',
+    id: 'dripstamp',
+    name: 'DripStamp',
+    tab: 'DripStamp',
+    tagline: 'Free digital stamp cards for coffee shops, in Apple Wallet or the web',
     summary:
-      'A desktop workspace for juggling terminals and coding agents across projects. Each project keeps its named terminal views and split panes of real shells, and layouts come back exactly as they were next session.',
+      'Free loyalty stamp cards for coffee shops: customers save the card to Apple Wallet or open it in a browser, with no app or account. Staff stamp it or redeem a free drink by scanning its QR code with an iPhone app.',
     highlights: [
-      'Tauri 2 app with portable-pty shells and xterm.js panes',
-      'Split layouts stored as a LayoutNode tree per view',
-      'Native pane for the pi coding agent’s question prompts',
+      'Go server signs Wallet passes and updates them over APNs',
+      'Each QR code works once, then the card gets a new one',
+      'SwiftUI staff app scans cards with VisionKit',
     ],
-    stack: ['Rust', 'Tauri', 'React', 'TypeScript', 'SQLite'],
+    stack: ['Go', 'SQLite', 'SwiftUI', 'Apple Wallet', 'WebAuthn'],
     year: '2026',
-    repo: 'https://github.com/DarkEden-coding/Swath',
+    live: 'https://dripstamp.scytheengineering.com/',
     images: [
       {
-        src: shot('swath-1'),
-        alt: 'Swath window with a project sidebar and two terminal panes split side by side',
+        src: shot('dripstamp-1'),
+        alt: 'DripStamp home page in the dark espresso theme, with a demo stamp card and its QR code',
         width: 1280,
-        height: 720,
+        height: 590,
+      },
+      {
+        src: shot('dripstamp-2'),
+        alt: 'Staff app after scanning a card with 2 rewards ready, offering to redeem a free drink instead of a stamp',
+        width: 720,
+        height: 1026,
       },
     ],
+  },
+  {
+    id: 'actuator',
+    name: 'Robotic actuator',
+    tab: 'Actuator',
+    tagline: 'Planetary robot joint: outer-rotor BLDC and a stackable printed gearbox',
+    summary:
+      'A compact joint for robots, built around an outer-rotor BLDC motor and an ODrive S1 controller. The motor turns a 3D-printed planetary gearbox whose 20 mm stages stack, each one multiplying the reduction by 5.05.',
+    highlights: [
+      '19 · 29 · 77 teeth: 5.05:1 per planetary stage',
+      'Stacks: 25.5:1 with two stages, 650:1 with four',
+      'Output on a 61812 bearing, gears on MR105ZZs',
+    ],
+    stack: ['Onshape', 'BLDC', 'ODrive S1', '3D printing', 'Three.js'],
+    year: '2026',
+    page: '/projects/actuator/',
+    viewer: '/projects/actuator/?embed',
+    mechanical: true,
+    images: [
+      {
+        src: shot('actuator-1'),
+        alt: 'Render of the assembled actuator: grey motor housing with a red output cap, over the red controller cover',
+        width: 1280,
+        height: 800,
+      },
+    ],
+    thumbFocus: '50% 45%',
   },
 ];

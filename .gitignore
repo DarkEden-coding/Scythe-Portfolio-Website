@@ -16,3 +16,8 @@ bench/results/**/diff-*/
 
 # The A/B benchmark's snapshots of src/ (bench/ab.mjs).
 bench/.ab
+
+# The actuator pipeline's working files (about 1.2 GB) and Blender's exports; see actuator/README.md.
+actuator/.pipeline-work
+actuator/blender/build
+__pycache__
