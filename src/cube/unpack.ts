@@ -20,9 +20,9 @@ export interface CubeJob {
   /** performance.now() when it last heard from the download. */
   heardAt: number;
   /** Hears the cube while it downloads (not from Cache Storage), as sharp as it's got (see
-   * coarse.ts): n³ voxels in the plain layout, of which z-slices [from, to) changed. The same buffer
-   * each time. */
-  onUnpacked: ((bytes: Uint8Array, from: number, to: number) => void) | null;
+   * coarse.ts): n³ voxels in the plain layout, of which z-slices [from, to) changed, and the
+   * spacing of the pass it's on. The same buffer each time. */
+  onUnpacked: ((bytes: Uint8Array, from: number, to: number, step: number) => void) | null;
   ready: boolean;
   failed: boolean;
   /** Stops the download, so it no longer takes the connection; the cube rejects. */
@@ -48,7 +48,7 @@ function post(request: UnpackRequest): void {
       const entry = jobs.get(data.id);
       if (!entry) return;
       if ('status' in data) { heard(entry, data.status); return; }
-      if ('piece' in data) { unpacked(entry, data.piece, data.at); return; }
+      if ('piece' in data) { unpacked(entry, data.piece, data.at, data.step); return; }
       jobs.delete(data.id);
       if ('error' in data) entry.reject(new Error(data.error));
       else entry.resolve({ bytes: data.bytes, top: data.top });
@@ -68,11 +68,11 @@ function heard(entry: Entry, status: DownloadStatus): void {
   if (now - t0 > 2000) job.speed = Math.max(0, ((status.loaded - loaded0) * 1000) / (now - t0));
 }
 
-function unpacked(entry: Entry, piece: Uint8Array, at: number): void {
+function unpacked(entry: Entry, piece: Uint8Array, at: number, step: number): void {
   const slice = entry.n ** 2;
   entry.unpacked ??= new Uint8Array(entry.n ** 3);
   entry.unpacked.set(piece, at * slice);
-  entry.job.onUnpacked?.(entry.unpacked, at, at + piece.length / slice);
+  entry.job.onUnpacked?.(entry.unpacked, at, at + piece.length / slice, step);
 }
 
 /** Fetches and unpacks a cube on the worker. */

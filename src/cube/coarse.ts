@@ -74,6 +74,11 @@ export class Refiner {
     this.row = this.rows.next();
   }
 
+  /** The spacing of the pass it's on: every `step`th voxel per axis (1 once it's all in). */
+  get step(): number {
+    return this.row.done ? 1 : this.row.value.step;
+  }
+
   /** Takes in the file's bytes up to `filled` (whole rows of it; the rest waits for more). Returns
    * the z-slices of `cube` that changed, [from, to), or null if none did. */
   feed(file: Uint8Array, filled: number): [number, number] | null {

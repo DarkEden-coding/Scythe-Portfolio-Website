@@ -158,10 +158,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .sim-card__readout { margin-top: 4px; font-size: 12px; color: var(--muted); }
 .sim-card__readout span { white-space: nowrap; }
 .sim-card__readout b { color: var(--ink); font-weight: 500; }
-/* The download line: a cube still on its way, or the connection it's waiting for. */
-.sim-card__net { margin-top: 2px; font-size: 11px; color: var(--faint); }
-.sim-card__net.is-trouble { color: var(--muted); }
-.sim-card__retry, .loader__retry {
+.loader__retry {
   font: inherit; color: var(--accent-ink); background: none; border: 0; padding: 0; cursor: pointer;
   text-decoration: underline; text-underline-offset: 2px;
 }
@@ -282,10 +279,16 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   transform: translate(-50%, -50%); padding: 14px 16px 12px; border-radius: 14px; pointer-events: none;
   background: var(--card-glass); border: 1px solid var(--card-border); box-shadow: var(--shadow);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  transition: opacity 0.6s var(--ease) 0.15s, transform 0.6s var(--ease) 0.15s;
+  transition: opacity 0.6s var(--ease) 0.15s, transform 0.6s var(--ease) 0.15s, top 0.6s var(--ease), padding 0.6s var(--ease);
   animation: enter 0.8s var(--ease) backwards;
 }
 .loader.is-done { opacity: 0; transform: translate(-50%, calc(-50% - 8px)); }
+/* With a cube on screen: smaller, under the header in the hint's place, clear of the cube. */
+.loader.is-docked { top: 132px; transform: translate(-50%, 0); padding: 9px 14px 8px; }
+.loader.is-docked.is-done { transform: translate(-50%, -8px); }
+.loader.is-docked .loader__track { margin-top: 7px; }
+.loader.is-docked .loader__detail { margin-top: 5px; }
+.loader.is-docked:not(.is-done):not([hidden]) ~ .hint { opacity: 0; }
 .loader__row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .loader__value { font-size: 12px; color: var(--muted); }
 .loader__track { margin-top: 10px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
@@ -573,6 +576,7 @@ a.pill--page::after { content: '\00a0→'; }
   .work-card__body { padding: 18px 18px 20px; }
   .work-card__name { font-size: 24px; }
   .loader { top: max(28svh, 180px); }
+  .loader.is-docked { top: calc(max(66svh, 400px) - 76px); }
   .pill--cube { margin-left: 0; }
 }
 

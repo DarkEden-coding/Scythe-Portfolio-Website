@@ -27,7 +27,7 @@ import { buildProjectList } from './projects/list.ts';
 import { buildTabs } from './projects/tabs.ts';
 import { bindChoice, bindDisclosure, bindFilter, bindThreshold } from './ui/controls.ts';
 import { renderContributions } from './ui/contributions.ts';
-import { describeDownload, Loader } from './ui/loader.ts';
+import { describeDownload, Loader, type LoaderState } from './ui/loader.ts';
 import { trackNav } from './ui/navLayout.ts';
 import { voxelName } from './ui/voxelName.ts';
 import { reveal } from './ui/reveal.ts';
@@ -82,9 +82,6 @@ const hint = $('#sim-hint');
 const statusOut = $('#sim-status');
 const countOut = $('#sim-count');
 const pauseBtn = $<HTMLButtonElement>('#sim-pause');
-const netLine = $('#sim-net');
-const netText = $('#sim-net-text');
-const retryBtn = $<HTMLButtonElement>('#sim-retry');
 const recenterBtn = $<HTMLButtonElement>('#sim-recenter');
 type DragMode = 'rotate' | 'move';
 
@@ -96,7 +93,6 @@ if (view && !userPickedQuality && isSoftwareRenderer(view.gl)) quality = 'low';
 const loader = new Loader($('#loader'));
 if (!view) {
   // No WebGL2: show the still and drop the controls that drive it.
-  loader.active = false;
   $('#loader').hidden = true;
   canvas.hidden = true;
   const poster = $<HTMLImageElement>('.hero__poster');
@@ -148,8 +144,9 @@ let awaited: { job: CubeJob; q: Quality; preset: number; why?: string } | null =
 let failed: { q: Quality; at: number; again: () => void } | null = null;
 const RETRY_FAILED_AFTER = 30_000; // ms after a load fails before trying it again unasked
 /** A download going on screen as it comes in, sharpening (see CubeView.grow): the first cube, when
- * there's nothing else to look at. `cube` is null until its first voxels are in. */
-let growing: { job: CubeJob; cube: GrowingCube | null } | null = null;
+ * there's nothing else to look at. `cube` is null until its first voxels are in; `step` is the
+ * spacing of the pass it's on (see coarse.ts). */
+let growing: { job: CubeJob; cube: GrowingCube | null; step: number } | null = null;
 
 type ShowOptions = { keep?: number; rise?: number; why?: string };
 
@@ -195,7 +192,6 @@ async function show(preset: number, q: Quality, { keep, rise, why }: ShowOptions
     if (token !== loadToken) return;
     console.error(err);
     failed = { q, at: performance.now(), again: () => show(preset, q, { keep, rise }) };
-    if (loader.active) loader.fail(retryLoad);
     return;
   } finally {
     if (token === loadToken) awaited = null;
@@ -218,19 +214,18 @@ async function standIn(preset: number, q: Quality): Promise<Quality | null> {
 }
 
 /** Puts a download on screen as it comes in, coarse to fine (see coarse.ts), starting at its
- * resting threshold. The load bar goes once the first voxels are in: the cube sharpening shows how
- * far it's got, and the download line has the numbers. */
+ * resting threshold. */
 function growWhileDownloading(job: CubeJob, n: number, token: number, keep?: number): void {
-  const mine = { job, cube: null as GrowingCube | null };
+  const mine = { job, cube: null as GrowingCube | null, step: 0 };
   growing = mine;
-  job.onUnpacked = (bytes, from, to) => {
+  job.onUnpacked = (bytes, from, to, step) => {
+    mine.step = step;
     if (token !== loadToken || !view) { job.onUnpacked = null; return; }
     if (!mine.cube) {
       mine.cube = view.grow(n);
       seek(reducedMotion ? target() : keep ?? target());
       view.trail.reset(threshold);
       countOut.textContent = (n ** 3).toLocaleString('en-US');
-      loader.done();
     }
     mine.cube.add(bytes, from, to);
   };
@@ -249,20 +244,17 @@ async function put(cube: Cube, preset: number, n: number, keep?: number, grown?:
   top = cube.top + 1;
   countOut.textContent = (n ** 3).toLocaleString('en-US');
   resetFrameStats(); // loading stalls a few frames; don't count that as slow drawing
-  loader.done();
   seek(reducedMotion ? target() : keep ?? top);
   view!.trail.reset(threshold); // a new cube isn't new voxels
   return true;
 }
 
-/** Tries a failed load again: the Retry buttons, the connection coming back, and every
+/** Tries a failed load again: the load bar's button, the connection coming back, and every
  * RETRY_FAILED_AFTER. */
 function retryLoad(): void {
   if (!failed) return;
-  if (loader.active) loader.resume();
   failed.again();
 }
-retryBtn.addEventListener('click', retryLoad);
 addEventListener('online', retryLoad);
 
 // On a slow connection, when the quality is left to the site: rather than minutes on one cube, the
@@ -285,32 +277,43 @@ function checkDownloadSpeed(): void {
 }
 
 const QUALITY_NAME: Record<Quality, string> = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
-const STALLED_AFTER = 3000; // ms without a byte before the download line says the connection stalled
+const STALLED_AFTER = 3000; // ms without a byte before the load bar says the connection stalled
 const duration = (seconds: number) => (seconds < 90 ? `${Math.ceil(seconds)} s` : `${Math.round(seconds / 60)} min`);
 
-/** The download line under the readout: a cube on its way, the connection it waits on, or a failure. */
-function updateNetLine(): void {
-  let text = '';
-  const status = awaited?.job.status;
-  const stalled = !!status && performance.now() - awaited!.job.heardAt > STALLED_AFTER;
-  const waiting = status?.retryIn !== undefined || stalled;
-  if (!shownVolume && loader.active) text = ''; // the load bar has it
-  else if (failed) text = `couldn't load the ${QUALITY_NAME[failed.q]} cube`;
-  else if (awaited && !awaited.job.ready && !loading) {
-    const what = shownVolume && awaited.preset !== presetIndex ? 'next cube' : `${QUALITY_NAME[awaited.q]} cube`;
-    if (status?.retryIn !== undefined) text = describeDownload(status);
-    else if (stalled) text = `connection stalled · waiting for the ${what}`;
-    else if (status?.total) {
-      const left = awaited.job.speed ? ` · ${duration((status.total - status.loaded) / awaited.job.speed)} left` : '';
-      text = `loading ${what} · ${Math.round((100 * status.loaded) / status.total)}%${left}`;
-    } else text = `loading ${what}`;
-    if (awaited.why && !waiting) text = `${awaited.why} · ${text}`;
+// A download is most of a cube's wait, so it fills most of the bar; getting it onto the GPU the rest.
+const DOWNLOAD_SHARE = 0.85;
+const ordinal = (step: number) => `${step}${step % 10 === 2 ? 'nd' : 'th'}`; // the steps: 2nd, 4th, ... 32nd
+
+/** What the load bar shows (see Loader): the cube download the picture waits on, its wait to try
+ * again, its failure, or getting it onto the GPU; null when there's none. */
+function loaderState(): LoaderState | null {
+  if (!view) return null;
+  const docked = !!shownVolume || !!growing?.cube; // a cube on screen: out of its way
+  if (failed) {
+    const left = Math.max(1, Math.ceil((RETRY_FAILED_AFTER - (performance.now() - failed.at)) / 1000));
+    return { key: 'failed', docked, title: `Couldn't load the ${QUALITY_NAME[failed.q]} cube`, detail: `trying again in ${left} s`, fraction: 0, retry: retryLoad };
   }
-  reveal(netLine, !!text);
-  netLine.classList.toggle('is-trouble', !!failed || waiting);
-  // Keep the last words while the line closes.
-  if (text) netText.textContent = text;
-  reveal(retryBtn, !!failed, 'inline');
+  const onGpu = view.loadProgress;
+  if (!awaited && onGpu === null) return null;
+  const key = awaited ? awaited.job.url : 'gpu';
+  const what = !shownVolume ? 'the cube' : awaited && awaited.preset !== presetIndex ? 'the next cube' : `the ${QUALITY_NAME[awaited?.q ?? quality]} cube`;
+  if (onGpu !== null) return { key, docked, title: `Loading ${what}`, detail: 'building the voxels', fraction: DOWNLOAD_SHARE + (1 - DOWNLOAD_SHARE) * onGpu };
+  const { job, why } = awaited!;
+  const status = job.status;
+  const sharpening = growing?.job === job && growing.cube ? growing : null;
+  const title = sharpening ? 'Loading coarse to fine' : `Loading ${what}`;
+  // As a share of the bar: a cube sharpening on screen is all download.
+  const fraction = status?.total ? (status.loaded / status.total) * (sharpening ? 1 : DOWNLOAD_SHARE) : 0;
+  let detail: string;
+  if (!status) detail = 'connecting';
+  else if (status.retryIn !== undefined) detail = describeDownload(status);
+  else if (performance.now() - job.heardAt > STALLED_AFTER) detail = 'connection stalled · waiting';
+  else {
+    const left = job.speed && status.total > status.loaded ? ` · ${duration((status.total - status.loaded) / job.speed)} left` : '';
+    const sharpness = sharpening ? (sharpening.step === 1 ? 'every voxel · ' : `every ${ordinal(sharpening.step)} voxel · `) : '';
+    detail = `${why && !sharpening ? `${why} · ` : ''}${sharpness}${describeDownload(status)}${left}`;
+  }
+  return { key, docked, title, detail, fraction };
 }
 
 // ---------- playback: sweep, hold, rise, next ----------
@@ -959,10 +962,11 @@ function placeStage(): void {
   }, camera.turning);
 }
 
+/** The readout under the voxel count: the threshold (where it's heading before there's a cube; the
+ * load bar has the loading). */
 function statusText(): string {
-  if (!shownVolume) return failed ? 'could not load' : 'loading';
-  if (loading) return 'loading';
-  return `λ ≥ ${levelToChaos(Math.min(threshold, CHAOS.levels - 1)).toFixed(2)}/s`;
+  const level = shownVolume || growing?.cube ? Math.min(threshold, CHAOS.levels - 1) : target();
+  return `λ ≥ ${levelToChaos(level).toFixed(2)}/s`;
 }
 
 let heroVisible = true;
@@ -997,11 +1001,7 @@ function frame(now: number): void {
     if (!onward) advance(dt);
     settleRise();
     view.trail.record(threshold, dt);
-    if (loader.active) {
-      const onGpu = view.loadProgress;
-      if (onGpu !== null) loader.upload(onGpu);
-      else if (awaited?.job.status) loader.download(awaited.job.status);
-    }
+    loader.update(loaderState());
     drift(dt);
     draw();
     placeStage();
@@ -1010,7 +1010,6 @@ function frame(now: number): void {
     if ((readoutClock += dt) > 0.1) {
       readoutClock = 0;
       statusOut.textContent = statusText();
-      updateNetLine();
       checkDownloadSpeed();
       if (failed && now - failed.at > RETRY_FAILED_AFTER) retryLoad();
     }

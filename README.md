@@ -113,7 +113,9 @@ grid sizes (64³, 112³, 160³, 320³).
   soon as its first bytes arrive and sharpens as the rest comes in (`CubeView.grow`): each voxel
   stands in for its whole cell until a finer pass reaches it, so the cube's shape shows after about
   1.5% of the file. Cubes after that download out of sight while the one on screen stays up, as
-  before.
+  before. Every download the picture waits on has a load bar (`src/ui/loader.ts`): over the cube
+  until one shows, then under the header, saying what's loading, how sharp the first cube has got,
+  and any wait to reconnect or failure.
   `VITE_SLOW_CUBES=300 npm run dev` serves the cube files at 300 KB/s and skips Cache Storage, to
   watch it on a slow connection (`scripts/dev/slowCubes.ts`).
 

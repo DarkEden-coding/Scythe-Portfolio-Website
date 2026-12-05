@@ -9,7 +9,9 @@ export type UnpackReply =
   | { id: number; bytes: Uint8Array; top: number }
   | { id: number; error: string }
   | { id: number; status: DownloadStatus } // download progress, at most every 50 ms, and waits to retry
-  | { id: number; piece: Uint8Array; at: number }; // z-slices of the cube so far that changed, from slice `at`, while downloading; at most every 100 ms
+  // While downloading, at most every 100 ms: the z-slices of the cube so far that changed, from slice
+  // `at`, and the spacing of the pass it's on (see coarse.ts).
+  | { id: number; piece: Uint8Array; at: number; step: number };
 
 const jobs = new Map<number, AbortController>();
 
@@ -32,7 +34,7 @@ self.onmessage = async ({ data }: MessageEvent<UnpackRequest>) => {
     if (!dirty || (now - lastSent < 100 && filled < file.length)) return;
     lastSent = now;
     const piece = refiner.cube.slice(dirty[0] * n * n, dirty[1] * n * n);
-    self.postMessage({ id, piece, at: dirty[0] } satisfies UnpackReply, { transfer: [piece.buffer] });
+    self.postMessage({ id, piece, at: dirty[0], step: refiner.step } satisfies UnpackReply, { transfer: [piece.buffer] });
     dirty = null;
   };
   try {
