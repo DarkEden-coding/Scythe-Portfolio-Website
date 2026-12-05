@@ -21,8 +21,13 @@ class HttpError extends Error {
   get retryable(): boolean { return this.status >= 500 || this.status === 408 || this.status === 429; }
 }
 
-/** Fetches a whole file, resuming after drops and stalls. `onStatus` hears progress and waits. */
-export async function download(url: string, onStatus?: (status: DownloadStatus) => void, signal?: AbortSignal): Promise<Uint8Array> {
+/** Fetches a whole file, resuming after drops and stalls. `onStatus` hears progress and waits;
+ * `onData` hears each piece as it comes in, with where it starts in the file (a try that starts the
+ * file over sends its start again). */
+export async function download(
+  url: string, onStatus?: (status: DownloadStatus) => void, signal?: AbortSignal,
+  onData?: (piece: Uint8Array, at: number) => void,
+): Promise<Uint8Array> {
   let chunks: Uint8Array[] = [];
   let loaded = 0;
   let total = 0;
@@ -51,6 +56,7 @@ export async function download(url: string, onStatus?: (status: DownloadStatus) 
       const reader = res.body!.getReader();
       for (let read = await reader.read(); !read.done; read = await reader.read()) {
         watch();
+        onData?.(read.value, loaded);
         chunks.push(read.value);
         loaded += read.value.length;
         onStatus?.({ loaded, total });

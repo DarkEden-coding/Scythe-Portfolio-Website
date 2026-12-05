@@ -16,7 +16,7 @@ import { add, sub } from './cube/vec.ts';
 import type { ViewerCamera, ViewerLight } from './actuator/embed.ts';
 import { DEBUG_STEPS } from './cube/shaders.ts';
 import { type Cube, type CubeJob, unpackCube } from './cube/unpack.ts';
-import { type ColorBy, CubeView, type DebugView, type Samples, viewerSun } from './cube/view.ts';
+import { type ColorBy, CubeView, type DebugView, type GrowingCube, type Samples, viewerSun } from './cube/view.ts';
 import { CHAOS, cubeUrl, GRID, PRESETS, type Quality } from './presets.ts';
 import { BORE, CENTER, FLOOR, HOME, layout as cubeLayout, MAX_DPR, type Palette, PALETTES, PLAIN_GLOW, stationPose, viewOptions } from './scene.ts';
 import { PROJECTS } from './projects/content.ts';
@@ -147,6 +147,9 @@ let awaited: { job: CubeJob; q: Quality; preset: number; why?: string } | null =
 /** The load that gave up on the connection, when, and how to try it again. */
 let failed: { q: Quality; at: number; again: () => void } | null = null;
 const RETRY_FAILED_AFTER = 30_000; // ms after a load fails before trying it again unasked
+/** A download going on screen as it comes in, sharpening (see CubeView.grow): the first cube, when
+ * there's nothing else to look at. `cube` is null until its first voxels are in. */
+let growing: { job: CubeJob; cube: GrowingCube | null } | null = null;
 
 type ShowOptions = { keep?: number; rise?: number; why?: string };
 
@@ -172,8 +175,12 @@ async function show(preset: number, q: Quality, { keep, rise, why }: ShowOptions
     for (const [i, step] of steps.entries()) {
       const job = fetchCube(preset, step);
       awaited = { job, q: step, preset, why };
+      if (i === 0 && !shownVolume && !job.ready) growWhileDownloading(job, GRID[step], token, keep);
       const cube = await job.cube;
       if (token !== loadToken) return;
+      const grown = growing?.job === job ? growing.cube : null;
+      job.onUnpacked = null;
+      growing = null;
       // The full cube's download starts once the stand-in is in, not sharing the connection with it.
       if (i + 1 < steps.length) fetchCube(preset, steps[i + 1]);
       if (i === 0 && rise && shownVolume && threshold < top) {
@@ -181,8 +188,8 @@ async function show(preset: number, q: Quality, { keep, rise, why }: ShowOptions
         if (token !== loadToken) return;
       }
       // A cube replacing one of the same preset keeps the threshold it's at by then.
-      const level = presetIndex === preset && shownVolume ? threshold : keep;
-      if (!(await put(cube, preset, GRID[step], level)) || token !== loadToken) return;
+      const level = grown || (presetIndex === preset && shownVolume) ? threshold : keep;
+      if (!(await put(cube, preset, GRID[step], level, grown)) || token !== loadToken) return;
     }
   } catch (err) {
     if (token !== loadToken) return;
@@ -200,20 +207,41 @@ async function show(preset: number, q: Quality, { keep, rise, why }: ShowOptions
 /**
  * The quality of a quicker cube to show while the full one downloads: Low (Medium at a station
  * that dives), a fiftieth the size of an Ultra file. None when the full one is at hand already, or
- * this preset is on screen, which then stays up instead.
+ * this preset is on screen, which then stays up instead, or nothing is: the full one then goes up
+ * sharpening as it downloads (see growWhileDownloading).
  */
 async function standIn(preset: number, q: Quality): Promise<Quality | null> {
   const quick: Quality = station()?.dive ? 'medium' : 'low';
   const url = cubeUrl(preset, GRID[q]);
-  if (GRID[q] <= GRID[quick] || cubes.get(url)?.ready || (presetIndex === preset && shownVolume)) return null;
+  if (!shownVolume || GRID[q] <= GRID[quick] || cubes.get(url)?.ready || (presetIndex === preset && shownVolume)) return null;
   return (await isCached(url)) ? null : quick;
 }
 
-/** Puts a cube on the GPU and on screen. False if another took its place on the way. */
-async function put(cube: Cube, preset: number, n: number, keep?: number): Promise<boolean> {
+/** Puts a download on screen as it comes in, coarse to fine (see coarse.ts), starting at its
+ * resting threshold. The load bar goes once the first voxels are in: the cube sharpening shows how
+ * far it's got, and the download line has the numbers. */
+function growWhileDownloading(job: CubeJob, n: number, token: number, keep?: number): void {
+  const mine = { job, cube: null as GrowingCube | null };
+  growing = mine;
+  job.onUnpacked = (bytes, from, to) => {
+    if (token !== loadToken || !view) { job.onUnpacked = null; return; }
+    if (!mine.cube) {
+      mine.cube = view.grow(n);
+      seek(reducedMotion ? target() : keep ?? target());
+      view.trail.reset(threshold);
+      countOut.textContent = (n ** 3).toLocaleString('en-US');
+      loader.done();
+    }
+    mine.cube.add(bytes, from, to);
+  };
+}
+
+/** Puts a cube on the GPU and on screen (finishing `grown`, if it was growing). False if another
+ * took its place on the way. */
+async function put(cube: Cube, preset: number, n: number, keep?: number, grown?: GrowingCube | null): Promise<boolean> {
   const mine = ++putToken;
   loading = true;
-  await view!.load(cube.bytes, n);
+  await (grown ? grown.finish() : view!.load(cube.bytes, n));
   if (mine !== putToken) return false;
   loading = false;
   presetIndex = preset;
@@ -242,7 +270,8 @@ addEventListener('online', retryLoad);
 const SLOW_DOWNLOAD = 25;
 const QUALITY_ORDER: Quality[] = ['low', 'medium', 'high', 'ultra'];
 function checkDownloadSpeed(): void {
-  if (!awaited || userPickedQuality || awaited.q !== quality) return;
+  // A cube going up as it downloads has something to show the while: it stays the full one.
+  if (!awaited || userPickedQuality || awaited.q !== quality || growing) return;
   const { job, q } = awaited;
   const speed = job.speed;
   const total = job.status?.total;
@@ -265,10 +294,10 @@ function updateNetLine(): void {
   const status = awaited?.job.status;
   const stalled = !!status && performance.now() - awaited!.job.heardAt > STALLED_AFTER;
   const waiting = status?.retryIn !== undefined || stalled;
-  if (!shownVolume) text = ''; // the load bar has it
+  if (!shownVolume && loader.active) text = ''; // the load bar has it
   else if (failed) text = `couldn't load the ${QUALITY_NAME[failed.q]} cube`;
   else if (awaited && !awaited.job.ready && !loading) {
-    const what = awaited.preset !== presetIndex ? 'next cube' : `${QUALITY_NAME[awaited.q]} cube`;
+    const what = shownVolume && awaited.preset !== presetIndex ? 'next cube' : `${QUALITY_NAME[awaited.q]} cube`;
     if (status?.retryIn !== undefined) text = describeDownload(status);
     else if (stalled) text = `connection stalled · waiting for the ${what}`;
     else if (status?.total) {
@@ -842,7 +871,7 @@ bindChoice<Resolution>('resolution', resolution, r => {
 // frames lagged for seconds. The rest wait for two windows of 1.5 s below 40 fps, so the GPU
 // clocking up when the cube settles doesn't count, or one window below 15 fps.
 function adapt(dt: number): void {
-  if (!view || loading) return;
+  if (!view || loading || growing) return;
   if (view.samples !== frameStats.samples) {
     // The frame the ray count changes on, and the next tenth of a second while the GPU clocks up,
     // don't count.

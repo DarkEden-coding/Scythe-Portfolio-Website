@@ -96,13 +96,30 @@ interface Volume {
   occupancyFor: string | null; // what it was built for (see occupancyKey); null when stale
 }
 
-// A cube on its way in: slices uploaded and filtered so far.
+// A cube on its way in: slices uploaded and filtered so far. A growing one (see grow) is on screen
+// while it downloads instead, sharpening: its bytes are the cube so far, and `dirty` the z-slices of
+// it that changed since they went up.
 interface Incoming {
   volume: Volume;
   bytes: Uint8Array;
   uploaded: number;
   filtered: number;
+  growing: { dirty: [number, number] | null; complete: boolean } | null;
   done: () => void;
+}
+
+/** A cube on screen while it downloads (see CubeView.grow). */
+export interface GrowingCube {
+  /** It has sharpened: its n³ voxels as they are now (plain layout), of which z-slices [from, to) changed. */
+  add(bytes: Uint8Array, from: number, to: number): void;
+  /** All of it is in (after the last add): resolves once it's on screen whole. */
+  finish(): Promise<void>;
+}
+
+/** Where `[start, start + length)` lands in `[0, n)` on a wrapping axis: one interval, or two where it wraps. */
+function wrapInterval(start: number, length: number, n: number): [number, number][] {
+  const from = ((start % n) + n) % n;
+  return from + length <= n ? [[from, from + length]] : [[from, n], [0, from + length - n]];
 }
 
 /** The sun's usual place: relative to the viewer (high, upper left, behind them), so orbiting looks
@@ -239,7 +256,7 @@ export class CubeView {
   /** How far the cube on its way in has got onto the GPU, 0..1; null when none is. */
   get loadProgress(): number | null {
     const job = this.incoming;
-    return job ? (job.uploaded + job.filtered) / (2 * job.volume.n) : null;
+    return job && !job.growing ? (job.uploaded + job.filtered) / (2 * job.volume.n) : null;
   }
 
   /** Grid size of the cube on screen (0 before the first). */
@@ -251,24 +268,61 @@ export class CubeView {
    * time; resolves once it's on screen. Until then a cube of another size stays up, and one of the
    * same size, being overwritten, is hidden. */
   load(bytes: Uint8Array, n: number): Promise<void> {
-    const volume = (this.incoming?.volume.n === n ? this.incoming.volume : this.volume?.n === n ? this.volume : null)
-      ?? { n, chaos: this.texture(n, 'R8UI'), filtered: this.texture(n, 'R16UI'), bricks: this.atlasTexture(n / BRICK, 'R8UI'),
-        reachPlanes: this.atlasTexture(n / BRICK, 'RGBA8UI'), reach: this.texture(n / BRICK, 'RGBA8UI'), bricksStale: true,
-        // Big enough for either occupancy layout (see Occupancy); the box's is the larger.
-        occupancy: this.atlasTexture(boxBricks(n, [0, 0, 0]).size, 'RG32UI'), occupancyFor: null };
-    if (this.incoming) {
-      const old = this.incoming.volume;
-      if (old !== volume && old !== this.volume) this.deleteVolume(old);
-      this.incoming.done(); // superseded
-    }
-    return new Promise(done => { this.incoming = { volume, bytes, uploaded: 0, filtered: 0, done }; });
+    // A growing cube's volume is on screen: overwriting it would show the two mixed.
+    const reusable = this.incoming?.growing ? null : this.incoming?.volume;
+    const volume = (reusable?.n === n ? reusable : this.volume?.n === n && !this.incoming?.growing ? this.volume : null) ?? this.newVolume(n);
+    this.supersede(volume);
+    return new Promise(done => { this.incoming = { volume, bytes, uploaded: 0, filtered: 0, growing: null, done }; });
+  }
+
+  /** Shows a cube while it downloads, sharpening as it comes in (see coarse.ts): the slices that
+   * change go up again. The cube on screen goes at once, so this is for when there's nothing worth
+   * keeping up. */
+  grow(n: number): GrowingCube {
+    const volume = this.newVolume(n);
+    this.supersede(volume);
+    if (this.volume) this.deleteVolume(this.volume);
+    this.volume = volume;
+    let resolve!: () => void;
+    const finished = new Promise<void>(r => { resolve = r; });
+    const growing: NonNullable<Incoming['growing']> = { dirty: null, complete: false };
+    const job: Incoming = { volume, bytes: new Uint8Array(0), uploaded: 0, filtered: 0, growing, done: resolve };
+    this.incoming = job;
+    return {
+      add: (bytes, from, to) => {
+        job.bytes = bytes;
+        growing.dirty = growing.dirty ? [Math.min(growing.dirty[0], from), Math.max(growing.dirty[1], to)] : [from, to];
+      },
+      finish: () => {
+        growing.complete = true;
+        return finished;
+      },
+    };
+  }
+
+  private newVolume(n: number): Volume {
+    return {
+      n, chaos: this.texture(n, 'R8UI'), filtered: this.texture(n, 'R16UI'), bricks: this.atlasTexture(n / BRICK, 'R8UI'),
+      reachPlanes: this.atlasTexture(n / BRICK, 'RGBA8UI'), reach: this.texture(n / BRICK, 'RGBA8UI'), bricksStale: true,
+      // Big enough for either occupancy layout (see Occupancy); the box's is the larger.
+      occupancy: this.atlasTexture(boxBricks(n, [0, 0, 0]).size, 'RG32UI'), occupancyFor: null,
+    };
+  }
+
+  /** Drops the cube on its way in, if any, for one going into `volume`. */
+  private supersede(volume: Volume): void {
+    if (!this.incoming) return;
+    const old = this.incoming.volume;
+    if (old !== volume && old !== this.volume) this.deleteVolume(old);
+    this.incoming.done();
+    this.incoming = null;
   }
 
   setFilter(k: number): void {
     this.filterK = k;
     this.volumeVersion++;
-    if (this.incoming) this.incoming.filtered = 0;
-    if (this.volume && this.volume !== this.incoming?.volume) this.refreshFilter(this.volume, 0, this.volume.n);
+    if (this.incoming && !this.incoming.growing) this.incoming.filtered = 0;
+    if (this.volume && !this.loadingInto(this.volume)) this.refreshFilter(this.volume, 0, this.volume.n);
     if (this.volume) {
       this.volume.bricksStale = true;
       this.volume.occupancyFor = null;
@@ -364,7 +418,7 @@ export class CubeView {
     }
 
     const volume = this.volume;
-    if (volume && volume !== this.incoming?.volume) {
+    if (volume && !this.hidden(volume)) {
       if (volume.bricksStale) {
         this.passHook?.('bricks');
         this.refreshBricks(volume);
@@ -575,8 +629,20 @@ export class CubeView {
     gl.uniform3fv(u.uForward, c.forward);
   }
 
-  /** One frame's share of loading a cube: uploading slices, then filtering them, then swapping it in. */
+  /** Whether `volume` is being loaded into, slices at a time (so not to be filtered whole). */
+  private loadingInto(volume: Volume): boolean {
+    return this.incoming?.volume === volume && !this.incoming.growing;
+  }
+
+  /** Whether `volume` is being overwritten out of sight (a growing one is drawn as it comes in). */
+  private hidden(volume: Volume): boolean {
+    return this.loadingInto(volume);
+  }
+
+  /** One frame's share of loading a cube: uploading slices, then filtering them, then swapping it in.
+   * A growing cube instead puts up the slices that changed as they come in. */
   private continueLoad(job: Incoming): void {
+    if (job.growing) { this.continueGrowing(job, job.growing); return; }
     const { gl } = this;
     this.volumeVersion++;
     const { n } = job.volume;
@@ -596,6 +662,35 @@ export class CubeView {
       job.filtered += count;
       return;
     }
+    this.swapIn(job);
+  }
+
+  /** Puts up the slices of the growing cube that changed, a frame's share at a time, then filters
+   * them and the slices either side (the filter reads a voxel's neighbours, wrapping round). */
+  private continueGrowing(job: Incoming, growing: NonNullable<Incoming['growing']>): void {
+    const { gl } = this;
+    const { volume } = job;
+    const { n } = volume;
+    if (!growing.dirty) {
+      if (growing.complete) this.swapIn(job);
+      return;
+    }
+    const [from, to] = growing.dirty;
+    const count = Math.min(to - from, Math.max(1, Math.floor(VOXELS_PER_FRAME / (n * n))));
+    gl.bindTexture(gl.TEXTURE_3D, volume.chaos);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, from, n, n, count, gl.RED_INTEGER, gl.UNSIGNED_BYTE,
+      job.bytes.subarray(from * n * n, (from + count) * n * n));
+    for (const [z0, z1] of wrapInterval(from - 1, Math.min(count + 2, n), n)) this.refreshFilter(volume, z0, z1 - z0);
+    growing.dirty = from + count < to ? [from + count, to] : null;
+    volume.bricksStale = true;
+    volume.occupancyFor = null;
+    this.volumeVersion++;
+  }
+
+  /** The cube on its way in is all in: on screen in place of the last. */
+  private swapIn(job: Incoming): void {
+    this.volumeVersion++;
     if (this.volume && this.volume !== job.volume) this.deleteVolume(this.volume);
     this.volume = job.volume;
     this.volume.bricksStale = true;
