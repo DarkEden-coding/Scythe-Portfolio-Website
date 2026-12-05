@@ -27,8 +27,9 @@ export const GRID: Record<Quality, number> = { low: 64, medium: 112, high: 160, 
 // about a third smaller than 256 with no visible difference.
 export const CHAOS = { horizon: 5, max: 5, levels: 64 };
 
-// Bump when the cube files change without anything above changing (a fix to the bake itself).
-const BAKE_REVISION = 1;
+// Bump when the cube files change without anything above changing (a fix to the bake itself, or a
+// new layout: 3 holds them coarse to fine, src/cube/coarse.ts).
+const BAKE_REVISION = 3;
 
 // Names the baked set. It's in every cube URL, so the files can be cached for a year
 // (public/_headers) and a re-bake still reaches everyone, and it names the Cache Storage copy.

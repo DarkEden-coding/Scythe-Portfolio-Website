@@ -50,8 +50,10 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf cubes.tar -C public/cubes . && gh release
 Each preset is a planar triple pendulum with its own arm lengths and masses (`src/presets.ts`).
 The three starting arm angles span ±π along x, y and z, so every voxel is one starting pose. Its
 value is the finite-time Lyapunov exponent over the first 5 seconds: how fast a tiny change to the
-start grows, in e-folds per second. It's stored as one of 64 levels per voxel and gzipped. There
-are five presets, each at four grid sizes (64³, 112³, 160³, 320³).
+start grows, in e-folds per second. It's stored as one of 64 levels per voxel, coarse to fine like an
+interlaced image (every 32nd voxel per axis first, then every 16th, and so on; `src/cube/coarse.ts`),
+and gzipped. There are five presets, each at four
+grid sizes (64³, 112³, 160³, 320³).
 
 ### Rendering (`src/cube/`)
 
@@ -107,7 +109,13 @@ are five presets, each at four grid sizes (64³, 112³, 160³, 320³).
 - **Adaptive quality:** when frames run long, the renderer drops rays per pixel first, then render
   resolution, then grid size. Each can also be pinned in the settings panel.
 - **Loading:** a worker streams and unpacks the files (`unpack.worker.ts`) and keeps them in Cache
-  Storage, so a cube is only downloaded once.
+  Storage, so a cube is only downloaded once. The first cube a visit downloads goes on screen as
+  soon as its first bytes arrive and sharpens as the rest comes in (`CubeView.grow`): each voxel
+  stands in for its whole cell until a finer pass reaches it, so the cube's shape shows after about
+  1.5% of the file. Cubes after that download out of sight while the one on screen stays up, as
+  before.
+  `VITE_SLOW_CUBES=300 npm run dev` serves the cube files at 300 KB/s and skips Cache Storage, to
+  watch it on a slow connection (`scripts/dev/slowCubes.ts`).
 
 ### Projects (`src/projects/`)
 
@@ -163,15 +171,15 @@ npm run bake -- --host my-gpu-box     # GPU host (default: scythe-desktop, or $B
 
 The host needs CUDA (`nvcc`) and passwordless SSH. The script copies the source over and builds it
 there if it has changed. For each preset and grid it keeps a master on the host: float16 exponents
-at several horizons (5–60 s). It then packs the horizon the site uses into a byte-per-voxel cube
-and copies it to `public/cubes/`. Changing `CHAOS` in `src/presets.ts` only needs a repack, which
+at several horizons (5–60 s). It then packs the horizon the site uses into a byte-per-voxel cube,
+copies it back, and writes it into `public/cubes/` coarse to fine (`scripts/coarseCube.mjs`). Changing `CHAOS` in `src/presets.ts` only needs a repack, which
 is quick. Changing a preset's lengths, masses or gravity needs a re-bake.
 
 Visitors whose browsers cached older cubes get the new ones automatically. `CUBE_VERSION` in
 `src/presets.ts` is a hash of the bake settings; it names the Cache Storage copy and is in every cube
 URL (`/cubes/0-320.cube?v=…`), which is what lets `public/_headers` cache the files for a year. If
-the cube files change without the settings changing (a fix to the baker itself), bump
-`BAKE_REVISION` there.
+the cube files change without the settings changing (a fix to the baker itself, or a new file
+layout), bump `BAKE_REVISION` there.
 
 You can run the baker by hand too:
 
@@ -180,7 +188,8 @@ nvcc -O3 -arch=native -o lyapunov bake/lyapunov.cu
 ./lyapunov bake --n 160 --lengths 1,1,1 --masses 1,1,1 --gravity 9.81 --dt 0.01 \
   --horizons 5,10,20,40,60 --out master.f16
 ./lyapunov pack --in master.f16 --n 160 --plane 0 --max 5 --levels 64 --out cube.raw
-gzip -9 -n -c cube.raw > public/cubes/0-160.cube
+gzip -9 -n -c cube.raw > plain.cube
+node scripts/coarseCube.mjs plain.cube public/cubes/0-160.cube
 ```
 
 ## Contribution graph

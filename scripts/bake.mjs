@@ -10,9 +10,12 @@
 //   npm run bake -- --host other-box      GPU host (default scythe-desktop, or $BAKE_HOST)
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CHAOS, cubePath, GRAVITY, GRID, PRESETS } from '../src/presets.ts';
+import { coarseCube } from './coarseCube.mjs';
 
 const HORIZONS = [5, 10, 20, 40, 60]; // pendulum seconds
 const DT = 0.01; // pendulum seconds per RK4 step
@@ -37,6 +40,7 @@ execFileSync('scp', ['-pq', 'bake/lyapunov.cu', `${host}:${REMOTE}/`]);
 ssh(`cd ${REMOTE} && { [ lyapunov -nt lyapunov.cu ] || /usr/local/cuda/bin/nvcc -O3 -arch=native -o lyapunov lyapunov.cu; }`);
 
 mkdirSync('public/cubes', { recursive: true });
+const scratch = mkdtempSync(join(tmpdir(), 'scythe-bake-'));
 for (const n of grids) {
   for (const preset of presets) {
     const { lengths, masses } = PRESETS[preset];
@@ -56,7 +60,10 @@ for (const n of grids) {
     const packed = `${REMOTE}/packed/${preset}-${n}.cube`;
     ssh(`cd ${REMOTE} && ./lyapunov pack --in masters/${preset}-${n}.f16 --n ${n} --plane ${HORIZONS.indexOf(CHAOS.horizon)} `
       + `--max ${CHAOS.max} --levels ${CHAOS.levels} --out /tmp/scythe-pack.raw && gzip -9 -n -c /tmp/scythe-pack.raw > packed/${preset}-${n}.cube && rm /tmp/scythe-pack.raw`);
-    execFileSync('scp', ['-q', `${host}:${packed}`, `public${cubePath(preset, n)}`]);
-    console.log(`  public${cubePath(preset, n)}  ${(Number(ssh(`stat -c %s ${packed}`)) / 1024).toFixed(0)} KB`);
+    // The host packs the plain layout; the site's files hold it coarse to fine (src/cube/coarse.ts).
+    const plain = join(scratch, `${preset}-${n}.cube`);
+    execFileSync('scp', ['-q', `${host}:${packed}`, plain]);
+    console.log(`  public${cubePath(preset, n)}  ${(coarseCube(plain, `public${cubePath(preset, n)}`) / 1024).toFixed(0)} KB`);
   }
 }
+rmSync(scratch, { recursive: true, force: true });

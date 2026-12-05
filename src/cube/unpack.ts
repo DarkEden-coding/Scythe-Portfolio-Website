@@ -19,6 +19,10 @@ export interface CubeJob {
   speed: number | null;
   /** performance.now() when it last heard from the download. */
   heardAt: number;
+  /** Hears the cube while it downloads (not from Cache Storage), as sharp as it's got (see
+   * coarse.ts): n³ voxels in the plain layout, of which z-slices [from, to) changed. The same buffer
+   * each time. */
+  onUnpacked: ((bytes: Uint8Array, from: number, to: number) => void) | null;
   ready: boolean;
   failed: boolean;
   /** Stops the download, so it no longer takes the connection; the cube rejects. */
@@ -27,7 +31,15 @@ export interface CubeJob {
 
 let worker: Worker | null = null;
 let nextId = 0;
-const jobs = new Map<number, { job: CubeJob; resolve: (cube: Cube) => void; reject: (err: Error) => void; since?: [time: number, loaded: number] }>();
+interface Entry {
+  job: CubeJob;
+  n: number;
+  resolve: (cube: Cube) => void;
+  reject: (err: Error) => void;
+  since?: [time: number, loaded: number];
+  unpacked?: Uint8Array; // the cube so far, while it downloads
+}
+const jobs = new Map<number, Entry>();
 
 function post(request: UnpackRequest): void {
   if (!worker) {
@@ -36,6 +48,7 @@ function post(request: UnpackRequest): void {
       const entry = jobs.get(data.id);
       if (!entry) return;
       if ('status' in data) { heard(entry, data.status); return; }
+      if ('piece' in data) { unpacked(entry, data.piece, data.at); return; }
       jobs.delete(data.id);
       if ('error' in data) entry.reject(new Error(data.error));
       else entry.resolve({ bytes: data.bytes, top: data.top });
@@ -44,7 +57,7 @@ function post(request: UnpackRequest): void {
   worker.postMessage(request);
 }
 
-function heard(entry: { job: CubeJob; since?: [number, number] }, status: DownloadStatus): void {
+function heard(entry: Entry, status: DownloadStatus): void {
   const { job } = entry;
   job.status = status;
   const now = performance.now();
@@ -55,13 +68,20 @@ function heard(entry: { job: CubeJob; since?: [number, number] }, status: Downlo
   if (now - t0 > 2000) job.speed = Math.max(0, ((status.loaded - loaded0) * 1000) / (now - t0));
 }
 
+function unpacked(entry: Entry, piece: Uint8Array, at: number): void {
+  const slice = entry.n ** 2;
+  entry.unpacked ??= new Uint8Array(entry.n ** 3);
+  entry.unpacked.set(piece, at * slice);
+  entry.job.onUnpacked?.(entry.unpacked, at, at + piece.length / slice);
+}
+
 /** Fetches and unpacks a cube on the worker. */
 export function unpackCube(url: string, n: number): CubeJob {
   const id = nextId++;
   let settle!: { resolve: (cube: Cube) => void; reject: (err: Error) => void };
   const cube = new Promise<Cube>((resolve, reject) => { settle = { resolve, reject }; });
   const job: CubeJob = {
-    url, cube, status: null, speed: null, heardAt: performance.now(), ready: false, failed: false,
+    url, cube, status: null, speed: null, heardAt: performance.now(), onUnpacked: null, ready: false, failed: false,
     cancel() {
       if (!jobs.delete(id)) return;
       post({ id, cancel: true });
@@ -69,7 +89,7 @@ export function unpackCube(url: string, n: number): CubeJob {
     },
   };
   cube.then(() => { job.ready = true; }, () => { job.failed = true; });
-  jobs.set(id, { job, ...settle });
+  jobs.set(id, { job, n, ...settle });
   post({ id, url, n });
   return job;
 }
