@@ -9,7 +9,7 @@ const slow = Number(process.env.VITE_SLOW_CUBES) || 0; // KB/s; see scripts/dev/
 // Also list each in public/sitemap.xml and public/llms.txt.
 const PAGES = [
   'eagleeye', 'aerie', 'actuator', 'mutual', 'spaghetti-detection', 'cone-perception', 'slop-block', 'dripstamp',
-  'factorio-self-drive', 'chaos-cube',
+  'factorio-self-drive', 'chaos-cube', 'frc-2026-robot', 'corexy-printer',
 ];
 
 // The cube homepage and the project pages.

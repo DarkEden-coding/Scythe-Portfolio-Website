@@ -278,4 +278,81 @@ export const PROJECTS: ProjectContent[] = [
     ],
     thumbFocus: '50% 45%',
   },
+  {
+    id: 'frc-2026-robot',
+    name: 'FRC 2026 robot',
+    tab: 'FRC 2026',
+    tagline: 'Team 3322’s turret shooter robot: I drove it, coded it and designed it',
+    summary:
+      'Team 3322’s 2026 FRC robot, which picks up foam balls and shoots them from a turret. I was the driver and lead programmer and one of its main designers, and wrote 178 of the 275 commits in its code.',
+    highlights: [
+      'Flywheel shooter on a geared turret ring',
+      'Ballistics solver aims while the robot drives',
+      'Java on WPILib with AdvantageKit and swerve drive',
+    ],
+    stack: ['Java', 'WPILib', 'AdvantageKit', 'PathPlanner'],
+    year: '2026',
+    repo: 'https://github.com/frc3322/Code-2026',
+    page: '/projects/frc-2026-robot/',
+    mechanical: true,
+    images: [
+      {
+        name: 'frc-2026-robot-1',
+        alt: 'Team 3322’s robot on the practice field, with blue 3322 bumpers, a clear hopper and the turret on top',
+        width: 1280,
+        height: 720,
+      },
+      {
+        name: 'frc-2026-robot-2',
+        alt: 'Close-up of the turret shooter: a blue and brass flywheel between pocketed aluminum plates, with yellow balls in the hopper',
+        width: 1280,
+        height: 720,
+      },
+      {
+        name: 'frc-2026-robot-3',
+        alt: 'Looking down through the turret’s gear ring with a yellow ball seated in the middle',
+        width: 720,
+        height: 1280,
+      },
+    ],
+    thumbFocus: 'center 60%',
+  },
+  {
+    id: 'corexy-printer',
+    name: 'CoreXY 3D printer',
+    tab: 'Printer',
+    tagline: 'Enclosed CoreXY 3D printer I designed and built, toolhead included',
+    summary:
+      'A fast, enclosed 3D printer I designed in Onshape and built myself, including the toolhead. A CoreXY gantry moves the toolhead, and a heavy aluminum bed rides up and down on four rods.',
+    highlights: [
+      'Orbiter extruder on an LDO pancake stepper',
+      'Quarter-inch aluminum bed on two Z leadscrews',
+      'Two Z motors, two CoreXY motors, big exhaust fan',
+    ],
+    stack: ['Onshape', 'CoreXY', '3D printing'],
+    year: '2026',
+    page: '/projects/corexy-printer/',
+    mechanical: true,
+    images: [
+      {
+        name: 'corexy-printer-1',
+        alt: 'The enclosed printer on a wooden desk: black aluminum frame, clear panels, red printed parts and a teal build plate',
+        width: 960,
+        height: 1024,
+      },
+      {
+        name: 'corexy-printer-2',
+        alt: 'Close-up of the toolhead: an LDO pancake stepper on the extruder, two blower fans in a red shroud, and the CoreXY belts',
+        width: 1280,
+        height: 960,
+      },
+      {
+        name: 'corexy-printer-3',
+        alt: 'A constant-force spring in a red printed holder, next to a Z leadscrew and the linear rods above the build plate',
+        width: 1280,
+        height: 960,
+      },
+    ],
+    thumbFocus: 'center 45%',
+  },
 ];
