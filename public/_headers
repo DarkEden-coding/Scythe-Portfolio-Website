@@ -30,3 +30,5 @@
   Cache-Control: public, max-age=3600
 /sitemap.xml
   Cache-Control: public, max-age=3600
+/llms.txt
+  Cache-Control: public, max-age=3600

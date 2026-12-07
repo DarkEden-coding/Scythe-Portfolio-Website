@@ -2,14 +2,46 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://elliotscully.dev/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://elliotscully.dev/projects/eagleeye/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://elliotscully.dev/projects/aerie/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://elliotscully.dev/projects/actuator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/mutual/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/spaghetti-detection/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/cone-perception/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/slop-block/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/dripstamp/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/factorio-self-drive/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/projects/chaos-cube/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

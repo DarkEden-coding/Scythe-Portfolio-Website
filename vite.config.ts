@@ -1,19 +1,25 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { slowCubes } from './scripts/dev/slowCubes.ts';
+import { projectCards } from './scripts/projectCards.ts';
 
 const slow = Number(process.env.VITE_SLOW_CUBES) || 0; // KB/s; see scripts/dev/slowCubes.ts
 
-// The cube homepage, a static write-up page per featured project, and the actuator viewer.
+// Pages under projects/<id>/index.html: a static write-up per project, and the actuator viewer.
+// Also list each in public/sitemap.xml and public/llms.txt.
+const PAGES = [
+  'eagleeye', 'aerie', 'actuator', 'mutual', 'spaghetti-detection', 'cone-perception', 'slop-block', 'dripstamp',
+  'factorio-self-drive', 'chaos-cube',
+];
+
+// The cube homepage and the project pages.
 export default defineConfig({
-  plugins: slow ? [slowCubes(slow)] : [],
+  plugins: [projectCards(), ...(slow ? [slowCubes(slow)] : [])],
   build: {
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        eagleeye: resolve(import.meta.dirname, 'projects/eagleeye/index.html'),
-        aerie: resolve(import.meta.dirname, 'projects/aerie/index.html'),
-        actuator: resolve(import.meta.dirname, 'projects/actuator/index.html'),
+        ...Object.fromEntries(PAGES.map(id => [id, resolve(import.meta.dirname, `projects/${id}/index.html`)])),
       },
     },
   },

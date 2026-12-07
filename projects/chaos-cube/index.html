@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The chaos cube: a WebGL2 map of chaotic triple pendulums · Elliot Scully</title>
+  <meta name="description" content="The cube on elliotscully.dev: millions of triple pendulums, one voxel each, baked on a GPU with CUDA and drawn by a hand-written WebGL2 ray marcher. How Elliot Scully built it." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/chaos-cube/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/chaos-cube/" />
+  <meta property="og:title" content="The chaos cube: a WebGL2 map of chaotic triple pendulums" />
+  <meta property="og:description" content="Millions of triple pendulums, one voxel each, baked with CUDA and drawn by a hand-written WebGL2 ray marcher." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Scythe Portfolio Website",
+        "description": "A WebGL2 voxel render of a triple pendulum’s chaos map, with a CUDA baker for the voxels.",
+        "codeRepository": "https://github.com/DarkEden-coding/Scythe-Portfolio-Website",
+        "programmingLanguage": [
+          "TypeScript",
+          "GLSL",
+          "CUDA"
+        ],
+        "dateCreated": "2026-11-12",
+        "@id": "https://elliotscully.dev/projects/chaos-cube/#project",
+        "url": "https://elliotscully.dev/projects/chaos-cube/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "The chaos cube",
+            "item": "https://elliotscully.dev/projects/chaos-cube/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · TypeScript, WebGL2, CUDA, Vite, Cloudflare</p>
+    <h1>The chaos cube</h1>
+    <p class="writeup__lede">The cube on my homepage is a map of chaos. Each voxel is one triple pendulum, dropped from its own starting pose, and it’s drawn if its motion is chaotic enough. It’s baked on my GPU with CUDA and drawn by a WebGL2 renderer I wrote myself.</p>
+    <p class="writeup__links">
+      <a href="/">See it live</a>
+      <a href="https://github.com/DarkEden-coding/Scythe-Portfolio-Website" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <figure>
+      <img src="/src/assets/projects/chaos-cube-1.webp" alt="A cube of blue and white voxels with feathered, folded structure and a few holes, inside a thin wireframe box" width="1000" height="625" />
+      <figcaption>One of the baked cubes, as the site draws it.</figcaption>
+    </figure>
+
+    <h2>What it shows</h2>
+    <p>A triple pendulum is three rods hinged end to end, swinging under gravity. The cube is every combination of its three starting angles: x, y and z are the three arms, each going all the way round from −180° to +180°. Angles wrap, so the space has no real edges, and you can slide the volume forever.</p>
+    <p>Each pendulum’s value is its finite-time Lyapunov exponent over the first 5 seconds: how fast a tiny nudge to its start grows, in e-folds per second. At 2, a small error grows about 7× every second. The slider on the site is a cutoff, so only pendulums at least that chaotic get drawn.</p>
+
+    <h2>Baking it</h2>
+    <ul>
+      <li><b>CUDA.</b> A CUDA program steps every pendulum with RK4 at 100 steps a second. Instead of running a twin pendulum a hair away, it carries the nudge along as dual numbers, which stays accurate in 32-bit floats.</li>
+      <li><b>Five pendulums at four sizes.</b> Each has its own arm lengths and masses, baked at 64³, 112³, 160³ and 320³: about 33 million pendulums in the biggest cube.</li>
+      <li><b>Small files.</b> Each voxel is one of 64 chaos levels in a byte, stored coarse to fine like an interlaced image, then gzipped.</li>
+    </ul>
+
+    <h2>Drawing it</h2>
+    <ul>
+      <li><b>Ray marching, no three.js.</b> Every pixel steps a ray through the 3D grid voxel by voxel. A brick map of 4³ blocks lets it skip empty space, and each brick also knows how far the emptiness around it goes, which cuts a camera ray’s brick steps from 26 to 10 on the home view.</li>
+      <li><b>Shading.</b> Soft shadows from a sun disk, plus ambient occlusion and a neighbor count from a bit volume that gives each voxel its 3×3×3 neighborhood in 8 reads.</li>
+      <li><b>Temporal anti-aliasing.</b> When the camera is still, rays jitter and blend with earlier frames. Against a 64-ray reference, one ray per pixel ends up about as close as four rays without it. After 32 still frames it stops casting rays until something changes.</li>
+      <li><b>Temporal upscaling.</b> While moving, it casts rays at 67% resolution per axis and builds the full picture from the history, like FSR 2. That takes orbits and drags down to 0.55 to 0.76 of the time.</li>
+      <li><b>Adapts to the machine.</b> If frames run long, it drops rays per pixel, then resolution, then grid size.</li>
+      <li><b>Fast first load.</b> A worker streams and unpacks the files and keeps them in Cache Storage. The first cube shows after about 1.5% of its file and sharpens as the rest arrives.</li>
+    </ul>
+
+    <h2>Projects inside it</h2>
+    <p>Each project in the homepage’s list has a station somewhere in the cube. Picking one flies the camera there, and its panels are normal HTML placed in 3D with CSS so they line up with the WebGL camera. The <a href="/projects/actuator/">robotic actuator</a> stands on a voxel near the middle, and the camera goes down a bore to reach it.</p>
+    <p>The site is a static Vite build on Cloudflare, with no framework, deployed when I publish a GitHub release.</p>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>TypeScript</li><li>WebGL2</li><li>GLSL</li><li>CUDA</li><li>Vite</li><li>Cloudflare Workers</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/factorio-self-drive/">Factorio Self-Drive</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

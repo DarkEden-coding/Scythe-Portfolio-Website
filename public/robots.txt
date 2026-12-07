@@ -1,4 +1,14 @@
+# Everything here is public. AI search and assistant crawlers are welcome too.
 User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://elliotscully.dev/sitemap.xml

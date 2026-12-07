@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Factorio Self-Drive: reinforcement learning for Factorio’s car and tank · Elliot Scully</title>
+  <meta name="description" content="A Rust simulator of Factorio car and tank driving on real maps, compiled to WebAssembly, with PPO training and a mod that runs the trained model inside the game in Lua. By Elliot Scully." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/factorio-self-drive/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/factorio-self-drive/" />
+  <meta property="og:title" content="Factorio Self-Drive: reinforcement learning for Factorio’s car and tank" />
+  <meta property="og:description" content="Self-driving cars and tanks for Factorio: a Rust and WebAssembly driving simulator, PPO training, and a mod that runs the model in the game." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Factorio Self-Drive",
+        "description": "Self-driving cars and tanks for Factorio: a Rust/WASM driving simulator, PPO reinforcement learning training, and an in-game autodrive mod.",
+        "codeRepository": "https://github.com/DarkEden-coding/Factorio-Self-Drive",
+        "programmingLanguage": [
+          "Rust",
+          "Python",
+          "TypeScript",
+          "Lua"
+        ],
+        "dateCreated": "2026-11-09",
+        "@id": "https://elliotscully.dev/projects/factorio-self-drive/#project",
+        "url": "https://elliotscully.dev/projects/factorio-self-drive/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Factorio Self-Drive",
+            "item": "https://elliotscully.dev/projects/factorio-self-drive/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · Rust, WebAssembly, Python, PyTorch, Lua</p>
+    <h1>Factorio Self-Drive</h1>
+    <p class="writeup__lede">Self-driving cars and tanks for Factorio. A fast Rust copy of the game’s vehicle driving trains a reinforcement learning policy, and a mod runs the trained model inside the real game to drive wherever you click.</p>
+    <p class="writeup__links">
+      <a href="https://github.com/DarkEden-coding/Factorio-Self-Drive" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <h2>The task</h2>
+    <p>Drive from where you are to a target without destroying the vehicle. The maps are real Factorio maps, with cliffs, trees, rocks, water, ore patches and biter nests. Each tile has its own friction, the tank plows through trees where the car mostly can’t, and vehicle health counts: lose it all and the episode ends.</p>
+
+    <h2>What I built</h2>
+    <ul>
+      <li><b>A simulator in Rust.</b> Vehicle physics and collisions use the game’s own prototype data, exported by a mod, and get checked against driving traces recorded in the real game. It only runs maps exported from Factorio, so there’s no made-up terrain.</li>
+      <li><b>A browser app.</b> The same simulator compiles to WebAssembly. You can drive with WASD, click to set a target and watch the policy or an A* baseline drive there, with overlays for its plan, path and distance field.</li>
+      <li><b>Training.</b> Python bindings step many simulators in a batch for PPO in PyTorch. The policy sees a 64×64 grid of tiles around the vehicle, a coarser grid toward the target and the vehicle’s state, and picks one of 9 throttle and steering actions every 4 ticks. Rewards follow a distance field that routes around cliffs, water and nests.</li>
+      <li><b>A mod that drives in the game.</b> A small student model runs entirely in Factorio’s Lua, at 13,312 multiply-adds per decision. Click a target and it drives there. Press a movement key and you have control again.</li>
+    </ul>
+
+    <h2>How it’s checked</h2>
+    <ul>
+      <li><b>The game, Rust and WebAssembly agree.</b> On fixed poses from real maps, the Lua model picked the same action as the Rust/WebAssembly one in 16 of 16 states.</li>
+      <li><b>In-game smoke tests.</b> All eight car and tank test drives stopped at the target with no damage. That’s eight fixed cases, not a success rate, and the model can still get pinned against rocks or cliffs.</li>
+      <li><b>Speed.</b> A decision takes about 0.7 ms on average inside the game.</li>
+    </ul>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Rust</li><li>WebAssembly</li><li>Python</li><li>PyTorch</li><li>Lua</li><li>Vite</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/chaos-cube/">The chaos cube</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

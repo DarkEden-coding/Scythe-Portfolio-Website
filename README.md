@@ -121,10 +121,17 @@ grid sizes (64³, 112³, 160³, 320³).
 
 ### Projects (`src/projects/`)
 
-`content.ts` holds the text and screenshots. The screenshots live in `src/assets/projects/` so
-Vite gives them hashed `/assets/` URLs, and a rig's screenshots only load the first time it opens.
-Projects with a `page` link to a static write-up under `projects/<id>/index.html` (EagleEye and
-Aerie), built as extra Vite entries (`vite.config.ts`) and styled by `src/pages/project.css`. `stations.ts` places each project in a preset,
+`content.ts` holds the text and names the screenshots, which live in `src/assets/projects/` so
+Vite gives them hashed `/assets/` URLs (`shots.ts`), and a rig's screenshots only load the first
+time it opens. The plain list below the cube is written into `index.html` at build time and in dev
+(`scripts/projectCards.ts` renders `cardHtml.ts` from `content.ts`), so crawlers and AI fetchers
+that don't run JavaScript see every project; `list.ts` only adds the "See it in the cube" buttons.
+`content.ts` is plain data with no Vite-only imports for that reason. Restart the dev server after
+editing it.
+Projects with a `page` link to a static write-up under `projects/<id>/index.html`, built as extra
+Vite entries (`PAGES` in `vite.config.ts`) and styled by `src/pages/project.css`. Two write-ups have
+no card: Factorio Self-Drive and the chaos cube itself, linked under the list. A new page also goes
+in `public/sitemap.xml` and `public/llms.txt`. `stations.ts` places each project in a preset,
 with its camera pose and chaos threshold. `stage.ts` lays the panels out in 3D with CSS
 `matrix3d` so they line up with the WebGL camera.
 

@@ -23,7 +23,7 @@ import { PROJECTS } from './projects/content.ts';
 import { LiveView } from './projects/liveView.ts';
 import { ProjectStage } from './projects/stage.ts';
 import { STATIONS, type Station } from './projects/stations.ts';
-import { buildProjectList } from './projects/list.ts';
+import { addCubeButtons } from './projects/list.ts';
 import { buildTabs } from './projects/tabs.ts';
 import { bindHandControl } from './hands/handPanel.ts';
 import { bindChoice, bindDisclosure, bindFilter, bindThreshold } from './ui/controls.ts';
@@ -740,12 +740,10 @@ trackNav($('#nav-card')); // after the tabs are in
 voxelName($('.id-card h1'), reducedMotion);
 renderContributions($('#contributions'));
 // The list below the cube; its buttons go back up and fly there.
-const viewInCube = view ? (index: number) => {
+if (view) addCubeButtons(document, PROJECTS, index => {
   hero.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   openProject(index);
-} : null;
-buildProjectList($('#project-list'), PROJECTS, project => !project.mechanical, viewInCube);
-buildProjectList($('#mechanical-list'), PROJECTS, project => !!project.mechanical, viewInCube);
+});
 
 /** Opens a project (null: back to the whole cube): flies there, or jumps with `instant`. */
 function openProject(index: number | null, instant = false): void {

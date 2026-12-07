@@ -6,6 +6,7 @@
 import { type CameraBasis, orbitBasis, type V3 } from '../cube/orbitCamera.ts';
 import { el, externalLink } from '../ui/dom.ts';
 import { pageLink } from './pageLink.ts';
+import { shotUrl } from './shots.ts';
 import type { ProjectContent } from './content.ts';
 import type { Station } from './stations.ts';
 
@@ -201,7 +202,7 @@ function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: n
     // No src until the rig first opens (see show), so the page doesn't fetch every gallery up front.
     const img = el('img', '');
     Object.assign(img, { alt: image.alt, width: image.width, height: image.height, decoding: 'async', draggable: false });
-    img.dataset.src = image.src;
+    img.dataset.src = shotUrl(image.name);
     shot.append(img, cardBack());
     shot.addEventListener('click', () => zoomShot(rig, shot.classList.contains('is-zoomed') ? null : shot));
     shots.append(shot);
