@@ -6,7 +6,7 @@
 
 import { writeFileSync } from 'node:fs';
 
-const USER = 'DarkEden-coding';
+const USER = 'ElliotScully';
 const OUT = new URL('../public/contributions.json', import.meta.url);
 
 async function main() {
