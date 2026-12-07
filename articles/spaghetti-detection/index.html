@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How Scythe catches failed 3D prints · Elliot Scully</title>
+  <meta name="description" content="How Scythe Spaghetti Detection watches a Klipper printer's camera and pauses failed prints: the monitor loop, a local YOLOv8 model, decision models through OpenRouter or Ollama, the pause and acknowledge flow, real-print testing, and running it on a Raspberry Pi." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/articles/spaghetti-detection/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/articles/spaghetti-detection/" />
+  <meta property="og:title" content="How Scythe catches failed 3D prints" />
+  <meta property="og:description" content="A self-hosted print failure detector for Klipper: the monitor loop, a local YOLOv8 model, decision models, the pause and acknowledge flow, and what testing on real prints showed." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="https://elliotscully.dev/" />
+  <meta property="article:published_time" content="2026-12-07" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://elliotscully.dev/articles/spaghetti-detection/#article",
+        "headline": "How Scythe catches failed 3D prints",
+        "description": "How Scythe Spaghetti Detection watches a Klipper printer's camera and pauses failed prints: the monitor loop, a local YOLOv8 model, decision models through OpenRouter or Ollama, the pause and acknowledge flow, real-print testing, and running it on a Raspberry Pi.",
+        "url": "https://elliotscully.dev/articles/spaghetti-detection/",
+        "mainEntityOfPage": "https://elliotscully.dev/articles/spaghetti-detection/",
+        "image": "https://elliotscully.dev/og.jpg",
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://elliotscully.dev/#person" },
+        "publisher": { "@id": "https://elliotscully.dev/#person" },
+        "about": { "@id": "https://elliotscully.dev/projects/spaghetti-detection/#project" },
+        "keywords": ["3D printing", "Klipper", "Moonraker", "YOLOv8", "ONNX Runtime", "computer vision", "Raspberry Pi", "failure detection"]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://elliotscully.dev/projects/spaghetti-detection/#project",
+        "name": "Scythe Spaghetti Detection",
+        "url": "https://elliotscully.dev/projects/spaghetti-detection/",
+        "codeRepository": "https://github.com/ElliotScully/Scythe-Spaghetti-detection"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://elliotscully.dev/articles/" },
+          { "@type": "ListItem", "position": 3, "name": "How Scythe catches failed 3D prints", "item": "https://elliotscully.dev/articles/spaghetti-detection/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/article-spaghetti-detection.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/articles/">All articles</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <article>
+      <p class="writeup__meta mono"><time datetime="2026-12-07">December 7, 2026</time> · Python, YOLOv8, ONNX Runtime, Moonraker</p>
+      <h1>How Scythe catches failed 3D prints</h1>
+      <p class="writeup__lede">Scythe Spaghetti Detection watches a 3D printer's camera and pauses the print when it fails. It runs on the same Raspberry Pi as Klipper, with no cloud account required. I started it in 2023 and rebuilt most of it in 2026. This is how it decides when to pause, and what testing on real prints showed.</p>
+      <p class="writeup__links">
+        <a href="https://github.com/ElliotScully/Scythe-Spaghetti-detection" target="_blank" rel="noopener">Code on GitHub</a>
+        <a href="https://github.com/ElliotScully/Scythe-Spaghetti-detection/releases" target="_blank" rel="noopener">Releases</a>
+      </p>
+
+      <figure>
+        <img src="/src/assets/articles/spaghetti-detection/dashboard-alert.webp" alt="Scythe dashboard showing a paused print. A grayscale camera frame has two yellow boxes around tangled filament, at 66% and 75%. A side panel says Failure detected, Possible spaghetti, 2 regions flagged, print paused automatically, with Resume print and Dismiss buttons." width="1600" height="744" />
+        <figcaption>The dashboard right after a detection. I ran Scythe 0.3.1 on my laptop against a stand-in Moonraker serving one of my old printer's frames. The boxes and scores are the shipped model's real output on that frame.</figcaption>
+      </figure>
+
+      <h2>Why I built it</h2>
+      <p>A print fails a few hours in. A part pops off the bed, or the nozzle starts printing into air, and the printer keeps going all night. You come back to a ball of plastic, sometimes wrapped around the hotend. That ball is the spaghetti in the name.</p>
+      <p>Hosted detectors exist, but I wanted something that runs next to Klipper on hardware I already own, talks to Moonraker directly, and doesn't send my camera feed anywhere unless I choose to. The first version, in September 2023, was a Python script with a YOLO model and a Discord bot. The current one, 0.3.1, has a web dashboard, a setup wizard, a one-line installer and two kinds of detector.</p>
+
+      <figure class="spag-narrow">
+        <img src="/src/assets/projects/corexy-printer-1.webp" alt="An enclosed 3D printer on a wooden desk: black aluminum frame, clear panels, red printed parts and a teal build plate" width="960" height="1024" loading="lazy" decoding="async" />
+        <figcaption>My newest printer, a CoreXY I designed and built. Long prints inside an enclosure are the ones I don't want to babysit.</figcaption>
+      </figure>
+
+      <h2>One loop</h2>
+      <p>Scythe is one asyncio loop. Every 30 seconds it fetches a camera frame from Moonraker. It looks up the webcam's snapshot URL once through <code>server/webcams/list</code>, caches it, and adds a random query string to each request so no cache in between can hand back a stale frame. Then it reads <code>print_stats</code> to see whether a print is running.</p>
+      <p>If the printer is idle, the dashboard gets the new frame and detection is skipped. If a print is running and detection is due, the frame goes to the detector. The capture and detection rates are separate settings, so you can keep the dashboard picture fresh every 5 seconds and only pay for a decision-model call every minute.</p>
+
+      <figure>
+        <svg class="spag-diagram" viewBox="0 0 520 640" role="img" aria-labelledby="loop-title">
+          <title id="loop-title">One pass of the monitor loop. Grab a frame through Moonraker. If the printer isn't printing, show the frame and stop. If detection isn't due, show the frame and stop. Otherwise run the detector. If nothing is over the threshold, report all clear. If something is, pause the print through Moonraker, alert the dashboard and Discord, and wait for a person to acknowledge. Every path then waits for the next tick.</title>
+          <defs>
+            <marker id="spag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+            <marker id="spag-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="spag-diagram__head-muted" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+
+          <rect class="diagram__box" x="40" y="16" width="240" height="60" rx="10" />
+          <text class="diagram__label" x="160" y="42" text-anchor="middle">Grab a frame</text>
+          <text class="diagram__note" x="160" y="62" text-anchor="middle">Moonraker snapshot</text>
+
+          <path class="spag-diagram__decision" d="M160 100L262 136L160 172L58 136Z" />
+          <text class="diagram__label" x="160" y="141" text-anchor="middle">Printing?</text>
+          <rect class="spag-diagram__side" x="330" y="112" width="174" height="48" rx="10" />
+          <text class="spag-diagram__side-label" x="417" y="141" text-anchor="middle">Show frame only</text>
+
+          <path class="spag-diagram__decision" d="M160 196L262 232L160 268L58 232Z" />
+          <text class="diagram__label" x="160" y="237" text-anchor="middle">Detection due?</text>
+          <rect class="spag-diagram__side" x="330" y="208" width="174" height="48" rx="10" />
+          <text class="spag-diagram__side-label" x="417" y="237" text-anchor="middle">Show frame only</text>
+
+          <rect class="diagram__box" x="40" y="292" width="240" height="60" rx="10" />
+          <text class="diagram__label" x="160" y="318" text-anchor="middle">Run the detector</text>
+          <text class="diagram__note" x="160" y="338" text-anchor="middle">YOLO or decision model</text>
+
+          <path class="spag-diagram__decision" d="M160 376L262 412L160 448L58 412Z" />
+          <text class="diagram__label" x="160" y="417" text-anchor="middle">Over threshold?</text>
+          <rect class="spag-diagram__side" x="330" y="388" width="174" height="48" rx="10" />
+          <text class="spag-diagram__side-label" x="417" y="417" text-anchor="middle">All clear</text>
+
+          <rect class="spag-diagram__alert" x="40" y="474" width="240" height="60" rx="10" />
+          <text class="diagram__label" x="160" y="500" text-anchor="middle">Pause the print</text>
+          <text class="diagram__note" x="160" y="520" text-anchor="middle">printer/print/pause</text>
+
+          <rect class="spag-diagram__alert" x="40" y="562" width="240" height="60" rx="10" />
+          <text class="diagram__label" x="160" y="588" text-anchor="middle">Alert, then wait</text>
+          <text class="diagram__note" x="160" y="608" text-anchor="middle">dashboard + Discord</text>
+
+          <path class="diagram__arrow" d="M160 76V98" marker-end="url(#spag-arrow)" />
+          <path class="diagram__arrow" d="M160 172V194" marker-end="url(#spag-arrow)" />
+          <path class="diagram__arrow" d="M160 268V290" marker-end="url(#spag-arrow)" />
+          <path class="diagram__arrow" d="M160 352V374" marker-end="url(#spag-arrow)" />
+          <path class="diagram__arrow" d="M160 448V472" marker-end="url(#spag-arrow)" />
+          <path class="diagram__arrow" d="M160 534V560" marker-end="url(#spag-arrow)" />
+          <path class="spag-diagram__muted" d="M262 136H328" marker-end="url(#spag-arrow-muted)" />
+          <path class="spag-diagram__muted" d="M262 232H328" marker-end="url(#spag-arrow-muted)" />
+          <path class="spag-diagram__muted" d="M262 412H328" marker-end="url(#spag-arrow-muted)" />
+          <text class="diagram__note" x="295" y="128" text-anchor="middle">no</text>
+          <text class="diagram__note" x="295" y="224" text-anchor="middle">no</text>
+          <text class="diagram__note" x="295" y="404" text-anchor="middle">no</text>
+          <text class="diagram__note" x="176" y="466">yes</text>
+          <path class="spag-diagram__muted" d="M40 592H26V46H38" marker-end="url(#spag-arrow-muted)" />
+          <text class="diagram__note" x="12" y="330" text-anchor="middle" transform="rotate(-90 12 330)">next tick</text>
+        </svg>
+        <figcaption>One pass of the loop. Every path ends by waiting for the next tick, 30 seconds after the last one started by default.</figcaption>
+      </figure>
+
+      <p>Every blocking call runs in a worker thread: the snapshot, the state query, inference and the pause request. The original script ran YOLO right on the event loop. On a Pi, that blocked the Discord heartbeat long enough for the bot to get disconnected in the middle of a print. The loop also clamps its sleep at zero when an iteration runs long. Without that, a slow frame leaves a negative wait, and the loop spins instead of pacing itself.</p>
+
+      <h2>The local model</h2>
+      <p>The free option is a YOLOv8l detector with 43.7 million parameters, exported to ONNX and run with ONNX Runtime. It has two classes, <code>spaghetti</code> and <code>printer-gantry</code>. The gantry class gives the model a label for the dark, cable-covered parts that hang over the bed, so it has somewhere to put them other than spaghetti. Only spaghetti boxes can trigger anything.</p>
+      <p>Preprocessing matches training: the frame is converted to grayscale and resized to 640x640. Scythe decodes the raw output, runs its own per-class non-max suppression in NumPy, and maps the boxes back onto the original frame. A box needs 0.6 confidence to count. Boxes down to 0.25 are kept too, so the debug log shows what almost fired when you tune the threshold.</p>
+      <p>Version 0.3.0 dropped PyTorch from the install. The runtime needs only <code>onnxruntime</code>, NumPy and Pillow, and the 175 MB model is a release asset that the installer downloads and checks against a pinned SHA-256. The repo's docs put a Raspberry Pi 4 at about 7 seconds per frame, well inside the 30-second interval. On an Apple M5, I measured a median of 0.165 seconds over 30 runs on a 640x480 frame, CPU only.</p>
+
+      <div class="spag-grid">
+        <figure>
+          <img src="/src/assets/articles/spaghetti-detection/detect-spaghetti.webp" alt="Grayscale frame of a printer bed covered in tangled filament. Red boxes mark spaghetti at 0.66 and 0.75. Thin gray boxes mark the gantry at 0.88 and the leadscrew column at 0.82." width="960" height="720" loading="lazy" decoding="async" />
+          <figcaption>Spaghetti on my old printer: 0.75 and 0.66, so it pauses.</figcaption>
+        </figure>
+        <figure>
+          <img src="/src/assets/articles/spaghetti-detection/detect-clean.webp" alt="Grayscale frame of the same printer with clean white parts on the bed. Only gray gantry boxes are drawn, at 0.90 and 0.85. No spaghetti box." width="960" height="720" loading="lazy" decoding="async" />
+          <figcaption>A clean bed: gantry only, no spaghetti box above 0.25.</figcaption>
+        </figure>
+        <figure>
+          <img src="/src/assets/articles/spaghetti-detection/detect-false-positive.webp" alt="Rendered image of an orange and black printer on a wooden desk with green parts on the bed. A red box labeled spaghetti 0.75 covers the dark frame and rods under the bed." width="960" height="720" loading="lazy" decoding="async" />
+          <figcaption>A false positive: the frame under the bed in a Blender render, at 0.75.</figcaption>
+        </figure>
+      </div>
+      <p class="spag-note">Shipped model (<code>model-v1</code>) run through Scythe's own detector code. Red is spaghetti at or above the 0.6 threshold, gray is the gantry class. The first two frames came from my old printer's camera in 2023 and may overlap the training data. The third is one of the repo's synthetic renders, which the model never saw.</p>
+
+      <h2>Where the training data came from</h2>
+      <p>The data lives in a Roboflow project. In 2023 I wrote a script that pulled a frame from Moonraker five times a second and uploaded it for labeling. Most of the dataset, though, is spaghetti photos people posted online. The current version has 1,085 images with 3,254 spaghetti boxes and 411 gantry boxes. A second set has 36 frames from my own printer, augmented into 493 images, with only gantry boxes.</p>
+      <p>That data has problems I want to be upfront about. Every image in the main set has at least one box, so there are no clean frames to learn from. Most images are close-up phone photos of finished disasters, not a webcam watching a print go wrong. And 46 source images show up in more than one split, so the validation numbers are optimistic. That's why I don't quote a mAP for the shipped model here. It finds obvious spaghetti well. It is less sure about everything else.</p>
+
+      <figure>
+        <img src="/src/assets/articles/spaghetti-detection/training-predictions.webp" alt="Four grayscale validation images, each with red boxes labeled Spaghetti and a confidence from 0.5 to 1.0: a close-up of looped filament, a Prusa covered in strands, a meme photo captioned 3D printer decided to print spaghetti, and a dragon print with strings hanging off it." width="1440" height="333" loading="lazy" decoding="async" />
+        <figcaption>Validation predictions from an early training run in September 2023, saved by Ultralytics. Phone photos and even a meme, not webcam frames.</figcaption>
+      </figure>
+
+      <h2>Pause first, then ask</h2>
+      <p>When a frame crosses the threshold, Scythe pauses right away. There's no vote across frames. A false pause costs a few minutes and a click. A missed failure costs the rest of the print and sometimes a hotend buried in plastic, so the default leans toward pausing. You can turn auto-pause off and get alerts only.</p>
+      <p>Pausing goes through Moonraker's <code>printer/print/pause</code>, and only if Moonraker says the printer is printing. That POST is never retried; idempotent reads are. Resume checks that the printer is actually paused first. Scythe saves the frame with the boxes drawn on it, then sends the alert to the dashboard and Discord, where the operator gets a ping with the photo.</p>
+      <p>Then detection stops and waits for a person. On Discord that's a thumbs-up reaction from the configured operator. On the dashboard it's the Dismiss button. Whichever comes first releases the loop. Resuming the print and dismissing the alert are separate actions. By default it waits forever, which matters most with auto-pause off: one failure gives one alert, not a new one every 30 seconds until you look. Slash commands cover the rest: pause, resume, printer status, the current image and the log file.</p>
+      <p>Errors get the same restraint. If the camera drops out or Moonraker stops answering, Scythe alerts on the first failure and then on every tenth in a row, so a printer that's simply switched off doesn't flood the channel.</p>
+      <p>To cut false alarms, the tools are simple. Raise the threshold. Crop the frame to the part. Turn on debug logging to see every score. The <b>Detect while idle</b> switch runs detection with the printer idle, so you can try a crop or threshold without starting a print. It never pauses or alerts.</p>
+
+      <h2>Decision models</h2>
+      <p>The local model only knows spaghetti. For everything else, Scythe can use a decision model instead: a vision model that answers yes or no questions about an image with a probability. It reaches one through OpenRouter, or runs it on your own GPU with Ollama. This is a second backend, not a check on top of YOLO, and you can switch between them in Settings without a restart. The new detector loads off to the side and gets swapped in, while a detection already running finishes on the old one.</p>
+
+      <figure>
+        <img src="/src/assets/articles/spaghetti-detection/settings-detection.webp" alt="Scythe settings dialog with Decision model selected over Local YOLO model. Chips list the failures it catches: spaghetti, stringing, under-extrusion, warping, layer shift, layer cracking and part knocked loose. A checked box reads Pause the print when a failure is detected." width="1118" height="640" loading="lazy" decoding="async" />
+        <figcaption>Choosing the backend in Settings. The note under the chips is honest about testing: only layer shifts were tested on real prints.</figcaption>
+      </figure>
+
+      <p>Each frame gets cropped to the part, if you've drawn a crop box, and scaled so its long side is 1240 px. Scythe asks two questions. The first lists failures (spaghetti, stringing, under-extrusion, warping, layer shift, cracking, a part knocked loose) and tells the model to ignore nozzle blobs, purge lines, skirts, brims, supports and a bare bed. The second asks only about layer shifts. If either probability reaches 0.6, it's a failure, and the alert names the question that fired. Requests retry up to three times on rate limits and server errors, with a growing backoff between tries.</p>
+      <p>With Liquid d1-ultra, the default, OpenRouter reported about $0.000045 per request in testing. At one frame every 30 seconds that's about half a cent per print-hour, and nothing is sent while the printer is idle.</p>
+
+      <h2>Testing on real prints</h2>
+      <p>I tested this in October on my Klipper printer with a Pi 4. Its camera is a fisheye looking up from below the bed, so the part is small in the frame. A capture service saved a frame a minute during prints: 806 frames across five jobs. One PC print had real layer shifts. The clean side included a 7.7-hour PLA print with no defects. About half the frames were dark, because the room goes dark at night.</p>
+      <p>The metric is detection rate at a 5% false-alarm rate, with the threshold set at the 95th percentile of each model's scores on clean frames.</p>
+
+      <figure>
+          <svg class="spag-chart" viewBox="0 0 520 398" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Detection rate at a 5% false-alarm rate, lit frames vs dark frames, per model</title>
+          <desc id="chart-desc">Liquid d1-ultra: 98% lit, 68% dark; d3 9b: 100% lit, 65% dark; clef-flash 9b: 99% lit, 59% dark; d3 4b: 99% lit, 54% dark; pplx-decider 27b*: 100% lit, 48% dark; d1 3b: 40% lit, 46% dark; Jev 1.14: 99% lit, 38% dark; Liquid d1.1: 89% lit, 10% dark; d1-omni 600m: 28% lit, 7% dark; d3 2b: 92% lit, 2% dark.</desc>
+          <circle class="spag-chart__lit" cx="176" cy="22" r="6" /><text class="spag-chart__legend" x="188" y="27">Lit frames</text>
+          <circle class="spag-chart__dark" cx="290" cy="22" r="6" /><text class="spag-chart__legend" x="302" y="27">Dark frames</text>
+          <line class="spag-chart__grid" x1="168.0" y1="60" x2="168.0" y2="372" />
+          <text class="spag-chart__tick" x="168.0" y="390" text-anchor="start">0%</text>
+          <line class="spag-chart__grid" x1="251.0" y1="60" x2="251.0" y2="372" />
+          <text class="spag-chart__tick" x="251.0" y="390" text-anchor="middle">25%</text>
+          <line class="spag-chart__grid" x1="334.0" y1="60" x2="334.0" y2="372" />
+          <text class="spag-chart__tick" x="334.0" y="390" text-anchor="middle">50%</text>
+          <line class="spag-chart__grid" x1="417.0" y1="60" x2="417.0" y2="372" />
+          <text class="spag-chart__tick" x="417.0" y="390" text-anchor="middle">75%</text>
+          <line class="spag-chart__grid" x1="500.0" y1="60" x2="500.0" y2="372" />
+          <text class="spag-chart__tick" x="500.0" y="390" text-anchor="end">100%</text>
+          <text class="spag-chart__name" x="154" y="83" text-anchor="end">Liquid d1-ultra</text>
+          <line class="spag-chart__span" x1="393.8" y1="78" x2="493.4" y2="78" />
+          <circle class="spag-chart__dark" cx="393.8" cy="78" r="6"><title>Liquid d1-ultra, dark frames: 68%</title></circle>
+          <circle class="spag-chart__lit" cx="493.4" cy="78" r="6"><title>Liquid d1-ultra, lit frames: 98%</title></circle>
+          <text class="spag-chart__name" x="154" y="113" text-anchor="end">d3 9b</text>
+          <line class="spag-chart__span" x1="383.8" y1="108" x2="500.0" y2="108" />
+          <circle class="spag-chart__dark" cx="383.8" cy="108" r="6"><title>d3 9b, dark frames: 65%</title></circle>
+          <circle class="spag-chart__lit" cx="500.0" cy="108" r="6"><title>d3 9b, lit frames: 100%</title></circle>
+          <text class="spag-chart__name" x="154" y="143" text-anchor="end">clef-flash 9b</text>
+          <line class="spag-chart__span" x1="363.9" y1="138" x2="496.7" y2="138" />
+          <circle class="spag-chart__dark" cx="363.9" cy="138" r="6"><title>clef-flash 9b, dark frames: 59%</title></circle>
+          <circle class="spag-chart__lit" cx="496.7" cy="138" r="6"><title>clef-flash 9b, lit frames: 99%</title></circle>
+          <text class="spag-chart__name" x="154" y="173" text-anchor="end">d3 4b</text>
+          <line class="spag-chart__span" x1="347.3" y1="168" x2="496.7" y2="168" />
+          <circle class="spag-chart__dark" cx="347.3" cy="168" r="6"><title>d3 4b, dark frames: 54%</title></circle>
+          <circle class="spag-chart__lit" cx="496.7" cy="168" r="6"><title>d3 4b, lit frames: 99%</title></circle>
+          <text class="spag-chart__name" x="154" y="203" text-anchor="end">pplx-decider 27b*</text>
+          <line class="spag-chart__span" x1="327.4" y1="198" x2="500.0" y2="198" />
+          <circle class="spag-chart__dark" cx="327.4" cy="198" r="6"><title>pplx-decider 27b*, dark frames: 48%</title></circle>
+          <circle class="spag-chart__lit" cx="500.0" cy="198" r="6"><title>pplx-decider 27b*, lit frames: 100%</title></circle>
+          <text class="spag-chart__name" x="154" y="233" text-anchor="end">d1 3b</text>
+          <line class="spag-chart__span" x1="300.8" y1="228" x2="320.7" y2="228" />
+          <circle class="spag-chart__dark" cx="320.7" cy="228" r="6"><title>d1 3b, dark frames: 46%</title></circle>
+          <circle class="spag-chart__lit" cx="300.8" cy="228" r="6"><title>d1 3b, lit frames: 40%</title></circle>
+          <text class="spag-chart__name" x="154" y="263" text-anchor="end">Jev 1.14</text>
+          <line class="spag-chart__span" x1="294.2" y1="258" x2="496.7" y2="258" />
+          <circle class="spag-chart__dark" cx="294.2" cy="258" r="6"><title>Jev 1.14, dark frames: 38%</title></circle>
+          <circle class="spag-chart__lit" cx="496.7" cy="258" r="6"><title>Jev 1.14, lit frames: 99%</title></circle>
+          <text class="spag-chart__name" x="154" y="293" text-anchor="end">Liquid d1.1</text>
+          <line class="spag-chart__span" x1="201.2" y1="288" x2="463.5" y2="288" />
+          <circle class="spag-chart__dark" cx="201.2" cy="288" r="6"><title>Liquid d1.1, dark frames: 10%</title></circle>
+          <circle class="spag-chart__lit" cx="463.5" cy="288" r="6"><title>Liquid d1.1, lit frames: 89%</title></circle>
+          <text class="spag-chart__name" x="154" y="323" text-anchor="end">d1-omni 600m</text>
+          <line class="spag-chart__span" x1="191.2" y1="318" x2="261.0" y2="318" />
+          <circle class="spag-chart__dark" cx="191.2" cy="318" r="6"><title>d1-omni 600m, dark frames: 7%</title></circle>
+          <circle class="spag-chart__lit" cx="261.0" cy="318" r="6"><title>d1-omni 600m, lit frames: 28%</title></circle>
+          <text class="spag-chart__name" x="154" y="353" text-anchor="end">d3 2b</text>
+          <line class="spag-chart__span" x1="174.6" y1="348" x2="473.4" y2="348" />
+          <circle class="spag-chart__dark" cx="174.6" cy="348" r="6"><title>d3 2b, dark frames: 2%</title></circle>
+          <circle class="spag-chart__lit" cx="473.4" cy="348" r="6"><title>d3 2b, lit frames: 92%</title></circle>
+          </svg>
+        <figcaption>Detection at a 5% false-alarm rate on lit and dark frames, sorted by dark-frame detection. *pplx-decider 27b ran on a smaller sample. Data: <code>PRINT_FAILURE_EVAL_FINDINGS.md</code> in the repo, best view and question per model.</figcaption>
+      </figure>
+
+      <details class="spag-table">
+        <summary>Chart data as a table</summary>
+        <div class="writeup__table">
+          <table>
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">Where</th><th scope="col">Lit AUC</th><th scope="col">Lit detection</th><th scope="col">Dark AUC</th><th scope="col">Dark detection</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Liquid d1-ultra</th><td>OpenRouter</td><td>1.00</td><td>98%</td><td>0.93</td><td>68%</td></tr>
+              <tr><th scope="row">d3 9b</th><td>Ollama</td><td>1.00</td><td>100%</td><td>0.91</td><td>65%</td></tr>
+              <tr><th scope="row">clef-flash 9b</th><td>Ollama</td><td>1.00</td><td>99%</td><td>0.94</td><td>59%</td></tr>
+              <tr><th scope="row">d3 4b</th><td>Ollama</td><td>0.99</td><td>99%</td><td>0.89</td><td>54%</td></tr>
+              <tr><th scope="row">pplx-decider 27b*</th><td>Ollama</td><td>1.00</td><td>100%</td><td>0.80</td><td>48%</td></tr>
+              <tr><th scope="row">d1 3b</th><td>Ollama</td><td>0.73</td><td>40%</td><td>0.92</td><td>46%</td></tr>
+              <tr><th scope="row">Jev 1.14</th><td>OpenRouter</td><td>1.00</td><td>99%</td><td>0.79</td><td>38%</td></tr>
+              <tr><th scope="row">Liquid d1.1</th><td>OpenRouter</td><td>0.96</td><td>89%</td><td>0.73</td><td>10%</td></tr>
+              <tr><th scope="row">d1-omni 600m</th><td>Ollama</td><td>0.80</td><td>28%</td><td>0.43</td><td>7%</td></tr>
+              <tr><th scope="row">d3 2b</th><td>Ollama</td><td>0.99</td><td>92%</td><td>0.57</td><td>2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p>In good light, a layer shift is easy. Six models reached 98% detection or better with a part crop and the layer-shift question. In the dark, nothing is reliable; the best was d1-ultra at 68%. The fix there is a light on the bed, not a bigger model. Cropping to the part mattered more than which model I picked. A 384 px downscale of the full frame hid the shifts.</p>
+      <p>The limits are real. There was one failed print and one failure type. That print was also the only PC print and the tallest one, so some of the "detection" could be a model recognizing a PC part or a tall part. The thresholds were set on the same clean frames they were measured on. And spaghetti on this camera is still untested with decision models. That's why the dashboard says "tested on real prints for layer shifts only" right under the list of things it catches.</p>
+
+      <h2>Running it on a Pi</h2>
+      <p>Install is one command run as your normal user. It installs the newest release into <code>~/scythe</code> with its own Python through uv, so it never touches Klipper's environment. It downloads the model, starts a <code>scythe</code> systemd service on the first free port from 8090, and on a Klipper host adds Scythe to Moonraker's update manager, so it updates from the same Mainsail or Fluidd panel as Klipper. The local model needs a 64-bit OS; on 32-bit Raspberry Pi OS it installs with decision models only.</p>
+      <p>After that, the dashboard runs a setup wizard. It finds Moonraker on the same machine, shows a test frame from your camera, and walks through detection, Discord, remote access and an optional password. Remote access is Tailscale: one click installs it, and another serves the dashboard over HTTPS on your tailnet with no ports opened. The few steps that need root go through a small helper script with a fixed list of commands, instead of giving the service sudo.</p>
+
+      <h2>What's next</h2>
+      <p>The local model's weak spot is its data: no clean frames, no time, and almost no footage from webcams. Real failures are slow to collect, so I've been building a synthetic data pipeline in Blender. It slices real G-code from permissively licensed models, plays the print forward over time, and adds failures on a timeline: spaghetti, detached parts, layer shifts and nozzle blobs. It renders through cheap camera models with noise, auto exposure, night IR and lighting changes, and writes masks with every frame. About 60% of samples are clean, full of things that look like failures but aren't: supports, stringing, purge lines, offcuts, a hand reaching in.</p>
+
+      <figure>
+        <img src="/src/assets/articles/spaghetti-detection/synthetic-renders.webp" alt="Four rendered printer camera views: an enclosed CoreXY with blue parts on a yellow bed, a black and white night IR view with a timestamp, a fisheye top view of a Voron printing a yellow part, and a nozzle camera close-up with stray filament." width="1280" height="720" loading="lazy" decoding="async" />
+        <figcaption>Example frames from four of the synthetic setups in the repo, rendered in Blender.</figcaption>
+      </figure>
+
+      <p>The model I'm training on it looks at a short history instead of one frame: the frame now, plus 10 seconds, a minute and five minutes ago. It's a DINOv2-S encoder with time and space attention on top, and it outputs a confidence and a rough heatmap for each failure type. The target is at most about one false pause per 100 print-hours. With per-type confidence, the policy can be smarter too: pause on spaghetti or a detached part, and only notify on a layer shift or a nozzle blob. None of that has shipped yet. If you have GPU time to spare for training, I'd like to hear from you.</p>
+    </article>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/spaghetti-detection/">Spaghetti Detection project</a>
+        <a href="/articles/">All articles</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
