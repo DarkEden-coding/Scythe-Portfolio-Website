@@ -1,0 +1,39 @@
+/* The FRC shooting article: equations, charts and data tables. Shared article styles stay in article.css. */
+
+.writeup .eq { margin-top: 16px; padding: 14px 16px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--card-border); background: var(--bg-deep); color: var(--ink); }
+.writeup .eq math { font-size: 1.12em; }
+.writeup p math { font-size: 1.04em; color: var(--ink); }
+
+/* Chart marks: red is the solver, blue the comparison, dashed gray the distance-based reference. */
+.fx-grid { stroke: rgba(255, 255, 255, 0.07); stroke-width: 1; }
+.fx-axis { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.fx-zero { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; }
+.fx-tick { fill: var(--muted); font: 14px var(--mono); }
+.fx-note { fill: var(--muted); font: 14px var(--sans); }
+.fx-label { fill: var(--ink); font: 500 15px var(--sans); }
+.fx-s1, .fx-s2, .fx-ref, .fx-vec, .fx-aim { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fx-s1 { stroke: #ff4044; }
+.fx-s2 { stroke: #338ced; }
+.fx-ref { stroke: var(--muted); stroke-dasharray: 6 5; }
+.fx-vec { stroke: var(--ink); }
+.fx-aim { stroke: #ff4044; stroke-dasharray: 6 5; }
+.fx-drop { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.fx-head { fill: var(--ink); }
+.fx-head-s1 { fill: #ff4044; }
+.fx-dot-s1, .fx-dot-s2, .fx-dot-muted { stroke: var(--bg-deep); stroke-width: 2; }
+.fx-dot-s1 { fill: #ff4044; }
+.fx-dot-s2 { fill: #338ced; }
+.fx-dot-muted { fill: var(--muted); }
+.fx-start { fill: var(--ink); stroke: var(--bg-deep); stroke-width: 2; }
+.fx-target { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.fx-ground { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+.fx-band { fill: rgba(255, 255, 255, 0.04); }
+.fx-none { fill: rgba(255, 255, 255, 0.07); }
+
+/* Hover targets: invisible until hovered, with a native tooltip from <title>. */
+.fx-hit { fill: #ff4044; fill-opacity: 0; stroke: none; }
+.fx-hit:hover { fill-opacity: 1; }
+
+.writeup details { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.writeup summary { cursor: pointer; }
+.writeup details .writeup__table { margin-top: 8px; }
