@@ -69,6 +69,7 @@
     <p class="writeup__lede">Team 3322’s robot for the 2026 FRC season. It picks up foam balls, carries them in a hopper and shoots them from a flywheel on a turret. I was the driver, the lead programmer and one of the main designers.</p>
     <p class="writeup__links">
       <a href="https://github.com/frc3322/Code-2026" target="_blank" rel="noopener">Robot code on GitHub</a>
+      <a href="/articles/frc-2026-shooting/">Read the write-up on shooting while moving</a>
     </p>
 
     <figure>
@@ -99,7 +100,7 @@
 
     <h2>The code</h2>
     <p>The robot code is Java on WPILib, built on AdvantageKit. Each subsystem (swerve drive, intake, indexer, transfer, turret and shooter) talks to its hardware through an IO layer, with a simulated version next to the real one, so code can run and be checked without the robot. Autos are built with PathPlanner.</p>
-    <p>Aiming goes through a ballistics solver. It works out the turret angle and the shot angle together and accounts for the robot’s own velocity, so the robot can shoot while it drives. The turret follows the target with a profiled PID controller and handles wrapping around a full turn.</p>
+    <p>Aiming goes through a ballistics solver. It works out the turret angle and the shot angle together and accounts for the robot’s own velocity, so the robot can shoot while it drives. The turret follows the target with a PID controller and handles wrapping around a full turn.</p>
 
     <h2>Built with</h2>
     <ul class="writeup__stack mono" aria-label="Built with">

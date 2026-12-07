@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shooting while moving: the aiming solver on our 2026 FRC robot · Elliot Scully</title>
+  <meta name="description" content="How FRC Team 3322's 2026 robot sets turret angle, hood angle and flywheel speed together so it can shoot while driving: a time-of-flight solver that accounts for the robot's velocity, an RPM search around it, and charts from running the real code offline." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/articles/frc-2026-shooting/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/articles/frc-2026-shooting/" />
+  <meta property="og:title" content="Shooting while moving: the aiming solver on our 2026 FRC robot" />
+  <meta property="og:description" content="A time-of-flight solver that sets turret and hood together and accounts for the robot's own velocity, with charts from running the real robot code offline." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="https://elliotscully.dev/" />
+  <meta property="article:published_time" content="2026-12-07" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://elliotscully.dev/articles/frc-2026-shooting/#article",
+        "headline": "Shooting while moving: the aiming solver on our 2026 FRC robot",
+        "description": "How FRC Team 3322's 2026 robot sets turret angle, hood angle and flywheel speed together so it can shoot while driving: a time-of-flight solver that accounts for the robot's velocity, an RPM search around it, and charts from running the real code offline.",
+        "url": "https://elliotscully.dev/articles/frc-2026-shooting/",
+        "mainEntityOfPage": "https://elliotscully.dev/articles/frc-2026-shooting/",
+        "image": "https://elliotscully.dev/og.jpg",
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://elliotscully.dev/#person" },
+        "publisher": { "@id": "https://elliotscully.dev/#person" },
+        "about": { "@id": "https://elliotscully.dev/projects/frc-2026-robot/#project" },
+        "keywords": ["FRC", "ballistics", "shooting on the move", "turret", "WPILib", "AdvantageKit", "robot control"]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://elliotscully.dev/projects/frc-2026-robot/#project",
+        "name": "FRC Team 3322 2026 robot code",
+        "url": "https://elliotscully.dev/projects/frc-2026-robot/",
+        "codeRepository": "https://github.com/frc3322/Code-2026",
+        "programmingLanguage": "Java"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://elliotscully.dev/articles/" },
+          { "@type": "ListItem", "position": 3, "name": "Shooting while moving", "item": "https://elliotscully.dev/articles/frc-2026-shooting/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/article.css" />
+  <link rel="stylesheet" href="/src/pages/article-frc-shooting.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/articles/">All articles</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <article>
+      <p class="writeup__meta mono"><time datetime="2026-12-07">December 7, 2026</time> · Java, WPILib, AdvantageKit</p>
+      <h1>Shooting while moving</h1>
+      <p class="writeup__lede">FRC Team 3322's 2026 robot shoots foam balls from a flywheel on a turret. A ball leaves the shooter carrying the robot's velocity, so aiming straight at the target while driving misses. This is how the robot's code sets the turret angle, hood angle and flywheel speed together so the shot still lands, and what that math does when you run it.</p>
+      <p class="writeup__links">
+        <a href="https://github.com/frc3322/Code-2026" target="_blank" rel="noopener">Robot code on GitHub</a>
+        <a href="/projects/frc-2026-robot/">The robot</a>
+      </p>
+
+      <figure>
+        <video src="/src/assets/projects/frc-2026-robot-shooter.mp4" poster="/src/assets/projects/frc-2026-robot-2.webp" width="960" height="540" controls muted loop playsinline preload="none" aria-label="Slow-motion video of the robot's flywheel shooter firing yellow foam balls out of the hopper."></video>
+        <figcaption>The shooter firing balls out of the hopper, in slow motion.</figcaption>
+      </figure>
+
+      <h2>The problem</h2>
+      <p>The 2026 game, REBUILT, is scored by shooting balls into a hub. In our code the blue hub target is a point at (4.63, 4.04) m on the field, 1.83 m off the floor. The shooter sits on a turret 0.4 m up, 0.14 m behind and 0.14 m to the right of the robot's center. Three things decide where a ball goes: turret yaw, hood angle, and flywheel speed, which sets how fast the ball leaves.</p>
+      <p>With the robot still, that's a textbook projectile problem. Once it moves, the ball's velocity is the launch velocity plus the robot's. Drive sideways at 1 m/s on a shot that takes a second and the ball lands a meter to the side. I led the software on this robot and wrote 178 of its 275 commits, and the aiming code is mostly mine.</p>
+
+      <h2>The first version was a lead angle</h2>
+      <p>My first try, in January, only corrected the turret. It used the law of sines on a flat triangle: the sine of the lead angle is the robot's speed times the sine of the angle between its velocity and the line of sight, divided by the ball's speed. It's cheap, but it treats the ball as flying flat at a constant speed. Hood angle and time of flight never come into it, so driving toward or away from the hub changes nothing. Six days later I replaced it with a solver that works in 3D and finds the turret and hood angles together.</p>
+
+      <h2>Solving for time of flight</h2>
+      <p>Put the release point at the turret. Call the vector from there to the target <math><mi mathvariant="bold">r</mi></math> and the robot's field-relative velocity <math><msub><mi mathvariant="bold">v</mi><mi>r</mi></msub></math>. If the ball leaves at speed <math><msub><mi>v</mi><mn>0</mn></msub></math> in unit direction <math><mi mathvariant="bold">u</mi></math>, it reaches the target at time <math><mi>t</mi></math> when</p>
+      <div class="eq">
+        <math display="block"><mi mathvariant="bold">r</mi><mo>=</mo><mo>(</mo><msub><mi mathvariant="bold">v</mi><mi>r</mi></msub><mo>+</mo><msub><mi>v</mi><mn>0</mn></msub><mi mathvariant="bold">u</mi><mo>)</mo><mi>t</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="bold">g</mi><msup><mi>t</mi><mn>2</mn></msup></math>
+      </div>
+      <p>Move everything except the launch term to one side. Since <math><mi mathvariant="bold">u</mi></math> has length 1, taking the length of both sides removes it:</p>
+      <div class="eq">
+        <math display="block"><mi>f</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>|</mo><mi mathvariant="bold">r</mi><mo>−</mo><msub><mi mathvariant="bold">v</mi><mi>r</mi></msub><mi>t</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="bold">g</mi><msup><mi>t</mi><mn>2</mn></msup><mo>|</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo>(</mo><msub><mi>v</mi><mn>0</mn></msub><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0</mn></math>
+      </div>
+      <p>Everything in <math><mi>f</mi></math> is known except <math><mi>t</mi></math>. That's the whole trick. Instead of searching over two angles, the solver searches over one number, the time of flight, and the angles fall out afterward. With gravity pointing down at 9.80665 m/s², the vector inside the bars is</p>
+      <div class="eq">
+        <math display="block"><mrow><msub><mi>p</mi><mi>x</mi></msub><mo>=</mo><msub><mi>r</mi><mi>x</mi></msub><mo>−</mo><msub><mi>v</mi><mi>x</mi></msub><mi>t</mi><mo>,</mo><mspace width="1em"/><msub><mi>p</mi><mi>y</mi></msub><mo>=</mo><msub><mi>r</mi><mi>y</mi></msub><mo>−</mo><msub><mi>v</mi><mi>y</mi></msub><mi>t</mi><mo>,</mo><mspace width="1em"/><msub><mi>p</mi><mi>z</mi></msub><mo>=</mo><msub><mi>r</mi><mi>z</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>g</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math>
+      </div>
+
+      <figure>
+        <svg viewBox="0 0 600 580" role="img" aria-labelledby="fx-geo-title">
+          <title id="fx-geo-title">Shot geometry for a robot 3 m from the hub driving sideways at 1 m/s, drawn to scale. Top view: the 3.00 m line from the turret to the hub is the sum of the robot's 1.00 m of sideways motion during the flight and the ball's own horizontal travel, so the turret aims at a point 1.00 m to the right of the hub, 18.5 degrees off the line to the hub. Side view: the launch line points at a spot 4.95 m above the hub, and gravity pulls the ball down onto the hub along an arc that peaks at 2.45 m.</title>
+          <defs>
+            <marker id="fx-geo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fx-head" d="M0 0L10 5L0 10z" /></marker>
+            <marker id="fx-geo-arrow-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fx-head-s1" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+
+          <text class="fx-label" x="584" y="26" text-anchor="end">Top view</text>
+          <path class="fx-ref" d="M80 130H372" />
+          <text class="fx-note" x="300" y="152" text-anchor="middle">3.00 m to the hub</text>
+          <path class="fx-vec" d="M80 130V32" marker-end="url(#fx-geo-arrow)" />
+          <text class="fx-note" x="92" y="98">robot moves 1.00 m</text>
+          <text class="fx-note" x="92" y="116">during the flight</text>
+          <path class="fx-s1" d="M80 29.5L372 127.3" marker-end="url(#fx-geo-arrow-s1)" />
+          <text class="fx-note" transform="rotate(18.5 230 70)" x="230" y="70" text-anchor="middle">ball's own horizontal travel</text>
+          <path class="fx-aim" d="M80 130L380 230.5" />
+          <path class="fx-drop" d="M150 130A70 70 0 0 1 146.4 152.2" />
+          <text class="fx-label" x="160" y="158">18.5°</text>
+          <circle class="fx-target" cx="380" cy="130" r="8" />
+          <text class="fx-label" x="396" y="135">hub</text>
+          <circle class="fx-dot-s1" cx="380" cy="230.5" r="5" />
+          <text class="fx-label" x="394" y="228">turret aims here</text>
+          <text class="fx-note" x="394" y="248">1.00 m right of the hub</text>
+          <circle class="fx-start" cx="80" cy="130" r="5" />
+          <text class="fx-label" x="68" y="135" text-anchor="end">turret</text>
+
+          <line class="fx-grid" x1="16" x2="584" y1="278" y2="278" />
+
+          <text class="fx-label" x="584" y="312" text-anchor="end">Side view</text>
+          <line class="fx-ground" x1="40" x2="300" y1="560" y2="560" />
+          <path class="fx-aim" d="M80 545.6L188 316" />
+          <path class="fx-drop" d="M188 316V486" marker-end="url(#fx-geo-arrow)" />
+          <path class="fx-s1" d="M80.0 545.6 L85.4 534.6 L90.8 524.4 L96.2 515.2 L101.6 506.8 L107.0 499.3 L112.4 492.8 L117.8 487.1 L123.2 482.3 L128.6 478.4 L134.0 475.3 L139.4 473.2 L144.8 472.0 L150.2 471.6 L155.6 472.2 L161.0 473.6 L166.4 476.0 L171.8 479.2 L177.2 483.3 L182.6 488.3 L188.0 494.2" />
+          <circle class="fx-target" cx="188" cy="494.2" r="8" />
+          <circle class="fx-start" cx="80" cy="545.6" r="5" />
+          <circle class="fx-dot-s1" cx="188" cy="316" r="5" />
+          <text class="fx-label" x="206" y="321">launch line aims 4.95 m above the hub</text>
+          <text class="fx-note" x="206" y="341">v₀t along the launch direction</text>
+          <text class="fx-label" x="206" y="406">gravity pulls it back down</text>
+          <text class="fx-note" x="206" y="426">½gt² = 4.95 m in 1.00 s</text>
+          <text class="fx-label" x="206" y="499">hub, 1.83 m up</text>
+          <text class="fx-note" x="68" y="550" text-anchor="end">0.4 m</text>
+        </svg>
+        <figcaption>The 1 m/s sideways shot from later in this article, drawn to scale. In the 1.00 s flight the robot carries the ball 1.00 m sideways, so the turret aims 1.00 m the other way. The launch also has to climb the 4.95 m that gravity takes back.</figcaption>
+      </figure>
+
+      <p><math><mi>f</mi></math> is a quartic in <math><mi>t</mi></math> and usually has two positive roots, a fast flat shot and a slow lofted one. The solver doesn't solve the quartic in closed form. It samples <math><mi>f</mi></math> at 300 points from 0.01 s to 3 s, and wherever the sign flips it bisects for up to 10 steps. Roots closer than 0.01 s count as one.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 350" role="img" aria-labelledby="fx-ft-title">
+          <title id="fx-ft-title">Line chart of the solver's f(t) for a shot 3 m from the hub with the robot still and the flywheel at 4020 RPM. f starts near 11, drops below zero, and crosses zero at 0.65 s and again at 1.04 s. The first root is the low arc, rejected because its apex is only 1.88 m; the second is the high arc the robot uses.</title>
+          <line class="fx-grid" x1="70" x2="570" y1="277.5" y2="277.5" />
+          <text class="fx-tick" x="62" y="282.5" text-anchor="end">−5</text>
+          <line class="fx-grid" x1="70" x2="570" y1="215.0" y2="215.0" />
+          <text class="fx-tick" x="62" y="220.0" text-anchor="end">0</text>
+          <line class="fx-grid" x1="70" x2="570" y1="152.5" y2="152.5" />
+          <text class="fx-tick" x="62" y="157.5" text-anchor="end">5</text>
+          <line class="fx-grid" x1="70" x2="570" y1="90.0" y2="90.0" />
+          <text class="fx-tick" x="62" y="95.0" text-anchor="end">10</text>
+          <text class="fx-tick" x="70.0" y="312" text-anchor="middle">0.0</text>
+          <text class="fx-tick" x="146.9" y="312" text-anchor="middle">0.2</text>
+          <text class="fx-tick" x="223.8" y="312" text-anchor="middle">0.4</text>
+          <text class="fx-tick" x="300.8" y="312" text-anchor="middle">0.6</text>
+          <text class="fx-tick" x="377.7" y="312" text-anchor="middle">0.8</text>
+          <text class="fx-tick" x="454.6" y="312" text-anchor="middle">1.0</text>
+          <text class="fx-tick" x="531.5" y="312" text-anchor="middle">1.2</text>
+          <line class="fx-axis" x1="70" x2="570" y1="290" y2="290" />
+          <text class="fx-note" x="570" y="336" text-anchor="end">time of flight t (s)</text>
+          <text class="fx-note" x="62" y="26" text-anchor="start" dx="-54">f(t) (m²)</text>
+          <line class="fx-zero" x1="70" x2="570" y1="215.0" y2="215.0" />
+          <path class="fx-s1" d="M73.8 77.0 L75.8 77.1 L77.7 77.2 L79.6 77.3 L81.5 77.4 L83.5 77.5 L85.4 77.7 L87.3 77.9 L89.2 78.1 L91.2 78.3 L93.1 78.6 L95.0 78.9 L96.9 79.2 L98.8 79.5 L100.8 79.9 L102.7 80.2 L104.6 80.6 L106.5 81.0 L108.5 81.5 L110.4 81.9 L112.3 82.4 L114.2 82.9 L116.2 83.4 L118.1 84.0 L120.0 84.5 L121.9 85.1 L123.8 85.7 L125.8 86.4 L127.7 87.0 L129.6 87.7 L131.5 88.4 L133.5 89.1 L135.4 89.8 L137.3 90.6 L139.2 91.3 L141.2 92.1 L143.1 92.9 L145.0 93.8 L146.9 94.6 L148.8 95.5 L150.8 96.4 L152.7 97.3 L154.6 98.2 L156.5 99.1 L158.5 100.1 L160.4 101.1 L162.3 102.1 L164.2 103.1 L166.2 104.1 L168.1 105.1 L170.0 106.2 L171.9 107.3 L173.8 108.4 L175.8 109.5 L177.7 110.6 L179.6 111.8 L181.5 112.9 L183.5 114.1 L185.4 115.3 L187.3 116.5 L189.2 117.7 L191.2 118.9 L193.1 120.2 L195.0 121.4 L196.9 122.7 L198.8 124.0 L200.8 125.3 L202.7 126.6 L204.6 127.9 L206.5 129.2 L208.5 130.6 L210.4 131.9 L212.3 133.3 L214.2 134.7 L216.2 136.1 L218.1 137.5 L220.0 138.9 L221.9 140.3 L223.8 141.7 L225.8 143.1 L227.7 144.6 L229.6 146.0 L231.5 147.5 L233.5 148.9 L235.4 150.4 L237.3 151.9 L239.2 153.3 L241.2 154.8 L243.1 156.3 L245.0 157.8 L246.9 159.3 L248.8 160.8 L250.8 162.3 L252.7 163.8 L254.6 165.3 L256.5 166.8 L258.5 168.3 L260.4 169.8 L262.3 171.3 L264.2 172.9 L266.2 174.4 L268.1 175.9 L270.0 177.4 L271.9 178.9 L273.8 180.4 L275.8 181.9 L277.7 183.4 L279.6 184.9 L281.5 186.4 L283.5 187.9 L285.4 189.4 L287.3 190.8 L289.2 192.3 L291.2 193.8 L293.1 195.2 L295.0 196.7 L296.9 198.1 L298.8 199.5 L300.8 201.0 L302.7 202.4 L304.6 203.8 L306.5 205.2 L308.5 206.6 L310.4 207.9 L312.3 209.3 L314.2 210.6 L316.2 211.9 L318.1 213.3 L320.0 214.6 L321.9 215.8 L323.8 217.1 L325.8 218.4 L327.7 219.6 L329.6 220.8 L331.5 222.0 L333.5 223.2 L335.4 224.3 L337.3 225.5 L339.2 226.6 L341.2 227.7 L343.1 228.8 L345.0 229.8 L346.9 230.8 L348.8 231.8 L350.8 232.8 L352.7 233.8 L354.6 234.7 L356.5 235.6 L358.5 236.5 L360.4 237.3 L362.3 238.1 L364.2 238.9 L366.2 239.7 L368.1 240.4 L370.0 241.1 L371.9 241.8 L373.8 242.4 L375.8 243.0 L377.7 243.5 L379.6 244.1 L381.5 244.6 L383.5 245.0 L385.4 245.4 L387.3 245.8 L389.2 246.2 L391.2 246.5 L393.1 246.7 L395.0 246.9 L396.9 247.1 L398.8 247.2 L400.8 247.3 L402.7 247.4 L404.6 247.4 L406.5 247.3 L408.5 247.3 L410.4 247.1 L412.3 246.9 L414.2 246.7 L416.2 246.4 L418.1 246.1 L420.0 245.7 L421.9 245.3 L423.8 244.8 L425.8 244.2 L427.7 243.6 L429.6 243.0 L431.5 242.3 L433.5 241.5 L435.4 240.7 L437.3 239.8 L439.2 238.8 L441.2 237.8 L443.1 236.8 L445.0 235.7 L446.9 234.5 L448.8 233.2 L450.8 231.9 L452.7 230.5 L454.6 229.1 L456.5 227.5 L458.5 225.9 L460.4 224.3 L462.3 222.6 L464.2 220.8 L466.2 218.9 L468.1 217.0 L470.0 214.9 L471.9 212.8 L473.8 210.7 L475.8 208.4 L477.7 206.1 L479.6 203.7 L481.5 201.2 L483.5 198.7 L485.4 196.0 L487.3 193.3 L489.2 190.5 L491.2 187.6 L493.1 184.6 L495.0 181.6 L496.9 178.4 L498.8 175.2 L500.8 171.8 L502.7 168.4 L504.6 164.9 L506.5 161.3 L508.5 157.6 L510.4 153.8 L512.3 149.9 L514.2 145.9 L516.2 141.8 L518.1 137.7 L520.0 133.4 L521.9 129.0 L523.8 124.5 L525.8 119.9 L527.7 115.2 L529.6 110.4 L531.5 105.5 L533.5 100.5 L535.4 95.4 L537.3 90.2 L539.2 84.9 L541.2 79.4 L543.1 73.8 L545.0 68.2 L546.9 62.4 L548.8 56.5 L550.8 50.5 L552.7 44.3 L554.6 38.1 L556.5 31.7 L558.5 25.2 L560.4 18.5 L562.3 11.8 L564.2 4.9 L566.2 -2.1 L568.1 -9.2 L570.0 -16.5" />
+          <circle class="fx-dot-muted" cx="320.7" cy="215.0" r="5" />
+          <circle class="fx-dot-s1" cx="469.9" cy="215.0" r="5" />
+          <text class="fx-label" x="310.7" y="239.0" text-anchor="end">0.65 s, low arc</text>
+          <text class="fx-note" x="310.7" y="259.0" text-anchor="end">rejected: apex 1.88 m</text>
+          <text class="fx-label" x="481.9" y="239.0" text-anchor="start">1.04 s, high arc</text>
+          <text class="fx-note" x="481.9" y="259.0" text-anchor="start">used</text>
+          <circle class="fx-hit" cx="73.8" cy="77.0" r="7"><title>t = 0.01 s, f = 11.04 m²</title></circle>
+          <circle class="fx-hit" cx="89.2" cy="78.1" r="7"><title>t = 0.05 s, f = 10.95 m²</title></circle>
+          <circle class="fx-hit" cx="104.6" cy="80.6" r="7"><title>t = 0.09 s, f = 10.75 m²</title></circle>
+          <circle class="fx-hit" cx="120.0" cy="84.5" r="7"><title>t = 0.13 s, f = 10.44 m²</title></circle>
+          <circle class="fx-hit" cx="135.4" cy="89.8" r="7"><title>t = 0.17 s, f = 10.02 m²</title></circle>
+          <circle class="fx-hit" cx="150.8" cy="96.4" r="7"><title>t = 0.21 s, f = 9.49 m²</title></circle>
+          <circle class="fx-hit" cx="166.2" cy="104.1" r="7"><title>t = 0.25 s, f = 8.87 m²</title></circle>
+          <circle class="fx-hit" cx="181.5" cy="112.9" r="7"><title>t = 0.29 s, f = 8.17 m²</title></circle>
+          <circle class="fx-hit" cx="196.9" cy="122.7" r="7"><title>t = 0.33 s, f = 7.38 m²</title></circle>
+          <circle class="fx-hit" cx="212.3" cy="133.3" r="7"><title>t = 0.37 s, f = 6.54 m²</title></circle>
+          <circle class="fx-hit" cx="227.7" cy="144.6" r="7"><title>t = 0.41 s, f = 5.63 m²</title></circle>
+          <circle class="fx-hit" cx="243.1" cy="156.3" r="7"><title>t = 0.45 s, f = 4.70 m²</title></circle>
+          <circle class="fx-hit" cx="258.5" cy="168.3" r="7"><title>t = 0.49 s, f = 3.73 m²</title></circle>
+          <circle class="fx-hit" cx="273.8" cy="180.4" r="7"><title>t = 0.53 s, f = 2.77 m²</title></circle>
+          <circle class="fx-hit" cx="289.2" cy="192.3" r="7"><title>t = 0.57 s, f = 1.82 m²</title></circle>
+          <circle class="fx-hit" cx="304.6" cy="203.8" r="7"><title>t = 0.61 s, f = 0.90 m²</title></circle>
+          <circle class="fx-hit" cx="320.0" cy="214.6" r="7"><title>t = 0.65 s, f = 0.04 m²</title></circle>
+          <circle class="fx-hit" cx="335.4" cy="224.3" r="7"><title>t = 0.69 s, f = -0.75 m²</title></circle>
+          <circle class="fx-hit" cx="350.8" cy="232.8" r="7"><title>t = 0.73 s, f = -1.43 m²</title></circle>
+          <circle class="fx-hit" cx="366.2" cy="239.7" r="7"><title>t = 0.77 s, f = -1.97 m²</title></circle>
+          <circle class="fx-hit" cx="381.5" cy="244.6" r="7"><title>t = 0.81 s, f = -2.37 m²</title></circle>
+          <circle class="fx-hit" cx="396.9" cy="247.1" r="7"><title>t = 0.85 s, f = -2.57 m²</title></circle>
+          <circle class="fx-hit" cx="412.3" cy="246.9" r="7"><title>t = 0.89 s, f = -2.55 m²</title></circle>
+          <circle class="fx-hit" cx="427.7" cy="243.6" r="7"><title>t = 0.93 s, f = -2.29 m²</title></circle>
+          <circle class="fx-hit" cx="443.1" cy="236.8" r="7"><title>t = 0.97 s, f = -1.74 m²</title></circle>
+          <circle class="fx-hit" cx="458.5" cy="225.9" r="7"><title>t = 1.01 s, f = -0.88 m²</title></circle>
+          <circle class="fx-hit" cx="473.8" cy="210.7" r="7"><title>t = 1.05 s, f = 0.35 m²</title></circle>
+          <circle class="fx-hit" cx="489.2" cy="190.5" r="7"><title>t = 1.09 s, f = 1.96 m²</title></circle>
+          <circle class="fx-hit" cx="504.6" cy="164.9" r="7"><title>t = 1.13 s, f = 4.01 m²</title></circle>
+          <circle class="fx-hit" cx="520.0" cy="133.4" r="7"><title>t = 1.17 s, f = 6.53 m²</title></circle>
+          <circle class="fx-hit" cx="535.4" cy="95.4" r="7"><title>t = 1.21 s, f = 9.57 m²</title></circle>
+          <circle class="fx-hit" cx="550.8" cy="50.5" r="7"><title>t = 1.25 s, f = 13.16 m²</title></circle>
+          <circle class="fx-hit" cx="566.2" cy="-2.1" r="7"><title>t = 1.29 s, f = 17.37 m²</title></circle>
+        </svg>
+        <figcaption>The solver's f(t) for a shot from 3 m with the robot still and the flywheel at 4,020 RPM, which the exit-speed line below turns into 7.09 m/s. I evaluated the solver's equation with the robot's constants. The 0.65 s root is the low arc, which only peaks at 1.88 m, under the 2.08 m the hub check needs.</figcaption>
+      </figure>
+
+      <h2>From a time to angles</h2>
+      <p>Each root gives a launch direction directly:</p>
+      <div class="eq">
+        <math display="block"><mi mathvariant="bold">u</mi><mo>=</mo><mfrac><mrow><mi mathvariant="bold">r</mi><mo>−</mo><msub><mi mathvariant="bold">v</mi><mi>r</mi></msub><mi>t</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi mathvariant="bold">g</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mrow><msub><mi>v</mi><mn>0</mn></msub><mi>t</mi></mrow></mfrac></math>
+      </div>
+      <p>Turret yaw is <code>atan2(u_y, u_x)</code> minus the robot's heading, wrapped to ±180°. If that's past a turret limit, the solver tries the same direction 360° the other way, so the turret can go to −200° when +160° is blocked. Pitch is <code>atan2(u_z, hypot(u_x, u_y))</code>, and since the hood measures from vertical, the hood angle is 90° minus that.</p>
+      <p>Then each candidate gets checked. The direction has to come out within 0.05 of unit length, the hood angle has to be inside its 22° to 60° range, and the turret has to be inside its limits. For hub shots the arc also has to peak at least 0.25 m above the target:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>z</mi><mtext>apex</mtext></msub><mo>=</mo><msub><mi>z</mi><mtext>release</mtext></msub><mo>+</mo><mfrac><msup><mrow><mo>(</mo><msub><mi>v</mi><mn>0</mn></msub><msub><mi>u</mi><mi>z</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><mi>g</mi></mrow></mfrac><mo>≥</mo><msub><mi>z</mi><mtext>hub</mtext></msub><mo>+</mo><mn>0.25</mn><mtext>&#8202;m</mtext></math>
+      </div>
+      <p>The first root becomes the low arc and the last root the high arc, each kept only if it passes. Hub shots ask for the high arc and passes ask for the low one. There's no fallback between them. If the requested arc fails, the result says why with a reason string like <code>ApexTooLow</code> or <code>PitchOutOfBounds</code>, and that goes in the logs.</p>
+
+      <h2>Ball speed is an input, so search it</h2>
+      <p>The solver takes exit speed as given. The shooter turns the flywheel motor's RPM into exit speed with a line fitted to measurements, where 0.75 converts motor RPM to flywheel RPM:</p>
+      <div class="eq">
+        <math display="block"><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><mn>0.002174</mn><mo>·</mo><mo>(</mo><mn>0.75</mn><mo>·</mo><mtext>RPM</mtext><mo>)</mo><mo>+</mo><mn>0.532</mn><mtext>&#8202;m/s</mtext></math>
+      </div>
+      <p>The starting RPM comes from distance, a straight line from 3,300 RPM at 1 m to 5,100 RPM at 6 m, clamped at both ends. If the solver can't find the requested arc at that speed, the shooter tries nearby speeds in 10 RPM steps, alternating above and below, up to 24 tries per 20 ms robot loop. A high-arc search tries lower speeds first and a low-arc search tries higher ones first. Speeds already tried are remembered across loops, so a hard case keeps widening the search instead of repeating it, and the last speed that worked seeds the next loop. After 5 loops with nothing, it starts over.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 550" role="img" aria-labelledby="fx-stat-title">
+          <title id="fx-stat-title">Two charts against turret-to-hub distance from 1 to 6 m with the robot still, from running the robot's Shooter and solver offline. Top: the solver's high-arc hood angle rises from about 22 to 30.5 degrees between 2 and 6 m; the commanded angle sits at the 22 degree stop until about 3.9 m because requests under 27 degrees are clamped; the fallback polynomial runs from 20.7 to 40.6 degrees. Below 2 m there is no solution. Bottom: flywheel RPM follows the 3,300 to 5,100 distance line except from 2.0 to 2.5 m, where the RPM search drops up to 130 RPM to find a shot.</title>
+          <line class="fx-grid" x1="70" x2="570" y1="270.0" y2="270.0" />
+          <text class="fx-tick" x="62" y="275.0" text-anchor="end">20</text>
+          <line class="fx-grid" x1="70" x2="570" y1="220.0" y2="220.0" />
+          <text class="fx-tick" x="62" y="225.0" text-anchor="end">25</text>
+          <line class="fx-grid" x1="70" x2="570" y1="170.0" y2="170.0" />
+          <text class="fx-tick" x="62" y="175.0" text-anchor="end">30</text>
+          <line class="fx-grid" x1="70" x2="570" y1="120.0" y2="120.0" />
+          <text class="fx-tick" x="62" y="125.0" text-anchor="end">35</text>
+          <line class="fx-grid" x1="70" x2="570" y1="70.0" y2="70.0" />
+          <text class="fx-tick" x="62" y="75.0" text-anchor="end">40</text>
+          <text class="fx-tick" x="70.0" y="292" text-anchor="middle">1</text>
+          <text class="fx-tick" x="170.0" y="292" text-anchor="middle">2</text>
+          <text class="fx-tick" x="270.0" y="292" text-anchor="middle">3</text>
+          <text class="fx-tick" x="370.0" y="292" text-anchor="middle">4</text>
+          <text class="fx-tick" x="470.0" y="292" text-anchor="middle">5</text>
+          <text class="fx-tick" x="570.0" y="292" text-anchor="middle">6</text>
+          <line class="fx-axis" x1="70" x2="570" y1="270" y2="270" />
+          <text class="fx-note" x="62" y="36" text-anchor="start" dx="-54">hood angle from vertical (°)</text>
+          <path class="fx-ref" d="M70.0 262.9 L80.0 258.9 L90.0 255.0 L100.0 251.0 L110.0 247.0 L120.0 243.0 L130.0 239.0 L140.0 235.0 L150.0 231.0 L160.0 227.0 L170.0 223.1 L180.0 219.1 L190.0 215.1 L200.0 211.1 L210.0 207.1 L220.0 203.1 L230.0 199.1 L240.0 195.1 L250.0 191.2 L260.0 187.2 L270.0 183.2 L280.0 179.2 L290.0 175.2 L300.0 171.2 L310.0 167.2 L320.0 163.2 L330.0 159.3 L340.0 155.3 L350.0 151.3 L360.0 147.3 L370.0 143.3 L380.0 139.3 L390.0 135.3 L400.0 131.3 L410.0 127.4 L420.0 123.4 L430.0 119.4 L440.0 115.4 L450.0 111.4 L460.0 107.4 L470.0 103.4 L480.0 99.5 L490.0 95.5 L500.0 91.5 L510.0 87.5 L520.0 83.5 L530.0 79.5 L540.0 75.5 L550.0 71.5 L560.0 67.6 L570.0 63.6" />
+          <path class="fx-s2" d="M170.0 250.0 L180.0 250.0 L190.0 250.0 L200.0 250.0 L210.0 250.0 L220.0 250.0 L230.0 250.0 L240.0 250.0 L250.0 250.0 L260.0 250.0 L270.0 250.0 L280.0 250.0 L290.0 250.0 L300.0 250.0 L310.0 250.0 L320.0 250.0 L330.0 250.0 L340.0 250.0 L350.0 250.0 L360.0 198.4 L370.0 195.7 L380.0 193.0 L390.0 190.5 L400.0 188.2 L410.0 185.9 L420.0 183.8 L430.0 181.8 L440.0 179.9 L450.0 178.2 L460.0 176.5 L470.0 175.0 L480.0 173.6 L490.0 172.3 L500.0 171.1 L510.0 170.0 L520.0 169.0 L530.0 168.1 L540.0 167.2 L550.0 166.5 L560.0 165.8 L570.0 165.3" />
+          <path class="fx-s1" d="M170.0 247.4 L180.0 247.1 L190.0 249.6 L200.0 249.0 L210.0 248.5 L220.0 248.1 L230.0 247.7 L240.0 243.0 L250.0 238.4 L260.0 234.0 L270.0 229.8 L280.0 225.7 L290.0 221.8 L300.0 218.0 L310.0 214.4 L320.0 210.9 L330.0 207.6 L340.0 204.4 L350.0 201.3 L360.0 198.4 L370.0 195.7 L380.0 193.0 L390.0 190.5 L400.0 188.2 L410.0 185.9 L420.0 183.8 L430.0 181.8 L440.0 179.9 L450.0 178.2 L460.0 176.5 L470.0 175.0 L480.0 173.6 L490.0 172.3 L500.0 171.1 L510.0 170.0 L520.0 169.0 L530.0 168.1 L540.0 167.2 L550.0 166.5 L560.0 165.8 L570.0 165.3" />
+          <text class="fx-label" x="570.0" y="81.6" text-anchor="end">fallback polynomial</text>
+          <text class="fx-label" x="570.0" y="153.3" text-anchor="end">solver</text>
+          <text class="fx-label" x="300.0" y="240.0" text-anchor="middle">commanded</text>
+          <rect class="fx-band" x="70.0" y="50" width="100.0" height="220" />
+          <text class="fx-note" x="120.0" y="70" text-anchor="middle">no solution</text>
+          <circle class="fx-hit" cx="170.0" cy="247.4" r="7"><title>2.0 m: solver 22.3°</title></circle>
+          <circle class="fx-hit" cx="180.0" cy="247.1" r="7"><title>2.1 m: solver 22.3°</title></circle>
+          <circle class="fx-hit" cx="190.0" cy="249.6" r="7"><title>2.2 m: solver 22.0°</title></circle>
+          <circle class="fx-hit" cx="200.0" cy="249.0" r="7"><title>2.3 m: solver 22.1°</title></circle>
+          <circle class="fx-hit" cx="210.0" cy="248.5" r="7"><title>2.4 m: solver 22.1°</title></circle>
+          <circle class="fx-hit" cx="220.0" cy="248.1" r="7"><title>2.5 m: solver 22.2°</title></circle>
+          <circle class="fx-hit" cx="230.0" cy="247.7" r="7"><title>2.6 m: solver 22.2°</title></circle>
+          <circle class="fx-hit" cx="240.0" cy="243.0" r="7"><title>2.7 m: solver 22.7°</title></circle>
+          <circle class="fx-hit" cx="250.0" cy="238.4" r="7"><title>2.8 m: solver 23.2°</title></circle>
+          <circle class="fx-hit" cx="260.0" cy="234.0" r="7"><title>2.9 m: solver 23.6°</title></circle>
+          <circle class="fx-hit" cx="270.0" cy="229.8" r="7"><title>3.0 m: solver 24.0°</title></circle>
+          <circle class="fx-hit" cx="280.0" cy="225.7" r="7"><title>3.1 m: solver 24.4°</title></circle>
+          <circle class="fx-hit" cx="290.0" cy="221.8" r="7"><title>3.2 m: solver 24.8°</title></circle>
+          <circle class="fx-hit" cx="300.0" cy="218.0" r="7"><title>3.3 m: solver 25.2°</title></circle>
+          <circle class="fx-hit" cx="310.0" cy="214.4" r="7"><title>3.4 m: solver 25.6°</title></circle>
+          <circle class="fx-hit" cx="320.0" cy="210.9" r="7"><title>3.5 m: solver 25.9°</title></circle>
+          <circle class="fx-hit" cx="330.0" cy="207.6" r="7"><title>3.6 m: solver 26.2°</title></circle>
+          <circle class="fx-hit" cx="340.0" cy="204.4" r="7"><title>3.7 m: solver 26.6°</title></circle>
+          <circle class="fx-hit" cx="350.0" cy="201.3" r="7"><title>3.8 m: solver 26.9°</title></circle>
+          <circle class="fx-hit" cx="360.0" cy="198.4" r="7"><title>3.9 m: solver 27.2°</title></circle>
+          <circle class="fx-hit" cx="370.0" cy="195.7" r="7"><title>4.0 m: solver 27.4°</title></circle>
+          <circle class="fx-hit" cx="380.0" cy="193.0" r="7"><title>4.1 m: solver 27.7°</title></circle>
+          <circle class="fx-hit" cx="390.0" cy="190.5" r="7"><title>4.2 m: solver 27.9°</title></circle>
+          <circle class="fx-hit" cx="400.0" cy="188.2" r="7"><title>4.3 m: solver 28.2°</title></circle>
+          <circle class="fx-hit" cx="410.0" cy="185.9" r="7"><title>4.4 m: solver 28.4°</title></circle>
+          <circle class="fx-hit" cx="420.0" cy="183.8" r="7"><title>4.5 m: solver 28.6°</title></circle>
+          <circle class="fx-hit" cx="430.0" cy="181.8" r="7"><title>4.6 m: solver 28.8°</title></circle>
+          <circle class="fx-hit" cx="440.0" cy="179.9" r="7"><title>4.7 m: solver 29.0°</title></circle>
+          <circle class="fx-hit" cx="450.0" cy="178.2" r="7"><title>4.8 m: solver 29.2°</title></circle>
+          <circle class="fx-hit" cx="460.0" cy="176.5" r="7"><title>4.9 m: solver 29.3°</title></circle>
+          <circle class="fx-hit" cx="470.0" cy="175.0" r="7"><title>5.0 m: solver 29.5°</title></circle>
+          <circle class="fx-hit" cx="480.0" cy="173.6" r="7"><title>5.1 m: solver 29.6°</title></circle>
+          <circle class="fx-hit" cx="490.0" cy="172.3" r="7"><title>5.2 m: solver 29.8°</title></circle>
+          <circle class="fx-hit" cx="500.0" cy="171.1" r="7"><title>5.3 m: solver 29.9°</title></circle>
+          <circle class="fx-hit" cx="510.0" cy="170.0" r="7"><title>5.4 m: solver 30.0°</title></circle>
+          <circle class="fx-hit" cx="520.0" cy="169.0" r="7"><title>5.5 m: solver 30.1°</title></circle>
+          <circle class="fx-hit" cx="530.0" cy="168.1" r="7"><title>5.6 m: solver 30.2°</title></circle>
+          <circle class="fx-hit" cx="540.0" cy="167.2" r="7"><title>5.7 m: solver 30.3°</title></circle>
+          <circle class="fx-hit" cx="550.0" cy="166.5" r="7"><title>5.8 m: solver 30.4°</title></circle>
+          <circle class="fx-hit" cx="560.0" cy="165.8" r="7"><title>5.9 m: solver 30.4°</title></circle>
+          <circle class="fx-hit" cx="570.0" cy="165.3" r="7"><title>6.0 m: solver 30.5°</title></circle>
+          <line class="fx-grid" x1="70" x2="570" y1="490.0" y2="490.0" />
+          <text class="fx-tick" x="62" y="495.0" text-anchor="end">3,000</text>
+          <line class="fx-grid" x1="70" x2="570" y1="430.0" y2="430.0" />
+          <text class="fx-tick" x="62" y="435.0" text-anchor="end">4,000</text>
+          <line class="fx-grid" x1="70" x2="570" y1="370.0" y2="370.0" />
+          <text class="fx-tick" x="62" y="375.0" text-anchor="end">5,000</text>
+          <text class="fx-tick" x="70.0" y="512" text-anchor="middle">1</text>
+          <text class="fx-tick" x="170.0" y="512" text-anchor="middle">2</text>
+          <text class="fx-tick" x="270.0" y="512" text-anchor="middle">3</text>
+          <text class="fx-tick" x="370.0" y="512" text-anchor="middle">4</text>
+          <text class="fx-tick" x="470.0" y="512" text-anchor="middle">5</text>
+          <text class="fx-tick" x="570.0" y="512" text-anchor="middle">6</text>
+          <line class="fx-axis" x1="70" x2="570" y1="490" y2="490" />
+          <text class="fx-note" x="570" y="536" text-anchor="end">turret-to-hub distance (m)</text>
+          <text class="fx-note" x="16" y="326">flywheel motor RPM</text>
+          <path class="fx-ref" d="M70.0 472.0 L80.0 469.8 L90.0 467.7 L100.0 465.5 L110.0 463.4 L120.0 461.2 L130.0 459.0 L140.0 456.9 L150.0 454.7 L160.0 452.6 L170.0 450.4 L180.0 448.2 L190.0 446.1 L200.0 443.9 L210.0 441.8 L220.0 439.6 L230.0 437.4 L240.0 435.3 L250.0 433.1 L260.0 431.0 L270.0 428.8 L280.0 426.6 L290.0 424.5 L300.0 422.3 L310.0 420.2 L320.0 418.0 L330.0 415.8 L340.0 413.7 L350.0 411.5 L360.0 409.4 L370.0 407.2 L380.0 405.0 L390.0 402.9 L400.0 400.7 L410.0 398.6 L420.0 396.4 L430.0 394.2 L440.0 392.1 L450.0 389.9 L460.0 387.8 L470.0 385.6 L480.0 383.4 L490.0 381.3 L500.0 379.1 L510.0 377.0 L520.0 374.8 L530.0 372.6 L540.0 370.5 L550.0 368.3 L560.0 366.2 L570.0 364.0" />
+          <path class="fx-s1" d="M170.0 458.2 L180.0 454.8 L190.0 450.9 L200.0 447.5 L210.0 444.2 L220.0 440.8 L230.0 437.4 L240.0 435.3 L250.0 433.1 L260.0 431.0 L270.0 428.8 L280.0 426.6 L290.0 424.5 L300.0 422.3 L310.0 420.2 L320.0 418.0 L330.0 415.8 L340.0 413.7 L350.0 411.5 L360.0 409.4 L370.0 407.2 L380.0 405.0 L390.0 402.9 L400.0 400.7 L410.0 398.6 L420.0 396.4 L430.0 394.2 L440.0 392.1 L450.0 389.9 L460.0 387.8 L470.0 385.6 L480.0 383.4 L490.0 381.3 L500.0 379.1 L510.0 377.0 L520.0 374.8 L530.0 372.6 L540.0 370.5 L550.0 368.3 L560.0 366.2 L570.0 364.0" />
+          <rect class="fx-band" x="70.0" y="340" width="100.0" height="150" />
+          <text class="fx-label" x="570.0" y="352.0" text-anchor="end">distance line and solver agree</text>
+          <text class="fx-note" x="175.0" y="484.2">search drops to 3,530</text>
+          <circle class="fx-hit" cx="170.0" cy="458.2" r="7"><title>2.0 m: 3,530 RPM</title></circle>
+          <circle class="fx-hit" cx="180.0" cy="454.8" r="7"><title>2.1 m: 3,586 RPM</title></circle>
+          <circle class="fx-hit" cx="190.0" cy="450.9" r="7"><title>2.2 m: 3,652 RPM</title></circle>
+          <circle class="fx-hit" cx="200.0" cy="447.5" r="7"><title>2.3 m: 3,708 RPM</title></circle>
+          <circle class="fx-hit" cx="210.0" cy="444.2" r="7"><title>2.4 m: 3,764 RPM</title></circle>
+          <circle class="fx-hit" cx="220.0" cy="440.8" r="7"><title>2.5 m: 3,820 RPM</title></circle>
+          <circle class="fx-hit" cx="230.0" cy="437.4" r="7"><title>2.6 m: 3,876 RPM</title></circle>
+          <circle class="fx-hit" cx="240.0" cy="435.3" r="7"><title>2.7 m: 3,912 RPM</title></circle>
+          <circle class="fx-hit" cx="250.0" cy="433.1" r="7"><title>2.8 m: 3,948 RPM</title></circle>
+          <circle class="fx-hit" cx="260.0" cy="431.0" r="7"><title>2.9 m: 3,984 RPM</title></circle>
+          <circle class="fx-hit" cx="270.0" cy="428.8" r="7"><title>3.0 m: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="280.0" cy="426.6" r="7"><title>3.1 m: 4,056 RPM</title></circle>
+          <circle class="fx-hit" cx="290.0" cy="424.5" r="7"><title>3.2 m: 4,092 RPM</title></circle>
+          <circle class="fx-hit" cx="300.0" cy="422.3" r="7"><title>3.3 m: 4,128 RPM</title></circle>
+          <circle class="fx-hit" cx="310.0" cy="420.2" r="7"><title>3.4 m: 4,164 RPM</title></circle>
+          <circle class="fx-hit" cx="320.0" cy="418.0" r="7"><title>3.5 m: 4,200 RPM</title></circle>
+          <circle class="fx-hit" cx="330.0" cy="415.8" r="7"><title>3.6 m: 4,236 RPM</title></circle>
+          <circle class="fx-hit" cx="340.0" cy="413.7" r="7"><title>3.7 m: 4,272 RPM</title></circle>
+          <circle class="fx-hit" cx="350.0" cy="411.5" r="7"><title>3.8 m: 4,308 RPM</title></circle>
+          <circle class="fx-hit" cx="360.0" cy="409.4" r="7"><title>3.9 m: 4,344 RPM</title></circle>
+          <circle class="fx-hit" cx="370.0" cy="407.2" r="7"><title>4.0 m: 4,380 RPM</title></circle>
+          <circle class="fx-hit" cx="380.0" cy="405.0" r="7"><title>4.1 m: 4,416 RPM</title></circle>
+          <circle class="fx-hit" cx="390.0" cy="402.9" r="7"><title>4.2 m: 4,452 RPM</title></circle>
+          <circle class="fx-hit" cx="400.0" cy="400.7" r="7"><title>4.3 m: 4,488 RPM</title></circle>
+          <circle class="fx-hit" cx="410.0" cy="398.6" r="7"><title>4.4 m: 4,524 RPM</title></circle>
+          <circle class="fx-hit" cx="420.0" cy="396.4" r="7"><title>4.5 m: 4,560 RPM</title></circle>
+          <circle class="fx-hit" cx="430.0" cy="394.2" r="7"><title>4.6 m: 4,596 RPM</title></circle>
+          <circle class="fx-hit" cx="440.0" cy="392.1" r="7"><title>4.7 m: 4,632 RPM</title></circle>
+          <circle class="fx-hit" cx="450.0" cy="389.9" r="7"><title>4.8 m: 4,668 RPM</title></circle>
+          <circle class="fx-hit" cx="460.0" cy="387.8" r="7"><title>4.9 m: 4,704 RPM</title></circle>
+          <circle class="fx-hit" cx="470.0" cy="385.6" r="7"><title>5.0 m: 4,740 RPM</title></circle>
+          <circle class="fx-hit" cx="480.0" cy="383.4" r="7"><title>5.1 m: 4,776 RPM</title></circle>
+          <circle class="fx-hit" cx="490.0" cy="381.3" r="7"><title>5.2 m: 4,812 RPM</title></circle>
+          <circle class="fx-hit" cx="500.0" cy="379.1" r="7"><title>5.3 m: 4,848 RPM</title></circle>
+          <circle class="fx-hit" cx="510.0" cy="377.0" r="7"><title>5.4 m: 4,884 RPM</title></circle>
+          <circle class="fx-hit" cx="520.0" cy="374.8" r="7"><title>5.5 m: 4,920 RPM</title></circle>
+          <circle class="fx-hit" cx="530.0" cy="372.6" r="7"><title>5.6 m: 4,956 RPM</title></circle>
+          <circle class="fx-hit" cx="540.0" cy="370.5" r="7"><title>5.7 m: 4,992 RPM</title></circle>
+          <circle class="fx-hit" cx="550.0" cy="368.3" r="7"><title>5.8 m: 5,028 RPM</title></circle>
+          <circle class="fx-hit" cx="560.0" cy="366.2" r="7"><title>5.9 m: 5,064 RPM</title></circle>
+          <circle class="fx-hit" cx="570.0" cy="364.0" r="7"><title>6.0 m: 5,100 RPM</title></circle>
+          <line class="fx-s1" x1="250" x2="276" y1="18" y2="18" /><text class="fx-note" x="282" y="22">solver</text>
+          <line class="fx-s2" x1="346" x2="372" y1="18" y2="18" /><text class="fx-note" x="378" y="22">commanded</text>
+          <line class="fx-ref" x1="468" x2="494" y1="18" y2="18" /><text class="fx-note" x="500" y="22">distance</text>
+        </svg>
+        <figcaption>The robot's <code>Shooter</code> and <code>BallisticsSolver</code>, run offline with the robot still at each distance. "Commanded" is what the hood is actually sent after the shooter's limit handling. Hover a line for values.</figcaption>
+      </figure>
+      <details>
+        <summary>Data table</summary>
+        <div class="writeup__table">
+          <table>
+            <thead><tr><th scope="col">Distance (m)</th><th scope="col">RPM</th><th scope="col">Solver hood</th><th scope="col">Commanded hood</th><th scope="col">Polynomial hood</th><th scope="col">Time of flight</th></tr></thead>
+            <tbody>
+        <tr><th scope="row">1.0</th><td>none</td><td>none</td><td>none</td><td>20.7°</td><td>none</td></tr>
+        <tr><th scope="row">1.5</th><td>none</td><td>none</td><td>none</td><td>22.7°</td><td>none</td></tr>
+        <tr><th scope="row">2.0</th><td>3,530</td><td>22.3°</td><td>22.0°</td><td>24.7°</td><td>0.84 s</td></tr>
+        <tr><th scope="row">2.5</th><td>3,820</td><td>22.2°</td><td>22.0°</td><td>26.7°</td><td>0.98 s</td></tr>
+        <tr><th scope="row">3.0</th><td>4,020</td><td>24.0°</td><td>22.0°</td><td>28.7°</td><td>1.04 s</td></tr>
+        <tr><th scope="row">3.5</th><td>4,200</td><td>25.9°</td><td>22.0°</td><td>30.7°</td><td>1.09 s</td></tr>
+        <tr><th scope="row">4.0</th><td>4,380</td><td>27.4°</td><td>27.4°</td><td>32.7°</td><td>1.13 s</td></tr>
+        <tr><th scope="row">4.5</th><td>4,560</td><td>28.6°</td><td>28.6°</td><td>34.7°</td><td>1.18 s</td></tr>
+        <tr><th scope="row">5.0</th><td>4,740</td><td>29.5°</td><td>29.5°</td><td>36.7°</td><td>1.23 s</td></tr>
+        <tr><th scope="row">5.5</th><td>4,920</td><td>30.1°</td><td>30.1°</td><td>38.6°</td><td>1.28 s</td></tr>
+        <tr><th scope="row">6.0</th><td>5,100</td><td>30.5°</td><td>30.5°</td><td>40.6°</td><td>1.34 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p>Running it offline turned up a few things. Under 2 m the solver finds no valid high arc at these speeds. From 2.0 to 2.5 m the search earns its keep and drops up to 130 RPM below the line to find one. The solver wants hood angles from 22° to 30.5°, but the shooter snaps any request under 27° to the 22° stop, so out to about 3.9 m the hood sits on its stop instead of at the solver's angle. The older distance polynomial, now only a fallback, asks for 2° to 10° more than the solver across the range.</p>
+
+      <h2>What motion does to the shot</h2>
+      <p>Here's the 3 m shot with the robot driving sideways at 1 m/s. The solver turns the turret 18.5° against the motion, moves the hood angle from 24.0° to 26.4°, keeps 4,020 RPM, and the time of flight drops from 1.04 s to 1.00 s. Both hood angles are under the 27° clamp, so on the robot the hood stays at 22° either way. Fire the stationary solution from the moving robot instead and the ball passes hub height 1.04 m to the side, which is just the robot's speed times the flight time.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 530" role="img" aria-labelledby="fx-traj-title">
+          <title id="fx-traj-title">Two ball paths computed from the solver's outputs for a robot 3 m from the hub driving sideways at 1 m/s. Top view: the motion-compensated shot travels straight to the hub because the turret aims 18.5 degrees against the motion; the stationary solution fired from the moving robot drifts sideways and passes hub height 1.04 m off target. Side view: both are high arcs peaking near 2.5 m.</title>
+          <defs><marker id="fx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="fx-head" d="M0 0L10 5L0 10z" /></marker></defs>
+          <text class="fx-label" x="16" y="26">Top view</text>
+          <line class="fx-grid" x1="60" x2="560" y1="191.0" y2="191.0" />
+          <text class="fx-tick" x="52" y="196.0" text-anchor="end">0</text>
+          <line class="fx-grid" x1="60" x2="560" y1="128.5" y2="128.5" />
+          <text class="fx-tick" x="52" y="133.5" text-anchor="end">0.5</text>
+          <line class="fx-grid" x1="60" x2="560" y1="66.0" y2="66.0" />
+          <text class="fx-tick" x="52" y="71.0" text-anchor="end">1.0</text>
+          <text class="fx-tick" x="85.0" y="238" text-anchor="middle">0</text>
+          <text class="fx-tick" x="210.0" y="238" text-anchor="middle">1</text>
+          <text class="fx-tick" x="335.0" y="238" text-anchor="middle">2</text>
+          <text class="fx-tick" x="460.0" y="238" text-anchor="middle">3</text>
+          <line class="fx-axis" x1="60" x2="560" y1="216" y2="216" />
+          <path class="fx-s2" d="M85.0 191.0 L86.8 190.4 L88.6 189.8 L90.4 189.1 L92.2 188.5 L94.0 187.9 L95.8 187.3 L97.6 186.6 L99.4 186.0 L101.2 185.4 L103.0 184.8 L104.8 184.1 L106.6 183.5 L108.4 182.9 L110.2 182.3 L112.1 181.6 L113.9 181.0 L115.7 180.4 L117.5 179.8 L119.3 179.1 L121.1 178.5 L122.9 177.9 L124.7 177.3 L126.5 176.6 L128.3 176.0 L130.1 175.4 L131.9 174.8 L133.7 174.1 L135.5 173.5 L137.3 172.9 L139.1 172.3 L140.9 171.6 L142.7 171.0 L144.5 170.4 L146.3 169.8 L148.1 169.1 L149.9 168.5 L151.7 167.9 L153.5 167.3 L155.3 166.6 L157.1 166.0 L158.9 165.4 L160.7 164.8 L162.5 164.1 L164.3 163.5 L166.1 162.9 L167.9 162.3 L169.8 161.6 L171.5 161.0 L173.4 160.4 L175.2 159.8 L177.0 159.1 L178.8 158.5 L180.6 157.9 L182.4 157.3 L184.2 156.6 L186.0 156.0 L187.8 155.4 L189.6 154.8 L191.4 154.1 L193.2 153.5 L195.0 152.9 L196.8 152.3 L198.6 151.6 L200.4 151.0 L202.2 150.4 L204.0 149.8 L205.8 149.1 L207.6 148.5 L209.4 147.9 L211.2 147.3 L213.0 146.6 L214.8 146.0 L216.6 145.4 L218.4 144.8 L220.2 144.1 L222.0 143.5 L223.8 142.9 L225.7 142.3 L227.4 141.6 L229.2 141.0 L231.0 140.4 L232.9 139.8 L234.7 139.1 L236.5 138.5 L238.3 137.9 L240.1 137.3 L241.9 136.6 L243.7 136.0 L245.5 135.4 L247.3 134.8 L249.1 134.1 L250.9 133.5 L252.7 132.9 L254.5 132.3 L256.3 131.6 L258.1 131.0 L259.9 130.4 L261.7 129.8 L263.5 129.1 L265.3 128.5 L267.1 127.9 L268.9 127.3 L270.7 126.6 L272.5 126.0 L274.3 125.4 L276.1 124.8 L277.9 124.1 L279.7 123.5 L281.5 122.9 L283.4 122.3 L285.1 121.6 L286.9 121.0 L288.8 120.4 L290.6 119.8 L292.4 119.1 L294.2 118.5 L296.0 117.9 L297.8 117.3 L299.6 116.6 L301.4 116.0 L303.2 115.4 L305.0 114.8 L306.8 114.1 L308.6 113.5 L310.4 112.9 L312.2 112.3 L314.0 111.6 L315.8 111.0 L317.6 110.4 L319.4 109.8 L321.2 109.1 L323.0 108.5 L324.8 107.9 L326.6 107.3 L328.4 106.6 L330.2 106.0 L332.0 105.4 L333.8 104.8 L335.6 104.1 L337.4 103.5 L339.2 102.9 L341.1 102.3 L342.8 101.6 L344.7 101.0 L346.4 100.4 L348.3 99.8 L350.1 99.1 L351.9 98.5 L353.7 97.9 L355.5 97.2 L357.3 96.6 L359.1 96.0 L360.9 95.4 L362.7 94.8 L364.5 94.1 L366.3 93.5 L368.1 92.9 L369.9 92.2 L371.7 91.6 L373.5 91.0 L375.3 90.4 L377.1 89.8 L378.9 89.1 L380.7 88.5 L382.5 87.9 L384.3 87.2 L386.1 86.6 L387.9 86.0 L389.7 85.4 L391.5 84.8 L393.3 84.1 L395.1 83.5 L396.9 82.9 L398.8 82.3 L400.6 81.6 L402.4 81.0 L404.1 80.4 L406.0 79.8 L407.8 79.1 L409.6 78.5 L411.4 77.9 L413.2 77.3 L415.0 76.6 L416.8 76.0 L418.6 75.4 L420.4 74.8 L422.2 74.1 L424.0 73.5 L425.8 72.9 L427.6 72.3 L429.4 71.6 L431.2 71.0 L433.0 70.4 L434.8 69.8 L436.6 69.1 L438.4 68.5 L440.2 67.9 L442.0 67.3 L443.8 66.6 L445.6 66.0 L447.4 65.4 L449.2 64.8 L451.0 64.1 L452.8 63.5 L454.6 62.9 L456.4 62.3 L458.2 61.6 L460.0 61.0" />
+          <path class="fx-s1" d="M85.0 191.0 L86.9 191.0 L88.7 191.0 L90.6 191.0 L92.5 191.0 L94.3 191.0 L96.2 191.0 L98.1 191.0 L99.9 191.0 L101.8 191.0 L103.7 191.0 L105.5 191.0 L107.4 191.0 L109.3 191.0 L111.1 191.0 L113.0 191.0 L114.9 191.0 L116.7 191.0 L118.6 191.0 L120.5 191.0 L122.3 191.0 L124.2 191.0 L126.0 191.0 L127.9 191.0 L129.8 191.0 L131.6 191.0 L133.5 191.0 L135.4 191.0 L137.2 191.0 L139.1 191.0 L141.0 191.0 L142.8 191.0 L144.7 191.0 L146.6 191.0 L148.5 191.0 L150.3 191.0 L152.2 191.0 L154.1 191.0 L155.9 191.0 L157.8 191.0 L159.7 191.0 L161.5 191.0 L163.4 191.0 L165.2 191.0 L167.1 191.0 L169.0 191.0 L170.8 191.0 L172.7 191.0 L174.6 191.0 L176.4 191.0 L178.3 191.0 L180.2 191.0 L182.0 191.0 L183.9 191.0 L185.8 191.0 L187.6 191.0 L189.5 191.0 L191.4 191.0 L193.2 191.0 L195.1 191.0 L197.0 191.0 L198.8 191.0 L200.7 191.0 L202.6 191.0 L204.4 191.0 L206.3 191.0 L208.2 191.0 L210.0 191.0 L211.9 191.0 L213.8 191.0 L215.6 191.0 L217.5 191.0 L219.4 191.0 L221.2 191.0 L223.1 191.0 L225.0 191.0 L226.8 191.0 L228.7 191.0 L230.6 191.0 L232.4 191.0 L234.3 191.0 L236.2 191.0 L238.0 191.0 L239.9 191.0 L241.8 191.0 L243.6 191.0 L245.5 191.0 L247.4 191.0 L249.2 191.0 L251.1 191.0 L253.0 191.0 L254.8 191.0 L256.7 191.0 L258.6 191.0 L260.4 191.0 L262.3 191.0 L264.1 191.0 L266.0 191.0 L267.9 191.0 L269.8 191.0 L271.6 191.0 L273.5 191.0 L275.4 191.0 L277.2 191.0 L279.1 191.0 L280.9 191.0 L282.8 191.0 L284.7 191.0 L286.6 191.0 L288.4 191.0 L290.3 191.0 L292.1 191.0 L294.0 191.0 L295.9 191.0 L297.7 191.0 L299.6 191.0 L301.5 191.0 L303.3 191.0 L305.2 191.0 L307.1 191.0 L308.9 191.0 L310.8 191.0 L312.7 191.0 L314.5 191.0 L316.4 191.0 L318.3 191.0 L320.1 191.0 L322.0 191.0 L323.9 191.0 L325.7 191.0 L327.6 191.0 L329.5 191.0 L331.3 191.0 L333.2 191.0 L335.1 191.0 L336.9 191.0 L338.8 191.0 L340.7 191.0 L342.5 191.0 L344.4 191.0 L346.3 191.0 L348.1 191.0 L350.0 191.0 L351.9 191.0 L353.7 191.0 L355.6 191.0 L357.5 191.0 L359.3 191.0 L361.2 191.0 L363.1 191.0 L364.9 191.0 L366.8 191.0 L368.7 191.0 L370.5 191.0 L372.4 191.0 L374.3 191.0 L376.1 191.0 L378.0 191.0 L379.9 191.0 L381.7 191.0 L383.6 191.0 L385.5 191.0 L387.3 191.0 L389.2 191.0 L391.0 191.0 L392.9 191.0 L394.8 191.0 L396.6 191.0 L398.5 191.0 L400.4 191.0 L402.3 191.0 L404.1 191.0 L406.0 191.0 L407.8 191.0 L409.7 191.0 L411.6 191.0 L413.5 191.0 L415.3 191.0 L417.2 191.0 L419.0 191.0 L420.9 191.0 L422.8 191.0 L424.6 191.0 L426.5 191.0 L428.4 191.0 L430.2 191.0 L432.1 191.0 L434.0 191.0 L435.8 191.0 L437.7 191.0 L439.6 191.0 L441.4 191.0 L443.3 191.0 L445.2 191.0 L447.0 191.0 L448.9 191.0 L450.8 191.0 L452.6 191.0 L454.5 191.0 L456.4 191.0 L458.2 191.0 L460.0 191.0" />
+          <path class="fx-vec" d="M85.0 191.0 V128.5" marker-end="url(#fx-arrow)" />
+          <text class="fx-note" x="95.0" y="138.5">robot 1 m/s</text>
+          <text class="fx-note" x="16" y="42" dy="-0">sideways (m)</text>
+          <circle class="fx-target" cx="460.0" cy="191.0" r="9" />
+          <circle class="fx-dot-s1" cx="460.0" cy="191.0" r="4.5" />
+          <circle class="fx-dot-s2" cx="460.0" cy="61.0" r="4.5" />
+          <text class="fx-label" x="476.0" y="196.0">hub</text>
+          <text class="fx-label" x="472.0" y="66.0">1.04 m off</text>
+          <circle class="fx-start" cx="85.0" cy="191.0" r="5" />
+          <text class="fx-label" x="16" y="282">Side view</text>
+          <line class="fx-grid" x1="60" x2="560" y1="470.0" y2="470.0" />
+          <text class="fx-tick" x="52" y="475.0" text-anchor="end">0</text>
+          <line class="fx-grid" x1="60" x2="560" y1="420.0" y2="420.0" />
+          <text class="fx-tick" x="52" y="425.0" text-anchor="end">1</text>
+          <line class="fx-grid" x1="60" x2="560" y1="370.0" y2="370.0" />
+          <text class="fx-tick" x="52" y="375.0" text-anchor="end">2</text>
+          <line class="fx-grid" x1="60" x2="560" y1="320.0" y2="320.0" />
+          <text class="fx-tick" x="52" y="325.0" text-anchor="end">3</text>
+          <text class="fx-tick" x="85.0" y="492" text-anchor="middle">0</text>
+          <text class="fx-tick" x="210.0" y="492" text-anchor="middle">1</text>
+          <text class="fx-tick" x="335.0" y="492" text-anchor="middle">2</text>
+          <text class="fx-tick" x="460.0" y="492" text-anchor="middle">3</text>
+          <line class="fx-axis" x1="60" x2="560" y1="470" y2="470" />
+          <text class="fx-note" x="560" y="516" text-anchor="end">meters toward the hub from the turret</text>
+          <text class="fx-note" x="16" y="306">height (m)</text>
+          <path class="fx-s2" d="M85.0 450.0 L86.8 448.4 L88.6 446.8 L90.4 445.2 L92.2 443.6 L94.0 442.1 L95.8 440.5 L97.6 439.0 L99.4 437.4 L101.2 435.9 L103.0 434.4 L104.8 432.9 L106.6 431.5 L108.4 430.0 L110.2 428.5 L112.1 427.1 L113.9 425.7 L115.7 424.3 L117.5 422.9 L119.3 421.5 L121.1 420.1 L122.9 418.7 L124.7 417.4 L126.5 416.0 L128.3 414.7 L130.1 413.4 L131.9 412.1 L133.7 410.8 L135.5 409.5 L137.3 408.2 L139.1 407.0 L140.9 405.7 L142.7 404.5 L144.5 403.3 L146.3 402.1 L148.1 400.9 L149.9 399.7 L151.7 398.5 L153.5 397.4 L155.3 396.2 L157.1 395.1 L158.9 394.0 L160.7 392.9 L162.5 391.8 L164.3 390.7 L166.1 389.6 L167.9 388.5 L169.8 387.5 L171.5 386.4 L173.4 385.4 L175.2 384.4 L177.0 383.4 L178.8 382.4 L180.6 381.5 L182.4 380.5 L184.2 379.5 L186.0 378.6 L187.8 377.7 L189.6 376.8 L191.4 375.9 L193.2 375.0 L195.0 374.1 L196.8 373.2 L198.6 372.4 L200.4 371.5 L202.2 370.7 L204.0 369.9 L205.8 369.1 L207.6 368.3 L209.4 367.5 L211.2 366.8 L213.0 366.0 L214.8 365.3 L216.6 364.5 L218.4 363.8 L220.2 363.1 L222.0 362.4 L223.8 361.7 L225.7 361.1 L227.4 360.4 L229.2 359.8 L231.0 359.1 L232.9 358.5 L234.7 357.9 L236.5 357.3 L238.3 356.7 L240.1 356.2 L241.9 355.6 L243.7 355.1 L245.5 354.5 L247.3 354.0 L249.1 353.5 L250.9 353.0 L252.7 352.5 L254.5 352.0 L256.3 351.6 L258.1 351.1 L259.9 350.7 L261.7 350.3 L263.5 349.9 L265.3 349.5 L267.1 349.1 L268.9 348.7 L270.7 348.4 L272.5 348.0 L274.3 347.7 L276.1 347.3 L277.9 347.0 L279.7 346.7 L281.5 346.4 L283.4 346.2 L285.1 345.9 L286.9 345.6 L288.8 345.4 L290.6 345.2 L292.4 345.0 L294.2 344.8 L296.0 344.6 L297.8 344.4 L299.6 344.2 L301.4 344.1 L303.2 343.9 L305.0 343.8 L306.8 343.7 L308.6 343.6 L310.4 343.5 L312.2 343.4 L314.0 343.3 L315.8 343.3 L317.6 343.2 L319.4 343.2 L321.2 343.2 L323.0 343.2 L324.8 343.2 L326.6 343.2 L328.4 343.2 L330.2 343.3 L332.0 343.3 L333.8 343.4 L335.6 343.5 L337.4 343.6 L339.2 343.7 L341.1 343.8 L342.8 343.9 L344.7 344.1 L346.4 344.2 L348.3 344.4 L350.1 344.6 L351.9 344.8 L353.7 345.0 L355.5 345.2 L357.3 345.4 L359.1 345.6 L360.9 345.9 L362.7 346.2 L364.5 346.4 L366.3 346.7 L368.1 347.0 L369.9 347.3 L371.7 347.7 L373.5 348.0 L375.3 348.3 L377.1 348.7 L378.9 349.1 L380.7 349.5 L382.5 349.9 L384.3 350.3 L386.1 350.7 L387.9 351.1 L389.7 351.6 L391.5 352.0 L393.3 352.5 L395.1 353.0 L396.9 353.5 L398.8 354.0 L400.6 354.5 L402.4 355.1 L404.1 355.6 L406.0 356.2 L407.8 356.7 L409.6 357.3 L411.4 357.9 L413.2 358.5 L415.0 359.1 L416.8 359.8 L418.6 360.4 L420.4 361.1 L422.2 361.7 L424.0 362.4 L425.8 363.1 L427.6 363.8 L429.4 364.5 L431.2 365.3 L433.0 366.0 L434.8 366.8 L436.6 367.5 L438.4 368.3 L440.2 369.1 L442.0 369.9 L443.8 370.7 L445.6 371.5 L447.4 372.4 L449.2 373.2 L451.0 374.1 L452.8 375.0 L454.6 375.9 L456.4 376.8 L458.2 377.7 L460.1 378.6 L461.9 379.5 L463.7 380.5 L465.5 381.4 L467.3 382.4 L469.1 383.4 L470.9 384.4 L472.7 385.4 L474.5 386.4 L476.3 387.5 L478.1 388.5 L479.9 389.6 L481.7 390.6 L483.5 391.7 L485.3 392.8 L487.1 393.9 L488.9 395.1 L490.7 396.2 L492.5 397.3 L494.3 398.5 L496.1 399.7 L497.9 400.9 L499.7 402.1 L501.5 403.3 L503.3 404.5 L505.1 405.7 L506.9 406.9 L508.7 408.2 L510.5 409.5 L512.4 410.8 L514.2 412.1 L516.0 413.4 L517.8 414.7 L519.6 416.0 L521.4 417.3 L523.2 418.7 L525.0 420.1 L526.8 421.4 L528.6 422.8 L530.4 424.2 L532.2 425.7 L534.0 427.1 L535.8 428.5 L537.6 430.0 L539.4 431.4 L541.2 432.9 L543.0 434.4 L544.8 435.9 L546.6 437.4 L548.4 438.9 L550.2 440.5 L552.0 442.0 L553.8 443.6 L555.6 445.2 L557.4 446.8 L559.2 448.4 L561.0 450.0 L562.8 451.6 L564.6 453.2 L566.4 454.9 L568.2 456.5 L570.0 458.2 L571.9 459.9 L573.7 461.6 L575.4 463.3 L577.3 465.0 L579.1 466.8 L580.9 468.5" />
+          <path class="fx-s1" d="M85.0 450.0 L86.9 448.4 L88.7 446.9 L90.6 445.3 L92.5 443.8 L94.3 442.2 L96.2 440.7 L98.1 439.2 L99.9 437.7 L101.8 436.2 L103.7 434.7 L105.5 433.3 L107.4 431.8 L109.3 430.4 L111.1 429.0 L113.0 427.6 L114.9 426.2 L116.7 424.8 L118.6 423.4 L120.5 422.1 L122.3 420.7 L124.2 419.4 L126.0 418.1 L127.9 416.7 L129.8 415.4 L131.6 414.1 L133.5 412.9 L135.4 411.6 L137.2 410.4 L139.1 409.1 L141.0 407.9 L142.8 406.7 L144.7 405.5 L146.6 404.3 L148.5 403.1 L150.3 402.0 L152.2 400.8 L154.1 399.7 L155.9 398.5 L157.8 397.4 L159.7 396.3 L161.5 395.2 L163.4 394.1 L165.2 393.1 L167.1 392.0 L169.0 391.0 L170.8 390.0 L172.7 388.9 L174.6 387.9 L176.4 386.9 L178.3 386.0 L180.2 385.0 L182.0 384.0 L183.9 383.1 L185.8 382.2 L187.6 381.2 L189.5 380.3 L191.4 379.4 L193.2 378.6 L195.1 377.7 L197.0 376.8 L198.8 376.0 L200.7 375.2 L202.6 374.3 L204.4 373.5 L206.3 372.7 L208.2 371.9 L210.0 371.2 L211.9 370.4 L213.8 369.7 L215.6 368.9 L217.5 368.2 L219.4 367.5 L221.2 366.8 L223.1 366.1 L225.0 365.4 L226.8 364.8 L228.7 364.1 L230.6 363.5 L232.4 362.9 L234.3 362.3 L236.2 361.7 L238.0 361.1 L239.9 360.5 L241.8 359.9 L243.6 359.4 L245.5 358.8 L247.4 358.3 L249.2 357.8 L251.1 357.3 L253.0 356.8 L254.8 356.3 L256.7 355.9 L258.6 355.4 L260.4 355.0 L262.3 354.5 L264.1 354.1 L266.0 353.7 L267.9 353.3 L269.8 352.9 L271.6 352.6 L273.5 352.2 L275.4 351.9 L277.2 351.5 L279.1 351.2 L280.9 350.9 L282.8 350.6 L284.7 350.4 L286.6 350.1 L288.4 349.8 L290.3 349.6 L292.1 349.3 L294.0 349.1 L295.9 348.9 L297.7 348.7 L299.6 348.5 L301.5 348.4 L303.3 348.2 L305.2 348.1 L307.1 347.9 L308.9 347.8 L310.8 347.7 L312.7 347.6 L314.5 347.5 L316.4 347.4 L318.3 347.4 L320.1 347.3 L322.0 347.3 L323.9 347.3 L325.7 347.3 L327.6 347.3 L329.5 347.3 L331.3 347.3 L333.2 347.3 L335.1 347.4 L336.9 347.4 L338.8 347.5 L340.7 347.6 L342.5 347.7 L344.4 347.8 L346.3 347.9 L348.1 348.1 L350.0 348.2 L351.9 348.4 L353.7 348.5 L355.6 348.7 L357.5 348.9 L359.3 349.1 L361.2 349.4 L363.1 349.6 L364.9 349.8 L366.8 350.1 L368.7 350.4 L370.5 350.6 L372.4 350.9 L374.3 351.2 L376.1 351.6 L378.0 351.9 L379.9 352.2 L381.7 352.6 L383.6 353.0 L385.5 353.3 L387.3 353.7 L389.2 354.1 L391.0 354.6 L392.9 355.0 L394.8 355.4 L396.6 355.9 L398.5 356.4 L400.4 356.8 L402.3 357.3 L404.1 357.8 L406.0 358.3 L407.8 358.9 L409.7 359.4 L411.6 360.0 L413.5 360.5 L415.3 361.1 L417.2 361.7 L419.0 362.3 L420.9 362.9 L422.8 363.5 L424.6 364.2 L426.5 364.8 L428.4 365.5 L430.2 366.1 L432.1 366.8 L434.0 367.5 L435.8 368.2 L437.7 369.0 L439.6 369.7 L441.4 370.4 L443.3 371.2 L445.2 372.0 L447.0 372.8 L448.9 373.6 L450.8 374.4 L452.6 375.2 L454.5 376.0 L456.4 376.9 L458.2 377.7 L460.1 378.6 L462.0 379.5 L463.8 380.4 L465.7 381.3 L467.6 382.2 L469.4 383.1 L471.3 384.1 L473.2 385.0 L475.0 386.0 L476.9 387.0 L478.8 388.0 L480.6 389.0 L482.5 390.0 L484.4 391.0 L486.2 392.1 L488.1 393.1 L490.0 394.2 L491.8 395.3 L493.7 396.4 L495.6 397.5 L497.4 398.6 L499.3 399.7 L501.2 400.9 L503.0 402.0 L504.9 403.2 L506.8 404.4 L508.6 405.5 L510.5 406.8 L512.4 408.0 L514.2 409.2 L516.1 410.4 L518.0 411.7 L519.8 412.9 L521.7 414.2 L523.5 415.5 L525.4 416.8 L527.3 418.1 L529.1 419.4 L531.0 420.8 L532.9 422.1 L534.8 423.5 L536.6 424.9 L538.5 426.2 L540.4 427.6 L542.2 429.1 L544.1 430.5 L545.9 431.9 L547.8 433.4 L549.7 434.8 L551.5 436.3 L553.4 437.8 L555.3 439.3 L557.1 440.8 L559.0 442.3 L560.9 443.8 L562.7 445.4 L564.6 446.9 L566.5 448.5 L568.3 450.1 L570.2 451.7 L572.1 453.3 L573.9 454.9 L575.8 456.5 L577.7 458.2 L579.5 459.8 L581.4 461.5 L583.3 463.2 L585.1 464.9 L587.0 466.6 L588.9 468.3" />
+          <circle class="fx-target" cx="460.0" cy="378.6" r="9" />
+          <line class="fx-s1" x1="330" x2="356" y1="22" y2="22" /><text class="fx-note" x="362" y="26">solver, moving</text>
+          <line class="fx-s2" x1="330" x2="356" y1="42" y2="42" /><text class="fx-note" x="362" y="46">still solution, moving</text>
+        </svg>
+        <figcaption>Ball paths from the solver's outputs, 3 m out at 1 m/s sideways. I ran the robot's <code>Shooter</code> offline, took the angles and speed it returned, and traced the ball with gravity only, the same model the solver uses. Tick labels are meters from the turret.</figcaption>
+      </figure>
+
+      <p>Sweeping the robot's speed shows the pattern. Sideways motion is mostly a turret problem: the lead grows almost linearly, 9.8° at 0.5 m/s and 18.5° at 1 m/s. Motion toward or away from the hub is a speed problem. Backing away at 1 m/s needs 4,210 RPM, driving in at 1 m/s needs 3,600, and past 1.3 m/s toward the hub there's no high arc left. From a cold start the search needed up to 5 loops, 100 ms, to land on a speed at these velocities.</p>
+
+      <figure>
+        <svg viewBox="0 0 600 560" role="img" aria-labelledby="fx-mov-title">
+          <title id="fx-mov-title">Two charts from running the robot's Shooter and solver offline with the turret 3 m from the hub. Top: turret lead angle against sideways robot speed is close to a straight line through zero, about 18.5 degrees of lead per meter per second at 1 m/s, reaching about 26 degrees at 1.6 m/s. Bottom: flywheel RPM against speed toward the hub falls from about 4,440 RPM when backing away at 1.6 m/s to 3,530 RPM when driving in at 1.2 m/s; above 1.3 m/s toward the hub the search finds no shot. A shaded band marks plus or minus 1 m/s, the only speeds the final code feeds at.</title>
+          <rect class="fx-band" x="177.1" y="50" width="285.7" height="200" />
+          <line class="fx-grid" x1="70" x2="570" y1="250.0" y2="250.0" />
+          <text class="fx-tick" x="62" y="255.0" text-anchor="end">−30</text>
+          <line class="fx-grid" x1="70" x2="570" y1="200.0" y2="200.0" />
+          <text class="fx-tick" x="62" y="205.0" text-anchor="end">−15</text>
+          <line class="fx-grid" x1="70" x2="570" y1="150.0" y2="150.0" />
+          <text class="fx-tick" x="62" y="155.0" text-anchor="end">0</text>
+          <line class="fx-grid" x1="70" x2="570" y1="100.0" y2="100.0" />
+          <text class="fx-tick" x="62" y="105.0" text-anchor="end">15</text>
+          <line class="fx-grid" x1="70" x2="570" y1="50.0" y2="50.0" />
+          <text class="fx-tick" x="62" y="55.0" text-anchor="end">30</text>
+          <text class="fx-tick" x="105.7" y="272" text-anchor="middle">−1.5</text>
+          <text class="fx-tick" x="177.1" y="272" text-anchor="middle">−1.0</text>
+          <text class="fx-tick" x="248.6" y="272" text-anchor="middle">−0.5</text>
+          <text class="fx-tick" x="320.0" y="272" text-anchor="middle">0.0</text>
+          <text class="fx-tick" x="391.4" y="272" text-anchor="middle">0.5</text>
+          <text class="fx-tick" x="462.9" y="272" text-anchor="middle">1.0</text>
+          <text class="fx-tick" x="534.3" y="272" text-anchor="middle">1.5</text>
+          <line class="fx-axis" x1="70" x2="570" y1="250" y2="250" />
+          <text class="fx-note" x="570" y="296" text-anchor="end">sideways robot speed (m/s, + is left)</text>
+          <text class="fx-note" x="62" y="36" text-anchor="start" dx="-54">turret lead (°)</text>
+          <path class="fx-s1" d="M77.1 58.6 L91.4 61.7 L105.7 65.2 L120.0 69.2 L134.3 73.5 L148.6 78.2 L162.9 83.1 L177.1 88.3 L191.4 93.7 L205.7 99.4 L220.0 105.2 L234.3 111.3 L248.6 117.5 L262.9 123.8 L277.1 130.3 L291.4 136.8 L305.7 143.4 L320.0 150.0 L334.3 156.6 L348.6 163.2 L362.9 169.7 L377.1 176.2 L391.4 182.5 L405.7 188.7 L420.0 194.8 L434.3 200.6 L448.6 206.3 L462.9 211.7 L477.1 216.9 L491.4 221.8 L505.7 226.5 L520.0 230.8 L534.3 234.8 L548.6 238.3 L562.9 241.4" />
+          <circle class="fx-dot-s1" cx="462.9" cy="211.7" r="4.5" />
+          <text class="fx-label" x="472.9" y="201.7">−18.5° at 1 m/s</text>
+          <text class="fx-note" x="320.0" y="68" text-anchor="middle">final code feeds only in this band</text>
+          <circle class="fx-hit" cx="77.1" cy="58.6" r="7"><title>−1.7 m/s: 27.4°</title></circle>
+          <circle class="fx-hit" cx="91.4" cy="61.7" r="7"><title>−1.6 m/s: 26.5°</title></circle>
+          <circle class="fx-hit" cx="105.7" cy="65.2" r="7"><title>−1.5 m/s: 25.4°</title></circle>
+          <circle class="fx-hit" cx="120.0" cy="69.2" r="7"><title>−1.4 m/s: 24.2°</title></circle>
+          <circle class="fx-hit" cx="134.3" cy="73.5" r="7"><title>−1.3 m/s: 22.9°</title></circle>
+          <circle class="fx-hit" cx="148.6" cy="78.2" r="7"><title>−1.2 m/s: 21.6°</title></circle>
+          <circle class="fx-hit" cx="162.9" cy="83.1" r="7"><title>−1.1 m/s: 20.1°</title></circle>
+          <circle class="fx-hit" cx="177.1" cy="88.3" r="7"><title>−1.0 m/s: 18.5°</title></circle>
+          <circle class="fx-hit" cx="191.4" cy="93.7" r="7"><title>−0.9 m/s: 16.9°</title></circle>
+          <circle class="fx-hit" cx="205.7" cy="99.4" r="7"><title>−0.8 m/s: 15.2°</title></circle>
+          <circle class="fx-hit" cx="220.0" cy="105.2" r="7"><title>−0.7 m/s: 13.4°</title></circle>
+          <circle class="fx-hit" cx="234.3" cy="111.3" r="7"><title>−0.6 m/s: 11.6°</title></circle>
+          <circle class="fx-hit" cx="248.6" cy="117.5" r="7"><title>−0.5 m/s: 9.8°</title></circle>
+          <circle class="fx-hit" cx="262.9" cy="123.8" r="7"><title>−0.4 m/s: 7.9°</title></circle>
+          <circle class="fx-hit" cx="277.1" cy="130.3" r="7"><title>−0.3 m/s: 5.9°</title></circle>
+          <circle class="fx-hit" cx="291.4" cy="136.8" r="7"><title>−0.2 m/s: 4.0°</title></circle>
+          <circle class="fx-hit" cx="305.7" cy="143.4" r="7"><title>−0.1 m/s: 2.0°</title></circle>
+          <circle class="fx-hit" cx="320.0" cy="150.0" r="7"><title>0.0 m/s: 0.0°</title></circle>
+          <circle class="fx-hit" cx="334.3" cy="156.6" r="7"><title>0.1 m/s: −2.0°</title></circle>
+          <circle class="fx-hit" cx="348.6" cy="163.2" r="7"><title>0.2 m/s: −4.0°</title></circle>
+          <circle class="fx-hit" cx="362.9" cy="169.7" r="7"><title>0.3 m/s: −5.9°</title></circle>
+          <circle class="fx-hit" cx="377.1" cy="176.2" r="7"><title>0.4 m/s: −7.9°</title></circle>
+          <circle class="fx-hit" cx="391.4" cy="182.5" r="7"><title>0.5 m/s: −9.8°</title></circle>
+          <circle class="fx-hit" cx="405.7" cy="188.7" r="7"><title>0.6 m/s: −11.6°</title></circle>
+          <circle class="fx-hit" cx="420.0" cy="194.8" r="7"><title>0.7 m/s: −13.4°</title></circle>
+          <circle class="fx-hit" cx="434.3" cy="200.6" r="7"><title>0.8 m/s: −15.2°</title></circle>
+          <circle class="fx-hit" cx="448.6" cy="206.3" r="7"><title>0.9 m/s: −16.9°</title></circle>
+          <circle class="fx-hit" cx="462.9" cy="211.7" r="7"><title>1.0 m/s: −18.5°</title></circle>
+          <circle class="fx-hit" cx="477.1" cy="216.9" r="7"><title>1.1 m/s: −20.1°</title></circle>
+          <circle class="fx-hit" cx="491.4" cy="221.8" r="7"><title>1.2 m/s: −21.6°</title></circle>
+          <circle class="fx-hit" cx="505.7" cy="226.5" r="7"><title>1.3 m/s: −22.9°</title></circle>
+          <circle class="fx-hit" cx="520.0" cy="230.8" r="7"><title>1.4 m/s: −24.2°</title></circle>
+          <circle class="fx-hit" cx="534.3" cy="234.8" r="7"><title>1.5 m/s: −25.4°</title></circle>
+          <circle class="fx-hit" cx="548.6" cy="238.3" r="7"><title>1.6 m/s: −26.5°</title></circle>
+          <circle class="fx-hit" cx="562.9" cy="241.4" r="7"><title>1.7 m/s: −27.4°</title></circle>
+          <rect class="fx-band" x="177.1" y="330" width="285.7" height="170" />
+          <rect class="fx-none" x="512.9" y="330" width="57.1" height="170" />
+          <line class="fx-grid" x1="70" x2="570" y1="486.9" y2="486.9" />
+          <text class="fx-tick" x="62" y="491.9" text-anchor="end">3,500</text>
+          <line class="fx-grid" x1="70" x2="570" y1="421.5" y2="421.5" />
+          <text class="fx-tick" x="62" y="426.5" text-anchor="end">4,000</text>
+          <line class="fx-grid" x1="70" x2="570" y1="356.2" y2="356.2" />
+          <text class="fx-tick" x="62" y="361.2" text-anchor="end">4,500</text>
+          <text class="fx-tick" x="105.7" y="522" text-anchor="middle">−1.5</text>
+          <text class="fx-tick" x="177.1" y="522" text-anchor="middle">−1.0</text>
+          <text class="fx-tick" x="248.6" y="522" text-anchor="middle">−0.5</text>
+          <text class="fx-tick" x="320.0" y="522" text-anchor="middle">0.0</text>
+          <text class="fx-tick" x="391.4" y="522" text-anchor="middle">0.5</text>
+          <text class="fx-tick" x="462.9" y="522" text-anchor="middle">1.0</text>
+          <text class="fx-tick" x="534.3" y="522" text-anchor="middle">1.5</text>
+          <line class="fx-axis" x1="70" x2="570" y1="500" y2="500" />
+          <text class="fx-note" x="570" y="546" text-anchor="end">robot speed toward the hub (m/s)</text>
+          <text class="fx-note" x="16" y="316">flywheel motor RPM</text>
+          <path class="fx-s1" d="M77.1 358.8 L91.4 364.0 L105.7 369.2 L120.0 373.2 L134.3 378.4 L148.6 383.6 L162.9 388.8 L177.1 394.1 L191.4 398.0 L205.7 403.2 L220.0 407.2 L234.3 412.4 L248.6 417.6 L262.9 418.9 L277.1 418.9 L291.4 418.9 L305.7 418.9 L320.0 418.9 L334.3 418.9 L348.6 422.8 L362.9 430.7 L377.1 437.2 L391.4 443.8 L405.7 450.3 L420.0 456.8 L434.3 463.4 L448.6 468.6 L462.9 473.8 L477.1 479.1 L491.4 483.0 L505.7 488.2" />
+          <text class="fx-note" x="541.4" y="348" text-anchor="middle">no shot</text>
+          <text class="fx-note" x="77.1" y="486.9">backing away: faster</text>
+          <text class="fx-note" x="505.7" y="349.6" text-anchor="end">driving in: slower</text>
+          <circle class="fx-hit" cx="77.1" cy="358.8" r="7"><title>−1.7 m/s: 4,480 RPM</title></circle>
+          <circle class="fx-hit" cx="91.4" cy="364.0" r="7"><title>−1.6 m/s: 4,440 RPM</title></circle>
+          <circle class="fx-hit" cx="105.7" cy="369.2" r="7"><title>−1.5 m/s: 4,400 RPM</title></circle>
+          <circle class="fx-hit" cx="120.0" cy="373.2" r="7"><title>−1.4 m/s: 4,370 RPM</title></circle>
+          <circle class="fx-hit" cx="134.3" cy="378.4" r="7"><title>−1.3 m/s: 4,330 RPM</title></circle>
+          <circle class="fx-hit" cx="148.6" cy="383.6" r="7"><title>−1.2 m/s: 4,290 RPM</title></circle>
+          <circle class="fx-hit" cx="162.9" cy="388.8" r="7"><title>−1.1 m/s: 4,250 RPM</title></circle>
+          <circle class="fx-hit" cx="177.1" cy="394.1" r="7"><title>−1.0 m/s: 4,210 RPM</title></circle>
+          <circle class="fx-hit" cx="191.4" cy="398.0" r="7"><title>−0.9 m/s: 4,180 RPM</title></circle>
+          <circle class="fx-hit" cx="205.7" cy="403.2" r="7"><title>−0.8 m/s: 4,140 RPM</title></circle>
+          <circle class="fx-hit" cx="220.0" cy="407.2" r="7"><title>−0.7 m/s: 4,110 RPM</title></circle>
+          <circle class="fx-hit" cx="234.3" cy="412.4" r="7"><title>−0.6 m/s: 4,070 RPM</title></circle>
+          <circle class="fx-hit" cx="248.6" cy="417.6" r="7"><title>−0.5 m/s: 4,030 RPM</title></circle>
+          <circle class="fx-hit" cx="262.9" cy="418.9" r="7"><title>−0.4 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="277.1" cy="418.9" r="7"><title>−0.3 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="291.4" cy="418.9" r="7"><title>−0.2 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="305.7" cy="418.9" r="7"><title>−0.1 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="320.0" cy="418.9" r="7"><title>0.0 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="334.3" cy="418.9" r="7"><title>0.1 m/s: 4,020 RPM</title></circle>
+          <circle class="fx-hit" cx="348.6" cy="422.8" r="7"><title>0.2 m/s: 3,990 RPM</title></circle>
+          <circle class="fx-hit" cx="362.9" cy="430.7" r="7"><title>0.3 m/s: 3,930 RPM</title></circle>
+          <circle class="fx-hit" cx="377.1" cy="437.2" r="7"><title>0.4 m/s: 3,880 RPM</title></circle>
+          <circle class="fx-hit" cx="391.4" cy="443.8" r="7"><title>0.5 m/s: 3,830 RPM</title></circle>
+          <circle class="fx-hit" cx="405.7" cy="450.3" r="7"><title>0.6 m/s: 3,780 RPM</title></circle>
+          <circle class="fx-hit" cx="420.0" cy="456.8" r="7"><title>0.7 m/s: 3,730 RPM</title></circle>
+          <circle class="fx-hit" cx="434.3" cy="463.4" r="7"><title>0.8 m/s: 3,680 RPM</title></circle>
+          <circle class="fx-hit" cx="448.6" cy="468.6" r="7"><title>0.9 m/s: 3,640 RPM</title></circle>
+          <circle class="fx-hit" cx="462.9" cy="473.8" r="7"><title>1.0 m/s: 3,600 RPM</title></circle>
+          <circle class="fx-hit" cx="477.1" cy="479.1" r="7"><title>1.1 m/s: 3,560 RPM</title></circle>
+          <circle class="fx-hit" cx="491.4" cy="483.0" r="7"><title>1.2 m/s: 3,530 RPM</title></circle>
+          <circle class="fx-hit" cx="505.7" cy="488.2" r="7"><title>1.3 m/s: 3,490 RPM</title></circle>
+        </svg>
+        <figcaption>The robot's <code>Shooter</code> and solver run offline, turret 3 m from the hub, each point from a fresh start. The shaded band is ±1 m/s, the only speeds the final code feeds at.</figcaption>
+      </figure>
+      <details>
+        <summary>Data table</summary>
+        <div class="writeup__table">
+          <table>
+            <thead><tr><th scope="col">Speed (m/s)</th><th scope="col">Sideways: lead</th><th scope="col">Sideways: hood</th><th scope="col">Toward hub: RPM</th><th scope="col">Toward hub: hood</th><th scope="col">Toward hub: loops</th></tr></thead>
+            <tbody>
+        <tr><th scope="row">−1.5</th><td>25.4°</td><td>29.5°</td><td>4,400</td><td>38.6°</td><td>4</td></tr>
+        <tr><th scope="row">−1.0</th><td>18.5°</td><td>26.4°</td><td>4,210</td><td>36.6°</td><td>2</td></tr>
+        <tr><th scope="row">−0.5</th><td>9.8°</td><td>24.6°</td><td>4,030</td><td>34.3°</td><td>1</td></tr>
+        <tr><th scope="row">0.0</th><td>0.0°</td><td>24.0°</td><td>4,020</td><td>24.0°</td><td>1</td></tr>
+        <tr><th scope="row">0.5</th><td>−9.8°</td><td>24.6°</td><td>3,830</td><td>22.1°</td><td>2</td></tr>
+        <tr><th scope="row">1.0</th><td>−18.5°</td><td>26.4°</td><td>3,600</td><td>22.3°</td><td>4</td></tr>
+        <tr><th scope="row">1.5</th><td>−25.4°</td><td>29.5°</td><td>none</td><td>none</td><td>none</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h2>Where the inputs come from</h2>
+      <p>The solver is only as good as the pose and velocity it gets. Pose comes from WPILib's swerve pose estimator: wheel odometry and the gyro, plus two Limelights. A vision update is dropped if it sees fewer than 2 tags or the robot is turning faster than 720°/s. The rest go in with a 0.7 m standard deviation on x and y, and heading stays with the gyro. This robot used Limelights; EagleEye, the vision system I've been building separately, is written up in <a href="/articles/eagleeye/">How EagleEye works</a>.</p>
+      <p>Velocity is the chassis speed measured from the swerve modules, not the joystick command. It's robot-relative, so the solver rotates it into the field frame with the robot's heading. The distance that picks the starting RPM is the flat distance from the turret center to the hub, which the turret works out every loop.</p>
+
+      <figure>
+        <video src="/src/assets/projects/frc-2026-robot-drive.mp4" poster="/src/assets/projects/frc-2026-robot-1.webp" width="960" height="540" controls muted loop playsinline preload="none" aria-label="Slow-motion video of the 3322 robot driving on a practice field."></video>
+        <figcaption>The robot on the practice field, in slow motion.</figcaption>
+      </figure>
+
+      <h2>The loop around the solver</h2>
+      <figure>
+        <svg viewBox="0 0 600 560" role="img" aria-labelledby="fx-arch-title">
+          <title id="fx-arch-title">Data flow in one robot loop. The drive's pose estimator, from wheel odometry, the gyro and two Limelights, sends pose and measured chassis speeds to the shooter. The shooter turns distance into a starting RPM and runs the RPM search, asking the ballistics solver for a solution at each candidate speed. The shooter commands the hood and flywheel; the turret takes the solver's turret angle. The indexer feeds only when every readiness check passes. Each subsystem reaches hardware through an IO interface with real, simulated and replay versions.</title>
+          <defs>
+            <marker id="fx-arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+
+          <rect class="diagram__box" x="160" y="16" width="280" height="66" rx="10" />
+          <text class="fx-label" x="300" y="44" text-anchor="middle">Drive: pose estimator</text>
+          <text class="fx-note" x="300" y="66" text-anchor="middle">odometry, gyro, 2 Limelights</text>
+
+          <path class="diagram__arrow" d="M300 82V126" marker-end="url(#fx-arch-arrow)" />
+          <text class="fx-note" x="312" y="110">pose, chassis speeds</text>
+
+          <rect class="diagram__box" x="16" y="130" width="300" height="84" rx="10" />
+          <text class="fx-label" x="166" y="158" text-anchor="middle">Shooter</text>
+          <text class="fx-note" x="166" y="180" text-anchor="middle">distance → starting RPM</text>
+          <text class="fx-note" x="166" y="200" text-anchor="middle">RPM search, ±10 RPM steps</text>
+
+          <rect class="diagram__box" x="364" y="130" width="220" height="84" rx="10" />
+          <text class="fx-label" x="474" y="158" text-anchor="middle">BallisticsSolver</text>
+          <text class="fx-note" x="474" y="180" text-anchor="middle">roots of f(t)</text>
+          <text class="fx-note" x="474" y="200" text-anchor="middle">yaw, hood, time of flight</text>
+
+          <path class="diagram__arrow" d="M316 160H362" marker-end="url(#fx-arch-arrow)" />
+          <path class="diagram__arrow" d="M364 188H318" marker-end="url(#fx-arch-arrow)" />
+
+          <rect class="diagram__box" x="16" y="270" width="176" height="74" rx="10" />
+          <text class="fx-label" x="104" y="298" text-anchor="middle">Hood</text>
+          <text class="fx-note" x="104" y="322" text-anchor="middle">PID + gravity term</text>
+          <rect class="diagram__box" x="212" y="270" width="176" height="74" rx="10" />
+          <text class="fx-label" x="300" y="298" text-anchor="middle">Flywheel</text>
+          <text class="fx-note" x="300" y="322" text-anchor="middle">PID + kV · RPM</text>
+          <rect class="diagram__box" x="408" y="270" width="176" height="74" rx="10" />
+          <text class="fx-label" x="496" y="298" text-anchor="middle">Turret</text>
+          <text class="fx-note" x="496" y="322" text-anchor="middle">PID + kS, 25:1</text>
+
+          <path class="diagram__arrow" d="M104 214V268" marker-end="url(#fx-arch-arrow)" />
+          <path class="diagram__arrow" d="M260 214V268" marker-end="url(#fx-arch-arrow)" />
+          <path class="diagram__arrow" d="M496 214V268" marker-end="url(#fx-arch-arrow)" />
+          <text class="fx-note" x="508" y="248">turret angle</text>
+
+          <path class="diagram__arrow" d="M300 344V384" marker-end="url(#fx-arch-arrow)" />
+          <path class="diagram__arrow" d="M496 344V364H320" />
+          <path class="diagram__arrow" d="M104 344V364H280" />
+
+          <rect class="diagram__box" x="16" y="388" width="568" height="96" rx="10" />
+          <text class="fx-label" x="300" y="416" text-anchor="middle">Indexer feeds only if all pass</text>
+          <text class="fx-note" x="300" y="440" text-anchor="middle">trigger held · valid solution · flywheel within 400 RPM</text>
+          <text class="fx-note" x="300" y="462" text-anchor="middle">turret in range and within 10° · robot ≤ 1 m/s</text>
+
+          <text class="fx-note" x="300" y="516" text-anchor="middle">Every box reaches hardware through an IO interface:</text>
+          <text class="fx-note" x="300" y="538" text-anchor="middle">real (REV Spark), sim (DCMotorSim) or replay (a log)</text>
+        </svg>
+        <figcaption>One 20 ms robot loop, from pose to a ball in the air.</figcaption>
+      </figure>
+      <p>Everything runs in the 20 ms robot loop. The robot picks its target from where it is: the hub in our alliance zone, the nearer of two passing targets in the neutral zone, and passing targets on the center line from the opponent's zone. The shooter runs the search and the solver, sets the hood and flywheel, and publishes the solver result. The turret turns that result into a setpoint, or points straight at the target if the result isn't valid.</p>
+      <p>The control loops themselves are simple. The turret is a Spark Max through a 25:1 reduction, on a PID controller (kP 0.015, kD 0.0008) plus a 0.02 static friction term that turns off within 3° of the target. The hood is PID with a gravity term from WPILib's <code>ArmFeedforward</code>. The flywheel is two Spark Flex controllers, PID on top of a velocity feedforward of 0.00018 times the target RPM.</p>
+      <p>The indexer only feeds a ball when shooting is on, the solver has a valid shot, the flywheels are within 400 RPM, the turret can reach the target and is within 10° of it, and the robot is under 1 m/s. A hood check is there too, commented out. In the trench zones the hood drops to 22° and targeting is marked invalid.</p>
+
+      <figure class="writeup__tall">
+        <video src="/src/assets/projects/frc-2026-robot-turret.mp4" poster="/src/assets/projects/frc-2026-robot-3.webp" width="720" height="1280" controls muted loop playsinline preload="none" aria-label="Video looking down through the turret ring as a ball rises up the middle."></video>
+        <figcaption>Looking down through the turret ring as a ball comes up the middle. Balls feed up through the middle of the ring into the shooter.</figcaption>
+      </figure>
+
+      <h2>Simulation and logs</h2>
+      <p>Every subsystem talks to hardware through an AdvantageKit IO interface with a real version and a simulated one, and replay mode runs a recorded log back through the same code. Most of the solver work happened in simulation. <code>TurretVis</code> draws the predicted ball path in AdvantageScope from the turret angle, hood angle and exit speed, with the robot's velocity added, so you can drive the sim and watch the arc land on the hub. It first stepped the ball forward with simple integration, which added a bias, and in April I switched it to the closed-form equations.</p>
+      <p>The solver logs its inputs, each root's time, whether that root was valid and why not, and both arcs. When a shot doesn't fire, the reject reason is the first thing to check.</p>
+      <p>For this article I ran the repo's own <code>Shooter</code> and <code>BallisticsSolver</code> offline in a JUnit harness, with a do-nothing IO layer and fixed poses and speeds. Every chart here comes from that, except f(t), which comes straight from the solver's equation.</p>
+
+      <h2>What I'd change</h2>
+      <ul>
+        <li><b>Feed while moving.</b> On April 8 I changed the feed check so that in solver mode robot speed alone couldn't block a shot. Three days later a large <code>RobotContainer</code> change wired the old 1 m/s check back in, and the season ended that way. Holding the shoot trigger also caps the drive at 25% of its 7 m/s top speed. So as committed, the robot compensates for motion but only feeds under 1 m/s.</li>
+        <li><b>The hood clamp.</b> The 5° margin at the hood limits turns every solver angle under 27° into 22°. That throws away the solver's answer for most close hub shots.</li>
+        <li><b>The model.</b> It's gravity only, with no drag or spin, and the exit-speed line is the only thing tying it to the real ball. It uses the robot's linear velocity but not its rotation, even though the turret sits about 0.2 m off center, and it uses the current pose with no allowance for the time between the command and the ball leaving.</li>
+        <li><b>One switch.</b> A single constant chooses between the solver and plain direct aiming. It flipped five times between April 6 and 11 and finished the season on the solver.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/frc-2026-robot/">FRC 2026 robot</a>
+        <a href="/articles/">All articles</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
