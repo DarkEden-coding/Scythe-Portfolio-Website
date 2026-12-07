@@ -29,6 +29,7 @@ This site is his portfolio. The homepage is a WebGL2 render of millions of chaot
 - [How Scythe catches failed 3D prints](https://elliotscully.dev/articles/spaghetti-detection/): how Scythe Spaghetti Detection's monitor loop, local YOLOv8 model and decision models decide when to pause a Klipper print, with results from 806 frames of real prints.
 - [How EagleEye works](https://elliotscully.dev/articles/eagleeye/): how EagleEye's graph pipelines, PnP with pose continuity, temporal acceleration and timestamped NetworkTables output work, with a benchmark against PhotonVision on the same 22,080 frames.
 - [Shooting while moving](https://elliotscully.dev/articles/frc-2026-shooting/): how FRC Team 3322's 2026 robot sets turret angle, hood angle and flywheel speed together with a time-of-flight solver that accounts for the robot's own velocity, with charts from running the robot code offline.
+- [Scouting data in a 40×40 image](https://elliotscully.dev/articles/scouting-data-compression/): how FRC match scouting data is packed into a color image with a schema, bit-planes, zstd and AprilTag anchors so tablets can pass it to a laptop by camera, with a simulated robustness test of the decoder.
 
 ## Links
 

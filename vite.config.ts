@@ -14,7 +14,7 @@ const PAGES = [
 
 // Articles: articles/index.html lists them, articles/<id>/index.html is each one. Also list each
 // in public/sitemap.xml and public/llms.txt.
-const ARTICLES = ['eagleeye', 'dripstamp', 'spaghetti-detection', 'frc-2026-shooting'];
+const ARTICLES = ['eagleeye', 'dripstamp', 'spaghetti-detection', 'frc-2026-shooting', 'scouting-data-compression'];
 
 // The cube homepage, the project pages and the articles.
 export default defineConfig({

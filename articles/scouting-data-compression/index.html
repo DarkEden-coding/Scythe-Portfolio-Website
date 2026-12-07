@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scouting data in a 40×40 image: passing FRC match data by camera · Elliot Scully</title>
+  <meta name="description" content="How I pack FRC match scouting data into a 40×40 color image with a schema, bit-planes, zstd and AprilTag anchors, so tablets can hand data to a laptop by camera with no network. With a robustness test of the decoder." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/articles/scouting-data-compression/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/articles/scouting-data-compression/" />
+  <meta property="og:title" content="Scouting data in a 40×40 image: passing FRC match data by camera" />
+  <meta property="og:description" content="A schema, bit-planes, zstd and AprilTag anchors fit 39 matches of scouting data in a 40×40 color image that a laptop reads with a webcam. With a robustness test of the decoder." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="https://elliotscully.dev/" />
+  <meta property="article:published_time" content="2026-12-07" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://elliotscully.dev/articles/scouting-data-compression/#article",
+        "headline": "Scouting data in a 40×40 image: passing FRC match data by camera",
+        "description": "How I pack FRC match scouting data into a 40×40 color image with a schema, bit-planes, zstd and AprilTag anchors, so tablets can hand data to a laptop by camera with no network. With a robustness test of the decoder.",
+        "url": "https://elliotscully.dev/articles/scouting-data-compression/",
+        "mainEntityOfPage": "https://elliotscully.dev/articles/scouting-data-compression/",
+        "image": "https://elliotscully.dev/og.jpg",
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://elliotscully.dev/#person" },
+        "publisher": { "@id": "https://elliotscully.dev/#person" },
+        "about": { "@id": "https://github.com/frc3322/Scouting-Data-Compression#code" },
+        "keywords": ["FRC", "scouting", "AprilTag", "zstd", "data compression", "OpenCV", "Rust", "WebAssembly"]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://github.com/frc3322/Scouting-Data-Compression#code",
+        "name": "Scouting Data Compression",
+        "codeRepository": "https://github.com/frc3322/Scouting-Data-Compression",
+        "programmingLanguage": ["Python", "Rust"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://elliotscully.dev/articles/" },
+          { "@type": "ListItem", "position": 3, "name": "Scouting data in a 40×40 image", "item": "https://elliotscully.dev/articles/scouting-data-compression/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/article-scouting.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/articles/">All articles</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <article>
+      <p class="writeup__meta mono"><time datetime="2026-12-07">December 7, 2026</time> · Python, OpenCV, Rust, WebAssembly</p>
+      <h1>Scouting data in a 40×40 image</h1>
+      <p class="writeup__lede">At an FRC event, scouts record every match on tablets, and all of it has to end up on one laptop. I built a way to move it with a camera instead of a network: the tablet shows a small color image, the laptop photographs it, and a decoder turns it back into a CSV. The 2025 sample in the repo, 39 matches, fits in a 40×40 cell image. This is how the encoding works, what the decoder does with a photo, and what a robustness test turned up.</p>
+      <p class="writeup__links">
+        <a href="https://github.com/frc3322/Scouting-Data-Compression" target="_blank" rel="noopener">Python encoder and decoder</a>
+        <a href="https://github.com/frc3322/Scouting-Data-Compression-Web" target="_blank" rel="noopener">Rust and WASM encoder</a>
+        <a href="https://www.npmjs.com/package/scouting-data-compression-wasm" target="_blank" rel="noopener">npm package</a>
+      </p>
+
+      <h2>Why a picture</h2>
+      <p>Venues are a bad place to depend on Wi-Fi or Bluetooth, and a screen plus a camera needs neither. QR codes already work this way. I started from a colored QR code library, then replaced it the same day with my own layout built around AprilTags, the square markers I already use for robot vision in <a href="/articles/eagleeye/">EagleEye</a>.</p>
+
+      <figure>
+        <svg viewBox="0 0 560 250" role="img" aria-labelledby="enc-title">
+          <title id="enc-title">Encoding pipeline: a scouting CSV of 3,817 bytes becomes integers using the schema at 109 bits per match, then bit-planes of 545 bytes, then zstd level 22 at 340 bytes, then a 12-byte header for 352 bytes, then 704 color cells of 4 bits each in a 40 by 40 PNG.</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+          <rect class="diagram__box" x="8" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="92" y="52" text-anchor="middle">Scouting CSV</text>
+          <text class="diagram__note" x="92" y="74" text-anchor="middle">39 rows, 3,817 B</text>
+          <rect class="diagram__box" x="196" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="280" y="52" text-anchor="middle">Schema</text>
+          <text class="diagram__note" x="280" y="74" text-anchor="middle">109 bits a match</text>
+          <rect class="diagram__box" x="384" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="468" y="52" text-anchor="middle">Bit-planes</text>
+          <text class="diagram__note" x="468" y="74" text-anchor="middle">545 B</text>
+          <rect class="diagram__box" x="8" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="92" y="186" text-anchor="middle">zstd, level 22</text>
+          <text class="diagram__note" x="92" y="208" text-anchor="middle">340 B</text>
+          <rect class="diagram__box" x="196" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="280" y="186" text-anchor="middle">Header</text>
+          <text class="diagram__note" x="280" y="208" text-anchor="middle">+12 B = 352 B</text>
+          <rect class="diagram__box" x="384" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="468" y="186" text-anchor="middle">Color cells</text>
+          <text class="diagram__note" x="468" y="208" text-anchor="middle">704 cells, 40×40</text>
+          <path class="diagram__arrow" d="M176 58H194" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M364 58H382" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M176 192H194" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M364 192H382" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M468 96V125H92V152" marker-end="url(#arrow)" />
+        </svg>
+        <figcaption>The encoder, with sizes for the 39-match sample in the repo.</figcaption>
+      </figure>
+
+      <h2>A schema instead of text</h2>
+      <p>Scouting data is mostly small counters and a few fixed choices, so a schema drives the format. Each column is an <code>int</code> with a maximum, or an <code>enum</code> with a list of values, and its width comes from the range: a counter that tops out at 12 needs 4 bits, and a 4-value enum needs 2. Since March you give either <code>bits</code> or <code>int_max</code> and the other is worked out. A 0-bit column isn't stored at all, and the decoder fills in a constant.</p>
+      <p>The 2025 sample has 35 columns. Six cost nothing, and the other 29 add up to 109 bits per match. Our 2026 app's schema has 22 columns and 165 bits per match, because it gives most counters a full byte.</p>
+
+      <h2>Bit-planes, then zstd</h2>
+      <p>The obvious way to pack is row by row, one match's 109 bits after another. I pack by column instead, and within a column by bit: the top bit of every match's team number, then the next bit, down to the last. Each of these bit-planes is padded to a whole byte, so with 39 matches every plane is 5 bytes, and the result is 545 bytes against 532 for row by row.</p>
+      <p>The extra 13 bytes pay off at compression. zstd at level 22 shrinks the bit-planes to 340 bytes and the row-by-row version only to 419. A plane is mostly runs: the high bits of a 0 to 12 counter are nearly always 0, and a column like mobility is nearly all 1s. Row by row, those same bits land at a different offset in every record, and zstd works on bytes.</p>
+      <p>It also makes oversized fields cheap. When I widened every int column except team number to 8 bits, the raw size nearly doubled to 212 bits per match. Bit-planes plus zstd only went from 340 to 345 bytes, while row by row went from 419 to 483. So the 2026 schema's full-byte counters cost much less than their width suggests.</p>
+      <p>In front of the compressed data goes a 12-byte header: the string <code>SCOUTPK5</code> and the match count as a 4-byte integer. zstd's content size, checksum and dictionary ID fields are turned off to save bytes. The result is 352 bytes, about 10.8 times smaller than the 3,817-byte CSV.</p>
+
+      <figure>
+        <div class="bars" role="img" aria-label="Bytes for 39 matches at each stage. Raw CSV: 3,817 bytes. CSV + zstd: 776 bytes. Bit-packed rows: 532 bytes. Bit-packed rows + zstd: 419 bytes. Bit-planes + zstd + header: 352 bytes. The last one is what goes in the image.">
+<span class="bars__label">Raw CSV</span><span class="bars__track"><span class="bars__bar" style="width: 70.0%" title="Raw CSV: 3,817 bytes"></span><span class="bars__val">3,817 B</span></span>
+<span class="bars__label">CSV + zstd</span><span class="bars__track"><span class="bars__bar" style="width: 14.2%" title="CSV + zstd: 776 bytes"></span><span class="bars__val">776 B</span></span>
+<span class="bars__label">Bit-packed rows</span><span class="bars__track"><span class="bars__bar" style="width: 9.8%" title="Bit-packed rows: 532 bytes"></span><span class="bars__val">532 B</span></span>
+<span class="bars__label">Bit-packed rows + zstd</span><span class="bars__track"><span class="bars__bar" style="width: 7.7%" title="Bit-packed rows + zstd: 419 bytes"></span><span class="bars__val">419 B</span></span>
+<span class="bars__label">Bit-planes + zstd + header</span><span class="bars__track"><span class="bars__bar bars__bar--hl" style="width: 6.5%" title="Bit-planes + zstd + header: 352 bytes"></span><span class="bars__val">352 B</span></span>
+</div>
+        <figcaption>Bytes for the same 39 matches at each stage. zstd runs at level 22 every time. The blue bar is what goes into the image.</figcaption>
+      </figure>
+
+      <h2>From bytes to colored cells</h2>
+      <p>The palette is a JSON file of 16 saturated colors, so each cell holds 4 bits. The encoder uses the largest power-of-two number of colors in the file, so a 4-color palette gives 2 bits per cell. Every 2 bytes become one 16-bit number, written as 4 cells starting from the lowest 4 bits.</p>
+      <p>The image is a square grid of cells. Tags 0, 1 and 2 from the tag36h11 family sit in the top-left, top-right and bottom-left corners. Each is 8 cells wide, 4 cells in from the edge, with a 1-cell gap before data. Data fills five regions in a fixed order, row by row inside each. The last 16 cells hold one cell of each palette color. The decoder uses those for calibration: whatever red looks like under the venue's lights is what red means in that photo.</p>
+      <p>The encoder picks the smallest even size that fits, starting at 20. The sample needs 704 data cells plus 16 calibration cells, so it lands on 40×40, which has 781 usable cells and room for 382 bytes. It's 92% full.</p>
+
+      <figure>
+        <div class="scout-layout">
+          <img src="/src/assets/articles/scouting-data-compression/encoded-40x40.png" alt="The encoded 40 by 40 image: three black and white AprilTags in the top-left, top-right and bottom-left corners, and a field of red, orange, yellow, green, cyan, blue, purple and pink cells around and between them, with a block of unused white cells near the middle." width="40" height="40" />
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect class="scout-layout__tag" x="4" y="4" width="8" height="8" />
+            <rect class="scout-layout__tag" x="28" y="4" width="8" height="8" />
+            <rect class="scout-layout__tag" x="4" y="28" width="8" height="8" />
+            <rect class="scout-layout__region" x="13" y="4" width="14" height="9" />
+            <rect class="scout-layout__region" x="13" y="27" width="23" height="9" />
+            <rect class="scout-layout__region" x="4" y="13" width="9" height="14" />
+            <rect class="scout-layout__region" x="27" y="13" width="9" height="14" />
+            <rect class="scout-layout__region" x="13" y="13" width="14" height="14" />
+            <path class="scout-layout__calib" d="M25 25H27V27H13V26H25Z" />
+            <circle class="scout-layout__num" cx="15" cy="6" r="1.3" /><text class="scout-layout__num-text" x="15" y="6.6" text-anchor="middle">1</text>
+            <circle class="scout-layout__num" cx="15" cy="29" r="1.3" /><text class="scout-layout__num-text" x="15" y="29.6" text-anchor="middle">2</text>
+            <circle class="scout-layout__num" cx="6" cy="15" r="1.3" /><text class="scout-layout__num-text" x="6" y="15.6" text-anchor="middle">3</text>
+            <circle class="scout-layout__num" cx="29" cy="15" r="1.3" /><text class="scout-layout__num-text" x="29" y="15.6" text-anchor="middle">4</text>
+            <circle class="scout-layout__num" cx="15" cy="15" r="1.3" /><text class="scout-layout__num-text" x="15" y="15.6" text-anchor="middle">5</text>
+          </svg>
+        </div>
+        <figcaption>The real 40×40 PNG the Python encoder made from the sample, scaled up without smoothing. Blue squares are the tags, and dashed regions fill in the numbered order. The orange outline marks the 16 calibration cells. Unused cells stay white.</figcaption>
+      </figure>
+
+      <p>Bytes per match fall as more matches share the planes: one match packs to 45 bytes, ten to 136, and all 39 to 352, about 9 each.</p>
+
+      <figure>
+        <svg class="viz viz--wide" viewBox="0 0 600 350" role="img" aria-labelledby="viz-fill-t">
+<title id="viz-fill-t">Packed size grows from 45 bytes for one match to 352 bytes for 39 matches. Dashed lines mark how many bytes 30, 34, 38 and 40 cell images hold: 112, 208, 320 and 382.</title>
+<line class="viz__grid" x1="64" x2="450" y1="302.0" y2="302.0"/>
+<text class="viz__tick" x="56" y="306.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="64" x2="450" y1="235.5" y2="235.5"/>
+<text class="viz__tick" x="56" y="239.5" text-anchor="end">100</text>
+<line class="viz__grid" x1="64" x2="450" y1="169.0" y2="169.0"/>
+<text class="viz__tick" x="56" y="173.0" text-anchor="end">200</text>
+<line class="viz__grid" x1="64" x2="450" y1="102.5" y2="102.5"/>
+<text class="viz__tick" x="56" y="106.5" text-anchor="end">300</text>
+<line class="viz__grid" x1="64" x2="450" y1="36.0" y2="36.0"/>
+<text class="viz__tick" x="56" y="40.0" text-anchor="end">400</text>
+<text class="viz__tick" x="64.0" y="322" text-anchor="middle">0</text>
+<text class="viz__tick" x="160.5" y="322" text-anchor="middle">10</text>
+<text class="viz__tick" x="257.0" y="322" text-anchor="middle">20</text>
+<text class="viz__tick" x="353.5" y="322" text-anchor="middle">30</text>
+<text class="viz__tick" x="450.0" y="322" text-anchor="middle">40</text>
+<text class="viz__axis-label" x="257.0" y="344" text-anchor="middle">Matches in the image</text>
+<text class="viz__axis-label" x="56" y="18" text-anchor="end">Bytes</text>
+<line class="viz__ref" x1="64" x2="450" y1="227.5" y2="227.5"/>
+<text class="viz__ref-label" x="458" y="231.5">30×30: 112 B</text>
+<line class="viz__ref" x1="64" x2="450" y1="163.7" y2="163.7"/>
+<text class="viz__ref-label" x="458" y="167.7">34×34: 208 B</text>
+<line class="viz__ref" x1="64" x2="450" y1="89.2" y2="89.2"/>
+<text class="viz__ref-label" x="458" y="93.2">38×38: 320 B</text>
+<line class="viz__ref" x1="64" x2="450" y1="48.0" y2="48.0"/>
+<text class="viz__ref-label" x="458" y="52.0">40×40: 382 B</text>
+<path class="viz__line viz__s1" d="M73.7,272.1 L83.3,264.8 L93.0,257.4 L102.6,248.1 L112.2,243.5 L121.9,240.2 L131.6,236.2 L141.2,232.2 L150.9,217.5 L160.5,211.6 L170.2,204.2 L179.8,200.9 L189.4,198.3 L199.1,192.9 L208.8,189.6 L218.4,188.9 L228.1,171.7 L237.7,167.7 L247.3,166.3 L257.0,157.7 L266.6,155.0 L276.3,145.1 L286.0,145.1 L295.6,144.4 L305.2,129.8 L314.9,126.4 L324.6,121.1 L334.2,115.1 L343.9,110.5 L353.5,108.5 L363.2,107.2 L372.8,107.8 L382.4,83.2 L392.1,80.6 L401.8,75.9 L411.4,73.2 L421.1,73.2 L430.7,68.6 L440.4,67.9"/>
+<circle class="viz__hit" cx="73.7" cy="272.1" r="7"><title>1 matches: 45 bytes packed (643 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="83.3" cy="264.8" r="7"><title>2 matches: 56 bytes packed (725 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="93.0" cy="257.4" r="7"><title>3 matches: 67 bytes packed (807 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="102.6" cy="248.1" r="7"><title>4 matches: 81 bytes packed (889 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="112.2" cy="243.5" r="7"><title>5 matches: 88 bytes packed (971 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="121.9" cy="240.2" r="7"><title>6 matches: 93 bytes packed (1,053 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="131.6" cy="236.2" r="7"><title>7 matches: 99 bytes packed (1,135 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="141.2" cy="232.2" r="7"><title>8 matches: 105 bytes packed (1,220 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="150.9" cy="217.5" r="7"><title>9 matches: 127 bytes packed (1,302 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="160.5" cy="211.6" r="7"><title>10 matches: 136 bytes packed (1,385 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="170.2" cy="204.2" r="7"><title>11 matches: 147 bytes packed (1,469 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="179.8" cy="200.9" r="7"><title>12 matches: 152 bytes packed (1,552 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="189.4" cy="198.3" r="7"><title>13 matches: 156 bytes packed (1,635 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="199.1" cy="192.9" r="7"><title>14 matches: 164 bytes packed (1,718 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="208.8" cy="189.6" r="7"><title>15 matches: 169 bytes packed (1,801 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="218.4" cy="188.9" r="7"><title>16 matches: 170 bytes packed (1,884 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="228.1" cy="171.7" r="7"><title>17 matches: 196 bytes packed (1,967 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="237.7" cy="167.7" r="7"><title>18 matches: 202 bytes packed (2,048 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="247.3" cy="166.3" r="7"><title>19 matches: 204 bytes packed (2,131 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="257.0" cy="157.7" r="7"><title>20 matches: 217 bytes packed (2,213 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="266.6" cy="155.0" r="7"><title>21 matches: 221 bytes packed (2,296 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="276.3" cy="145.1" r="7"><title>22 matches: 236 bytes packed (2,381 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="286.0" cy="145.1" r="7"><title>23 matches: 236 bytes packed (2,466 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="295.6" cy="144.4" r="7"><title>24 matches: 237 bytes packed (2,551 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="305.2" cy="129.8" r="7"><title>25 matches: 259 bytes packed (2,634 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="314.9" cy="126.4" r="7"><title>26 matches: 264 bytes packed (2,719 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="324.6" cy="121.1" r="7"><title>27 matches: 272 bytes packed (2,804 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="334.2" cy="115.1" r="7"><title>28 matches: 281 bytes packed (2,888 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="343.9" cy="110.5" r="7"><title>29 matches: 288 bytes packed (2,973 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="353.5" cy="108.5" r="7"><title>30 matches: 291 bytes packed (3,057 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="363.2" cy="107.2" r="7"><title>31 matches: 293 bytes packed (3,142 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="372.8" cy="107.8" r="7"><title>32 matches: 292 bytes packed (3,227 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="382.4" cy="83.2" r="7"><title>33 matches: 329 bytes packed (3,312 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="392.1" cy="80.6" r="7"><title>34 matches: 333 bytes packed (3,395 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="401.8" cy="75.9" r="7"><title>35 matches: 340 bytes packed (3,480 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="411.4" cy="73.2" r="7"><title>36 matches: 344 bytes packed (3,564 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="421.1" cy="73.2" r="7"><title>37 matches: 344 bytes packed (3,649 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="430.7" cy="68.6" r="7"><title>38 matches: 351 bytes packed (3,732 bytes of CSV)</title></circle>
+<circle class="viz__hit" cx="440.4" cy="67.9" r="7"><title>39 matches: 352 bytes packed (3,817 bytes of CSV)</title></circle>
+<circle class="viz__dot viz__s1" cx="440.4" cy="67.9" r="4.5"/>
+</svg>
+        <figcaption>Packed size for the first N matches of the sample, against how many bytes a few image sizes hold. The dot is the full sample, 352 bytes. Hover a point for its value.</figcaption>
+      </figure>
+
+      <h2>Decoding a photo</h2>
+      <p>The decoder is Python with OpenCV and pupil-apriltags. On the laptop, <code>camera_decoder.py</code> shows the webcam feed. Press space and it grabs a frame, decodes it to a CSV and beeps high for success or low for failure.</p>
+
+      <figure>
+        <svg viewBox="0 0 560 250" role="img" aria-labelledby="dec-title">
+          <title id="dec-title">Decoding pipeline: a photo goes to AprilTag detection of tags 0, 1 and 2, then three outer corners plus a guessed fourth, then a perspective warp at 50 pixels per cell, then sampling the middle half of each cell against the calibrated palette, then bytes, zstd and the schema back to a CSV.</title>
+          <rect class="diagram__box" x="8" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="92" y="52" text-anchor="middle">Photo</text>
+          <text class="diagram__note" x="92" y="74" text-anchor="middle">webcam frame</text>
+          <rect class="diagram__box" x="196" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="280" y="52" text-anchor="middle">Find tags</text>
+          <text class="diagram__note" x="280" y="74" text-anchor="middle">IDs 0, 1, 2 only</text>
+          <rect class="diagram__box" x="384" y="20" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="468" y="52" text-anchor="middle">Corners</text>
+          <text class="diagram__note" x="468" y="74" text-anchor="middle">3 found, 1 guessed</text>
+          <rect class="diagram__box" x="8" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="92" y="186" text-anchor="middle">Warp</text>
+          <text class="diagram__note" x="92" y="208" text-anchor="middle">50 px per cell</text>
+          <rect class="diagram__box" x="196" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="280" y="186" text-anchor="middle">Sample cells</text>
+          <text class="diagram__note" x="280" y="208" text-anchor="middle">calibrated colors</text>
+          <rect class="diagram__box" x="384" y="154" width="168" height="76" rx="10" />
+          <text class="diagram__label" x="468" y="186" text-anchor="middle">Bytes to CSV</text>
+          <text class="diagram__note" x="468" y="208" text-anchor="middle">zstd, schema</text>
+          <path class="diagram__arrow" d="M176 58H194" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M364 58H382" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M176 192H194" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M364 192H382" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M468 96V125H92V152" marker-end="url(#arrow)" />
+        </svg>
+        <figcaption>The decoder, from webcam frame to CSV.</figcaption>
+      </figure>
+
+      <p>It keeps tag36h11 detections with IDs 0, 1 and 2 and no corrected bits, and it needs exactly those three. The outermost corners of the three tags are three corners of the grid. The fourth is guessed as a parallelogram: top-right plus bottom-left minus top-left. Tag IDs then put the corners in order. A tag is 8 cells wide, so its size in pixels gives the cell size, and the grid's diagonal gives the cell count.</p>
+      <p>The decoder warps the grid to a square at 50 px per cell and averages the middle half of each calibration cell to get this photo's version of the 16 colors. For every data cell it matches each pixel in the middle half to the nearest calibrated color and takes a majority vote.</p>
+
+      <figure>
+        <img src="/src/assets/articles/scouting-data-compression/sampling-flat.webp" alt="A simulated photo of the encoded image after the perspective warp. Thin gray lines outline every data cell, a small white square inside each cell marks the area that gets sampled, and a row of 16 cells in different colors near the center is outlined in white as the calibration row." width="960" height="960" loading="lazy" decoding="async" />
+        <figcaption>A simulated photo of the sample, warped by the decoder. Gray lines are cell edges, the small white squares are the middle half that gets sampled, and the thick white outlines are the calibration cells. This one decodes to the exact CSV.</figcaption>
+      </figure>
+
+      <h2>Error detection, not correction</h2>
+      <p>There is no error correction, so a wrong cell is a wrong byte. Detection comes from structure: the header string has to match, zstd has to parse the frame, the output has to be exactly as long as the schema and match count predict, and enum indexes have to be in range. That catches most bad photos, but not all of them.</p>
+      <p>Turning off zstd's checksum saved 4 bytes, and that was a bad trade. I flipped 2,000 random single bits in the sample's compressed data, one at a time. 1,739 of them still decompressed to the right length with wrong values. With the checksum on, the data is 344 bytes and none of the 2,000 got through. The robustness test below hit this for real: at 2 to 2.5 degrees of tilt, the decoder returned CSVs with 18 to 29 of the 39 rows wrong and no error.</p>
+
+      <h2>How robust is it?</h2>
+      <p>I don't have a labeled set of real photos, so I tested the decoder with a simulator. It shows the sample as a tablet would, at 12 screen pixels per cell with a dark bezel, and photographs it with a pinhole camera into a 1280×960 frame. By default the image spans 560 px, which is 14 px per cell, rotated 12 degrees give or take 3. It adds a 1 px Gaussian blur, 0.9 exposure with a warm cast and uneven shading, sensor noise, and JPEG at quality 85. Each setting runs 10 times with different noise and rotation, and a run only counts if the CSV matches exactly. I ran the decoder from the repo as it is, and a test variant that only changes how it finds the fourth corner.</p>
+      
+      <figure>
+        <img src="/src/assets/articles/scouting-data-compression/anchors-tilt.webp" alt="A simulated photo of a tablet screen showing the encoded image, tilted away from the camera so it looks like a trapezoid. Blue outlines mark the three detected tags and the blue quad fitted around the grid ends at the real bottom-right corner. A dashed orange parallelogram from the shipped decoder ends at an orange cross well outside the grid." width="1280" height="960" loading="lazy" decoding="async" />
+        <figcaption>A simulated photo, tilted 25 degrees away from the camera and turned 10 degrees sideways. The blue quad comes from a homography fitted to all 12 tag corners. The dashed orange parallelogram is the shipped guess, and it puts the fourth corner about 90 px off.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="viz-legend" aria-hidden="true">
+          <span><i></i>Fitted fourth corner (test variant)</span>
+          <span><i class="viz-legend__s2"></i>Decoder as shipped</span>
+        </div>
+        <div class="viz-grid">
+          <div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-tilt-t">
+<title id="viz-tilt-t">Tilt away from the camera. Successful decodes out of 10. 0°: shipped 10, fitted 10; 5°: shipped 0, fitted 10; 10°: shipped 0, fitted 10; 15°: shipped 0, fitted 10; 20°: shipped 0, fitted 10; 25°: shipped 0, fitted 10; 30°: shipped 0, fitted 10; 35°: shipped 0, fitted 10; 40°: shipped 0, fitted 10; 45°: shipped 0, fitted 10; 50°: shipped 0, fitted 10; 55°: shipped 0, fitted 10; 60°: shipped 0, fitted 10; 65°: shipped 0, fitted 0; 70°: shipped 0, fitted 0.</title>
+<text class="viz__panel-title" x="44" y="20">Tilt away from the camera</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">0°</text>
+<text class="viz__tick" x="90.0" y="222" text-anchor="middle">10°</text>
+<text class="viz__tick" x="136.0" y="222" text-anchor="middle">20°</text>
+<text class="viz__tick" x="182.0" y="222" text-anchor="middle">30°</text>
+<text class="viz__tick" x="228.0" y="222" text-anchor="middle">40°</text>
+<text class="viz__tick" x="274.0" y="222" text-anchor="middle">50°</text>
+<text class="viz__tick" x="320.0" y="222" text-anchor="middle">60°</text>
+<text class="viz__tick" x="366.0" y="222" text-anchor="middle">70°</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Tilt (degrees)</text>
+<path class="viz__line viz__s1" d="M44.0,34.0 L67.0,34.0 L90.0,34.0 L113.0,34.0 L136.0,34.0 L159.0,34.0 L182.0,34.0 L205.0,34.0 L228.0,34.0 L251.0,34.0 L274.0,34.0 L297.0,34.0 L320.0,34.0 L343.0,204.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="67.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="90.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="113.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="136.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="159.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="182.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="205.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="228.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="251.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="274.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="297.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="320.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="343.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="204.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,34.0 L67.0,204.0 L90.0,204.0 L113.0,204.0 L136.0,204.0 L159.0,204.0 L182.0,204.0 L205.0,204.0 L228.0,204.0 L251.0,204.0 L274.0,204.0 L297.0,204.0 L320.0,204.0 L343.0,204.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="67.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="90.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="113.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="136.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="159.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="182.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="205.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="228.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="251.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="274.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="297.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="320.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="343.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="204.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>0°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="59.0" y="34" width="16" height="170"><title>5°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="82.0" y="34" width="16" height="170"><title>10°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="105.0" y="34" width="16" height="170"><title>15°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="128.0" y="34" width="16" height="170"><title>20°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="151.0" y="34" width="16" height="170"><title>25°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="174.0" y="34" width="16" height="170"><title>30°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="197.0" y="34" width="16" height="170"><title>35°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="220.0" y="34" width="16" height="170"><title>40°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="243.0" y="34" width="16" height="170"><title>45°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="266.0" y="34" width="16" height="170"><title>50°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="289.0" y="34" width="16" height="170"><title>55°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="312.0" y="34" width="16" height="170"><title>60°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="335.0" y="34" width="16" height="170"><title>65°: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>70°: shipped 0/10, fitted 0/10</title></rect>
+</svg></div>
+<div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-yaw-t">
+<title id="viz-yaw-t">Turned sideways. Successful decodes out of 10. 0°: shipped 10, fitted 10; 5°: shipped 0, fitted 10; 10°: shipped 0, fitted 10; 15°: shipped 0, fitted 10; 20°: shipped 0, fitted 10; 25°: shipped 0, fitted 10; 30°: shipped 0, fitted 10; 35°: shipped 0, fitted 10; 40°: shipped 0, fitted 10; 45°: shipped 0, fitted 10; 50°: shipped 0, fitted 10; 55°: shipped 0, fitted 10; 60°: shipped 0, fitted 10; 65°: shipped 0, fitted 2; 70°: shipped 0, fitted 0.</title>
+<text class="viz__panel-title" x="44" y="20">Turned sideways</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">0°</text>
+<text class="viz__tick" x="90.0" y="222" text-anchor="middle">10°</text>
+<text class="viz__tick" x="136.0" y="222" text-anchor="middle">20°</text>
+<text class="viz__tick" x="182.0" y="222" text-anchor="middle">30°</text>
+<text class="viz__tick" x="228.0" y="222" text-anchor="middle">40°</text>
+<text class="viz__tick" x="274.0" y="222" text-anchor="middle">50°</text>
+<text class="viz__tick" x="320.0" y="222" text-anchor="middle">60°</text>
+<text class="viz__tick" x="366.0" y="222" text-anchor="middle">70°</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Turn (degrees)</text>
+<path class="viz__line viz__s1" d="M44.0,34.0 L67.0,34.0 L90.0,34.0 L113.0,34.0 L136.0,34.0 L159.0,34.0 L182.0,34.0 L205.0,34.0 L228.0,34.0 L251.0,34.0 L274.0,34.0 L297.0,34.0 L320.0,34.0 L343.0,170.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="67.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="90.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="113.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="136.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="159.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="182.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="205.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="228.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="251.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="274.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="297.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="320.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="343.0" cy="170.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="204.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,34.0 L67.0,204.0 L90.0,204.0 L113.0,204.0 L136.0,204.0 L159.0,204.0 L182.0,204.0 L205.0,204.0 L228.0,204.0 L251.0,204.0 L274.0,204.0 L297.0,204.0 L320.0,204.0 L343.0,204.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="67.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="90.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="113.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="136.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="159.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="182.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="205.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="228.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="251.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="274.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="297.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="320.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="343.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="204.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>0°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="59.0" y="34" width="16" height="170"><title>5°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="82.0" y="34" width="16" height="170"><title>10°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="105.0" y="34" width="16" height="170"><title>15°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="128.0" y="34" width="16" height="170"><title>20°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="151.0" y="34" width="16" height="170"><title>25°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="174.0" y="34" width="16" height="170"><title>30°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="197.0" y="34" width="16" height="170"><title>35°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="220.0" y="34" width="16" height="170"><title>40°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="243.0" y="34" width="16" height="170"><title>45°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="266.0" y="34" width="16" height="170"><title>50°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="289.0" y="34" width="16" height="170"><title>55°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="312.0" y="34" width="16" height="170"><title>60°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="335.0" y="34" width="16" height="170"><title>65°: shipped 0/10, fitted 2/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>70°: shipped 0/10, fitted 0/10</title></rect>
+</svg></div>
+<div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-roll-t">
+<title id="viz-roll-t">Rotation in the image plane. Successful decodes out of 10. 0°: shipped 10, fitted 10; 15°: shipped 10, fitted 10; 30°: shipped 10, fitted 10; 45°: shipped 4, fitted 10; 60°: shipped 0, fitted 10; 75°: shipped 0, fitted 10; 90°: shipped 0, fitted 10; 105°: shipped 0, fitted 10; 120°: shipped 0, fitted 10; 135°: shipped 0, fitted 10; 150°: shipped 0, fitted 10; 165°: shipped 0, fitted 10; 180°: shipped 0, fitted 10; 195°: shipped 0, fitted 10; 210°: shipped 0, fitted 10; 225°: shipped 0, fitted 10; 240°: shipped 0, fitted 10; 255°: shipped 0, fitted 10; 270°: shipped 0, fitted 10; 285°: shipped 0, fitted 10; 300°: shipped 0, fitted 10; 315°: shipped 6, fitted 10; 330°: shipped 10, fitted 10; 345°: shipped 10, fitted 10.</title>
+<text class="viz__panel-title" x="44" y="20">Rotation in the image plane</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">0°</text>
+<text class="viz__tick" x="128.0" y="222" text-anchor="middle">90°</text>
+<text class="viz__tick" x="212.0" y="222" text-anchor="middle">180°</text>
+<text class="viz__tick" x="296.0" y="222" text-anchor="middle">270°</text>
+<text class="viz__tick" x="366.0" y="222" text-anchor="middle">345°</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Rotation (degrees)</text>
+<path class="viz__line viz__s1" d="M44.0,34.0 L58.0,34.0 L72.0,34.0 L86.0,34.0 L100.0,34.0 L114.0,34.0 L128.0,34.0 L142.0,34.0 L156.0,34.0 L170.0,34.0 L184.0,34.0 L198.0,34.0 L212.0,34.0 L226.0,34.0 L240.0,34.0 L254.0,34.0 L268.0,34.0 L282.0,34.0 L296.0,34.0 L310.0,34.0 L324.0,34.0 L338.0,34.0 L352.0,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="58.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="72.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="86.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="100.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="114.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="128.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="142.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="156.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="170.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="184.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="198.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="212.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="226.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="240.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="254.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="268.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="282.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="296.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="310.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="324.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="338.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="352.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="34.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,34.0 L58.0,34.0 L72.0,34.0 L86.0,136.0 L100.0,204.0 L114.0,204.0 L128.0,204.0 L142.0,204.0 L156.0,204.0 L170.0,204.0 L184.0,204.0 L198.0,204.0 L212.0,204.0 L226.0,204.0 L240.0,204.0 L254.0,204.0 L268.0,204.0 L282.0,204.0 L296.0,204.0 L310.0,204.0 L324.0,204.0 L338.0,102.0 L352.0,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="58.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="72.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="86.0" cy="136.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="100.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="114.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="128.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="142.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="156.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="170.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="184.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="198.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="212.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="226.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="240.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="254.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="268.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="282.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="296.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="310.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="324.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="338.0" cy="102.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="352.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="34.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>0°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="50.0" y="34" width="16" height="170"><title>15°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="64.0" y="34" width="16" height="170"><title>30°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="78.0" y="34" width="16" height="170"><title>45°: shipped 4/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="92.0" y="34" width="16" height="170"><title>60°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="106.0" y="34" width="16" height="170"><title>75°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="120.0" y="34" width="16" height="170"><title>90°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="134.0" y="34" width="16" height="170"><title>105°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="148.0" y="34" width="16" height="170"><title>120°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="162.0" y="34" width="16" height="170"><title>135°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="176.0" y="34" width="16" height="170"><title>150°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="190.0" y="34" width="16" height="170"><title>165°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="204.0" y="34" width="16" height="170"><title>180°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="218.0" y="34" width="16" height="170"><title>195°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="232.0" y="34" width="16" height="170"><title>210°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="246.0" y="34" width="16" height="170"><title>225°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="260.0" y="34" width="16" height="170"><title>240°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="274.0" y="34" width="16" height="170"><title>255°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="288.0" y="34" width="16" height="170"><title>270°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="302.0" y="34" width="16" height="170"><title>285°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="316.0" y="34" width="16" height="170"><title>300°: shipped 0/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="330.0" y="34" width="16" height="170"><title>315°: shipped 6/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="344.0" y="34" width="16" height="170"><title>330°: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>345°: shipped 10/10, fitted 10/10</title></rect>
+</svg></div>
+<div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-span-t">
+<title id="viz-span-t">Size in the photo. Successful decodes out of 10. 3: shipped 0, fitted 0; 4: shipped 0, fitted 0; 5: shipped 0, fitted 0; 6: shipped 2, fitted 2; 7: shipped 9, fitted 9; 8: shipped 10, fitted 10; 10: shipped 10, fitted 10; 14: shipped 10, fitted 10; 18: shipped 10, fitted 10; 22: shipped 10, fitted 10.</title>
+<text class="viz__panel-title" x="44" y="20">Size in the photo</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">3</text>
+<text class="viz__tick" x="94.8" y="222" text-anchor="middle">6</text>
+<text class="viz__tick" x="145.7" y="222" text-anchor="middle">9</text>
+<text class="viz__tick" x="196.5" y="222" text-anchor="middle">12</text>
+<text class="viz__tick" x="247.4" y="222" text-anchor="middle">15</text>
+<text class="viz__tick" x="298.2" y="222" text-anchor="middle">18</text>
+<text class="viz__tick" x="366.0" y="222" text-anchor="middle">22</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Camera pixels per cell</text>
+<path class="viz__line viz__s1" d="M44.0,204.0 L60.9,204.0 L77.9,204.0 L94.8,170.0 L111.8,51.0 L128.7,34.0 L162.6,34.0 L230.4,34.0 L298.2,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="60.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="77.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="94.8" cy="170.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="111.8" cy="51.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="128.7" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="162.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="230.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="298.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="34.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,204.0 L60.9,204.0 L77.9,204.0 L94.8,170.0 L111.8,51.0 L128.7,34.0 L162.6,34.0 L230.4,34.0 L298.2,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="60.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="77.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="94.8" cy="170.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="111.8" cy="51.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="128.7" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="162.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="230.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="298.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="34.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>3: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="52.9" y="34" width="16" height="170"><title>4: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="69.9" y="34" width="16" height="170"><title>5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="86.8" y="34" width="16" height="170"><title>6: shipped 2/10, fitted 2/10</title></rect>
+<rect class="viz__hit" x="103.8" y="34" width="16" height="170"><title>7: shipped 9/10, fitted 9/10</title></rect>
+<rect class="viz__hit" x="120.7" y="34" width="16" height="170"><title>8: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="154.6" y="34" width="16" height="170"><title>10: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="222.4" y="34" width="16" height="170"><title>14: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="290.2" y="34" width="16" height="170"><title>18: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>22: shipped 10/10, fitted 10/10</title></rect>
+</svg></div>
+<div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-blur-t">
+<title id="viz-blur-t">Blur. Successful decodes out of 10. 0: shipped 10, fitted 10; 0.5: shipped 10, fitted 10; 1: shipped 10, fitted 10; 1.5: shipped 10, fitted 10; 2: shipped 10, fitted 10; 2.5: shipped 10, fitted 10; 3: shipped 10, fitted 10; 3.5: shipped 0, fitted 0; 4: shipped 0, fitted 0; 4.5: shipped 0, fitted 0; 5: shipped 0, fitted 0; 5.5: shipped 0, fitted 0; 6: shipped 0, fitted 0; 6.5: shipped 0, fitted 0; 7: shipped 0, fitted 0; 7.5: shipped 0, fitted 0; 8: shipped 0, fitted 0.</title>
+<text class="viz__panel-title" x="44" y="20">Blur</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">0</text>
+<text class="viz__tick" x="124.5" y="222" text-anchor="middle">2</text>
+<text class="viz__tick" x="205.0" y="222" text-anchor="middle">4</text>
+<text class="viz__tick" x="285.5" y="222" text-anchor="middle">6</text>
+<text class="viz__tick" x="366.0" y="222" text-anchor="middle">8</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Gaussian blur sigma (pixels)</text>
+<path class="viz__line viz__s1" d="M44.0,34.0 L64.1,34.0 L84.2,34.0 L104.4,34.0 L124.5,34.0 L144.6,34.0 L164.8,34.0 L184.9,204.0 L205.0,204.0 L225.1,204.0 L245.2,204.0 L265.4,204.0 L285.5,204.0 L305.6,204.0 L325.8,204.0 L345.9,204.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="64.1" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="84.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="104.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="124.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="144.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="164.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="184.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="205.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="225.1" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="245.2" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="265.4" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="285.5" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="305.6" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="325.8" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="345.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="204.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,34.0 L64.1,34.0 L84.2,34.0 L104.4,34.0 L124.5,34.0 L144.6,34.0 L164.8,34.0 L184.9,204.0 L205.0,204.0 L225.1,204.0 L245.2,204.0 L265.4,204.0 L285.5,204.0 L305.6,204.0 L325.8,204.0 L345.9,204.0 L366.0,204.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="64.1" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="84.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="104.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="124.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="144.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="164.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="184.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="205.0" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="225.1" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="245.2" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="265.4" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="285.5" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="305.6" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="325.8" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="345.9" cy="204.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="204.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>0: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="56.1" y="34" width="16" height="170"><title>0.5: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="76.2" y="34" width="16" height="170"><title>1: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="96.4" y="34" width="16" height="170"><title>1.5: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="116.5" y="34" width="16" height="170"><title>2: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="136.6" y="34" width="16" height="170"><title>2.5: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="156.8" y="34" width="16" height="170"><title>3: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="176.9" y="34" width="16" height="170"><title>3.5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="197.0" y="34" width="16" height="170"><title>4: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="217.1" y="34" width="16" height="170"><title>4.5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="237.2" y="34" width="16" height="170"><title>5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="257.4" y="34" width="16" height="170"><title>5.5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="277.5" y="34" width="16" height="170"><title>6: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="297.6" y="34" width="16" height="170"><title>6.5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="317.8" y="34" width="16" height="170"><title>7: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="337.9" y="34" width="16" height="170"><title>7.5: shipped 0/10, fitted 0/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>8: shipped 0/10, fitted 0/10</title></rect>
+</svg></div>
+<div class="viz-grid__cell"><svg class="viz viz--panel" viewBox="0 0 380 250" role="img" aria-labelledby="viz-gain-t">
+<title id="viz-gain-t">Brightness. Successful decodes out of 10. 0.1: shipped 3, fitted 3; 0.2: shipped 10, fitted 10; 0.3: shipped 10, fitted 10; 0.4: shipped 10, fitted 10; 0.5: shipped 10, fitted 10; 0.6: shipped 10, fitted 10; 0.7: shipped 10, fitted 10; 0.8: shipped 10, fitted 10; 0.9: shipped 10, fitted 10; 1: shipped 10, fitted 10; 1.1: shipped 10, fitted 10; 1.2: shipped 10, fitted 10; 1.3: shipped 10, fitted 10; 1.4: shipped 10, fitted 10.</title>
+<text class="viz__panel-title" x="44" y="20">Brightness</text>
+<line class="viz__grid" x1="44" x2="366" y1="204.0" y2="204.0"/>
+<text class="viz__tick" x="36" y="208.0" text-anchor="end">0</text>
+<line class="viz__grid" x1="44" x2="366" y1="119.0" y2="119.0"/>
+<text class="viz__tick" x="36" y="123.0" text-anchor="end">5</text>
+<line class="viz__grid" x1="44" x2="366" y1="34.0" y2="34.0"/>
+<text class="viz__tick" x="36" y="38.0" text-anchor="end">10</text>
+<text class="viz__tick" x="44.0" y="222" text-anchor="middle">0.1</text>
+<text class="viz__tick" x="118.3" y="222" text-anchor="middle">0.4</text>
+<text class="viz__tick" x="192.6" y="222" text-anchor="middle">0.7</text>
+<text class="viz__tick" x="266.9" y="222" text-anchor="middle">1</text>
+<text class="viz__tick" x="341.2" y="222" text-anchor="middle">1.3</text>
+<text class="viz__axis-label" x="205.0" y="244" text-anchor="middle">Exposure gain</text>
+<path class="viz__line viz__s1" d="M44.0,153.0 L68.8,34.0 L93.5,34.0 L118.3,34.0 L143.1,34.0 L167.8,34.0 L192.6,34.0 L217.4,34.0 L242.2,34.0 L266.9,34.0 L291.7,34.0 L316.5,34.0 L341.2,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s1" cx="44.0" cy="153.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="68.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="93.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="118.3" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="143.1" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="167.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="192.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="217.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="242.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="266.9" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="291.7" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="316.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="341.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s1" cx="366.0" cy="34.0" r="4"/>
+<path class="viz__line viz__s2" d="M44.0,153.0 L68.8,34.0 L93.5,34.0 L118.3,34.0 L143.1,34.0 L167.8,34.0 L192.6,34.0 L217.4,34.0 L242.2,34.0 L266.9,34.0 L291.7,34.0 L316.5,34.0 L341.2,34.0 L366.0,34.0"/>
+<circle class="viz__dot viz__s2" cx="44.0" cy="153.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="68.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="93.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="118.3" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="143.1" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="167.8" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="192.6" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="217.4" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="242.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="266.9" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="291.7" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="316.5" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="341.2" cy="34.0" r="4"/>
+<circle class="viz__dot viz__s2" cx="366.0" cy="34.0" r="4"/>
+<rect class="viz__hit" x="36.0" y="34" width="16" height="170"><title>0.1: shipped 3/10, fitted 3/10</title></rect>
+<rect class="viz__hit" x="60.8" y="34" width="16" height="170"><title>0.2: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="85.5" y="34" width="16" height="170"><title>0.3: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="110.3" y="34" width="16" height="170"><title>0.4: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="135.1" y="34" width="16" height="170"><title>0.5: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="159.8" y="34" width="16" height="170"><title>0.6: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="184.6" y="34" width="16" height="170"><title>0.7: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="209.4" y="34" width="16" height="170"><title>0.8: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="234.2" y="34" width="16" height="170"><title>0.9: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="258.9" y="34" width="16" height="170"><title>1: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="283.7" y="34" width="16" height="170"><title>1.1: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="308.5" y="34" width="16" height="170"><title>1.2: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="333.2" y="34" width="16" height="170"><title>1.3: shipped 10/10, fitted 10/10</title></rect>
+<rect class="viz__hit" x="358.0" y="34" width="16" height="170"><title>1.4: shipped 10/10, fitted 10/10</title></rect>
+</svg></div>
+        </div>
+        <figcaption>Successful decodes out of 10 for each setting, changing one thing at a time from the defaults above. Blue is the fitted variant, dashed orange is the decoder as shipped. Where only orange shows, the two lines overlap. Hover a point for its values.</figcaption>
+      </figure>
+      <details>
+        <summary>All results as a table</summary>
+        <div class="writeup__table">
+          <table>
+            <thead><tr><th scope="col">Test</th><th scope="col">Setting</th><th scope="col">As shipped</th><th scope="col">Fitted variant</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Tilt</th><td>0°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>10°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>15°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>20°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>25°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>30°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>35°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>40°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>45°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>50°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>55°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>60°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Tilt</th><td>65°</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Tilt</th><td>70°</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>0°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>0.5°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>1°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>1.5°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>2°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>2.5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>3°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>3.5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>4°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>4.5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Fine tilt</th><td>5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>0°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>5°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>10°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>15°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>20°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>25°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>30°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>35°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>40°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>45°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>50°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>55°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>60°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>65°</td><td>0/10</td><td>2/10</td></tr>
+<tr><th scope="row">Turn sideways</th><td>70°</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Rotation</th><td>0°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>15°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>30°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>45°</td><td>4/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>60°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>75°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>90°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>105°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>120°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>135°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>150°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>165°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>180°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>195°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>210°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>225°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>240°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>255°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>270°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>285°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>300°</td><td>0/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>315°</td><td>6/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>330°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Rotation</th><td>345°</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>3</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>4</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>5</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>6</td><td>2/10</td><td>2/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>7</td><td>9/10</td><td>9/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>8</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>10</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>14</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>18</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Pixels per cell</th><td>22</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>0 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>0.5 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>1 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>1.5 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>2 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>2.5 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>3 px</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>3.5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>4 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>4.5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>5.5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>6 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>6.5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>7 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>7.5 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Blur sigma</th><td>8 px</td><td>0/10</td><td>0/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.1</td><td>3/10</td><td>3/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.2</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.3</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.4</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.5</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.6</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.7</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.8</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>0.9</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>1</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>1.1</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>1.2</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>1.3</td><td>10/10</td><td>10/10</td></tr>
+<tr><th scope="row">Exposure gain</th><td>1.4</td><td>10/10</td><td>10/10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p>Lighting is fine. Every exposure from 0.2 to 1.4 decoded 10 of 10, and even 0.1 got 3. Blur up to a sigma of 3 px decoded every time. At 3.5 the colors smear across cell edges and decoding fails, while the tags are still found up to a sigma of 5. Size matters more: at 8 or more camera pixels per cell everything decoded, at 7 it was 9 of 10, at 6 it was 2, and below that nothing.</p>
+      <p>Angle is the weak spot. Held flat to the camera it works, but at 2 degrees of tilt the shipped decoder failed every run. Turning the tablet 5 degrees sideways failed the same way. Under perspective, three corners and a parallelogram don't describe the grid, and a wrong fourth corner skews the whole warp, not only that corner.</p>
+      <p>Rotation has a related problem. The README calls decoding rotation-agnostic, and the tag IDs do order the corners correctly, but the corners are first picked as whichever tag corners are furthest up, left and right in the frame, and the parallelogram guess happens before the IDs reorder them. Within 30 degrees of upright it decoded every run, at 45 degrees 4 of 10, at 315 degrees 6 of 10, and in between nothing.</p>
+
+      <figure>
+        <img src="/src/assets/articles/scouting-data-compression/dewarp-compare.webp" alt="Two warped versions of the same tilted photo with the sampling grid drawn on top. On the left, using the shipped corner guess, the grid drifts off the cells and slices through the bottom-right tag area. On the right, using the fitted corner, every grid square sits on one colored cell." width="1260" height="620" loading="lazy" decoding="async" />
+        <figcaption>The same tilted photo, warped with the shipped corner guess on the left and the fitted corner on the right. On the left the sampling grid drifts off the cells across the whole image. On the right every square lands on one cell.</figcaption>
+      </figure>
+
+      <p>The fix is small. Each detected tag comes with a homography, so all 12 tag corners can be mapped to where they belong in the grid, and one homography fitted to them gives the fourth corner directly. Trying each even grid size and keeping the one that fits the corners best replaces the diagonal estimate. With that change every rotation decoded 10 of 10, and so did every tilt and sideways turn up to 60 degrees. At 65 degrees the cells get too squashed to sample. The median decode went from 0.137 s to 0.150 s per photo on an Apple M5. The change only exists in the test harness for now, not in the repo.</p>
+
+      <h2>The web encoder</h2>
+      <p>Scouts' tablets run a web app, not Python, so the encoder also exists in Rust, compiled to WebAssembly. It's a port of the Python encoder, about 1,250 lines, with the same schema rules, bit-planes, zstd level, palette and layout. A wasm-bindgen wrapper exposes one function, <code>encode_csv_to_image(csv, schema, palette)</code>, which returns PNG bytes and prints schema warnings to the browser console.</p>
+      <p>The zstd crate compiles zstd's C code, so building for <code>wasm32</code> needs a clang that targets it, and the repo points Cargo at Homebrew's LLVM. wasm-pack builds it for the web target with size optimization and LTO. It's on npm as <code>scouting-data-compression-wasm</code>: versions 0.1.0 to 0.1.3 went up on March 3, 2026, and the package unpacks to about 1.8 MB, 1.77 MB of it the <code>.wasm</code> file.</p>
+      <p>I checked that the two encoders agree. For the sample, the Rust and Python packed data are both 352 bytes and differ in a single byte of the zstd frame header. The Python decoder reads both images back to the same CSV.</p>
+
+      <h2>In our 2026 app</h2>
+      <p>In March I added the encoder to our 2026 scouting app. When a scout submits a match, the app saves it in <code>localStorage</code>, one record per match and team number. A button builds a CSV from everything saved, runs the encoder with the app's schema and the default palette, and shows the PNG full screen with pixelated rendering so the cells stay sharp. That work is on the app's prescouting, Android-App and structure-overhaul branches.</p>
+
+      <h2>What's next</h2>
+      <ul>
+        <li>Turn the zstd checksum back on. It's 4 bytes, and it turns silent bad data into a failed scan that the scout can retake.</li>
+        <li>Fit the fourth corner from all 12 tag corners, which fixed both tilt and rotation in the test.</li>
+        <li>Test with real tablets and webcams. Every robustness number here comes from a simulator.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/articles/">All articles</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
