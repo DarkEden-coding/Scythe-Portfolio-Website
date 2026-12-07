@@ -1,0 +1,63 @@
+/* The scouting data compression article: the shared article styles plus its charts and image overlays. */
+
+@import './article.css';
+
+/* The encoded image at its real 40x40 size, scaled up without smoothing, with an SVG overlay on top. */
+.scout-layout { position: relative; width: min(100%, 480px); margin: 0 auto; }
+.writeup figure .scout-layout img { image-rendering: pixelated; border-radius: 0; border: 0; }
+.writeup figure .scout-layout svg { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
+.scout-layout__tag { fill: none; stroke: #338ced; stroke-width: 0.35; }
+.scout-layout__region { fill: none; stroke: var(--ink); stroke-width: 0.18; stroke-dasharray: 0.6 0.4; }
+.scout-layout__calib { fill: none; stroke: #e76624; stroke-width: 0.4; }
+.scout-layout__num { fill: var(--bg-deep); stroke: var(--ink); stroke-width: 0.12; }
+.scout-layout__num-text { fill: var(--ink); font: 600 1.6px var(--sans); }
+
+/* Inline charts. Series 1 is blue, series 2 orange, both checked for color-vision separation on --bg-deep. */
+.writeup figure svg.viz { padding: 4px 0; }
+.viz__grid { stroke: rgba(255, 255, 255, 0.07); stroke-width: 1; }
+.viz__tick { fill: var(--muted); font: 13px var(--mono); }
+.viz__axis-label { fill: var(--muted); font: 13px var(--sans); }
+.viz__panel-title { fill: var(--ink); font: 500 15px var(--sans); }
+.viz__cat { fill: var(--soft); font: 14px var(--sans); }
+.viz__val { fill: var(--ink); font: 500 14px var(--mono); }
+.viz__bar { fill: #4a4a50; }
+.viz__bar--hl { fill: #338ced; }
+.viz__line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.viz__line.viz__s1 { stroke: #338ced; }
+.viz__line.viz__s2 { stroke: #e76624; stroke-dasharray: 6 4; }
+.viz__dot { stroke: var(--bg-deep); stroke-width: 2; }
+.viz__dot.viz__s1 { fill: #338ced; }
+.viz__dot.viz__s2 { fill: #e76624; }
+.viz__ref { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 4 4; }
+.viz__ref-label { fill: var(--muted); font: 12px var(--mono); }
+.viz__hit { fill: transparent; }
+.viz__hit:hover { fill: rgba(255, 255, 255, 0.06); }
+
+.viz-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; font-size: 13px; color: var(--soft); }
+.viz-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.viz-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid #338ced; }
+.viz-legend i.viz-legend__s2 { border-top: 2px dashed #e76624; }
+.viz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.writeup details { margin-top: 14px; font-size: 14px; color: var(--soft); }
+.writeup summary { cursor: pointer; color: var(--ink); }
+.writeup details table td { font-family: var(--mono); font-size: 13px; }
+
+/* Stage sizes as HTML bars, so the text stays readable at any width. */
+.bars { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 14px 16px; padding: 22px 20px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--bg-deep); }
+.bars__label { font-size: 14px; color: var(--soft); text-align: right; }
+.bars__track { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bars__bar { flex: none; height: 24px; min-width: 2px; border-radius: 0 4px 4px 0; background: #4a4a50; }
+.bars__bar--hl { background: #338ced; }
+.bars__val { font: 500 13px var(--mono); color: var(--ink); white-space: nowrap; }
+
+/* On phones the SVGs scale down to about 60%, so their text gets bigger to compensate. */
+@media (max-width: 639px) {
+  .viz-grid { grid-template-columns: minmax(0, 1fr); }
+  .bars { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .bars__label { text-align: left; margin-top: 8px; }
+  .writeup figure svg .diagram__label { font-size: 18px; }
+  .writeup figure svg .diagram__note { font-size: 15px; }
+  .viz--wide .viz__tick, .viz--wide .viz__axis-label, .viz--wide .viz__val { font-size: 19px; }
+  .viz--wide .viz__ref-label { font-size: 17px; }
+}
