@@ -23,3 +23,35 @@
 .article-list h2 { margin-top: 0; font-size: 20px; color: var(--ink); }
 .article-list p { margin-top: 8px; font-size: 15px; }
 .article-list time { display: block; margin-top: 12px; font: 12px var(--mono); letter-spacing: 0.06em; color: var(--muted); }
+
+/* Bar charts drawn in HTML so the text stays readable at phone widths. Set --max (the scale's
+   top) and --tick (gridline step) on .chart, and --v and --c on each row. Series colors are the
+   dark steps of the validated categorical palette, in fixed order. */
+.chart {
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --name-w: 112px; --value-w: 66px;
+  padding: 20px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--bg-deep);
+  font-size: 13px; color: var(--soft);
+}
+.writeup .chart p { margin: 0; font-size: inherit; line-height: 1.4; color: inherit; }
+.writeup .chart .chart__title { font-size: 15px; font-weight: 500; color: var(--ink); }
+.chart__title span { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.writeup ul.chart__legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; }
+.writeup ul.chart__legend li { padding-left: 0; display: flex; align-items: center; gap: 6px; }
+.writeup ul.chart__legend li::before { position: static; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.chart__group { margin-top: 16px; display: grid; gap: 6px; }
+.writeup .chart .chart__label { color: var(--muted); font: 12px var(--mono); letter-spacing: 0.04em; }
+.chart__row, .chart__axis { display: grid; grid-template-columns: var(--name-w) 1fr var(--value-w); align-items: center; gap: 10px; }
+.chart__track {
+  height: 12px;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px calc(var(--tick) / var(--max) * 100%));
+}
+.chart__bar { display: block; height: 100%; width: calc(var(--v) / var(--max) * 100%); border-radius: 0 4px 4px 0; background: var(--c); }
+.chart__value { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.writeup .chart .chart__axis { margin-top: 8px; position: relative; height: 16px; color: var(--muted); font: 11px var(--mono); }
+.chart__axis span { position: absolute; left: calc(var(--name-w) + 10px + (100% - var(--name-w) - var(--value-w) - 20px) * var(--t) / var(--max)); transform: translateX(-50%); white-space: nowrap; }
+.chart__axis span:first-child { transform: none; }
+
+@media (max-width: 479px) {
+  .chart { --name-w: 96px; --value-w: 62px; padding: 16px 14px; }
+}

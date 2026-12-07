@@ -13,7 +13,9 @@
 .page-nav a:not(.page-nav__brand) { padding: 10px 16px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
 .page-nav a:not(.page-nav__brand):hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
 
-.page-foot { padding-bottom: 32px; }
+/* Short pages keep the footer at the bottom of the window; longer pages push it down as usual. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.page-foot { margin-top: auto; padding-bottom: 32px; }
 .page-foot .card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 24px 32px; font-size: 14px; color: var(--muted); }
 .page-foot a { color: var(--ink); }
 .page-foot nav { display: flex; gap: 20px; }
