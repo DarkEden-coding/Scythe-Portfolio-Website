@@ -1,0 +1,44 @@
+/* The Scythe Spaghetti Detection article: the shared article styles plus its own figures and chart. */
+
+@import './article.css';
+
+/* A portrait photo at a readable size instead of the column's full width. */
+.writeup figure.spag-narrow img { width: min(100%, 420px); }
+
+/* Three detection examples side by side, stacked on phones. */
+.spag-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.spag-grid figure { margin: 0; }
+.writeup .spag-note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* Flowchart pieces on top of the shared diagram classes. */
+.spag-diagram__decision { fill: var(--card); stroke: var(--card-border-hover); }
+.spag-diagram__side { fill: none; stroke: var(--card-border-hover); stroke-dasharray: 4 4; }
+.spag-diagram__side-label { fill: var(--soft); font: 14px var(--sans); }
+.spag-diagram__alert { fill: rgba(204, 20, 23, 0.16); stroke: var(--accent-ink); }
+.spag-diagram__muted { stroke: var(--faint); stroke-width: 1.5; fill: none; }
+.spag-diagram__head-muted { fill: var(--faint); }
+.writeup figure svg.spag-diagram { max-width: 560px; margin-inline: auto; }
+
+/* Dumbbell chart: lit frames filled, dark frames as rings in a darker step of the same red. */
+.spag-chart__grid { stroke: var(--line); stroke-width: 1; }
+.spag-chart__tick { fill: var(--muted); font: 12px var(--mono); }
+.spag-chart__name { fill: var(--soft); font: 13px var(--sans); }
+.spag-chart__legend { fill: var(--soft); font: 13px var(--sans); }
+.spag-chart__span { stroke: var(--faint); stroke-width: 2; }
+.spag-chart__lit { fill: #ff4044; stroke: var(--bg-deep); stroke-width: 2; }
+.spag-chart__dark { fill: var(--bg-deep); stroke: #a8494b; stroke-width: 2.5; }
+.spag-chart circle:hover { stroke: var(--ink); }
+.writeup figure svg.spag-chart { padding: 8px 4px; }
+
+.spag-table { margin-top: 16px; }
+.spag-table summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.spag-table summary:hover { color: var(--ink); }
+
+/* The SVGs scale down on phones, so their text gets bigger in SVG units to stay readable. */
+@media (max-width: 639px) {
+  .spag-grid { grid-template-columns: 1fr; }
+  .spag-diagram .diagram__label, .spag-diagram__side-label { font-size: 17px; }
+  .spag-diagram .diagram__note { font-size: 14px; }
+  .spag-chart__name, .spag-chart__legend { font-size: 17px; }
+  .spag-chart__tick { font-size: 15px; }
+}

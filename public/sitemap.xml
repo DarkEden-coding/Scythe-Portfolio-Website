@@ -54,7 +54,7 @@
   </url>
   <url>
     <loc>https://elliotscully.dev/articles/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://elliotscully.dev/articles/eagleeye/</loc>
@@ -62,6 +62,10 @@
   </url>
   <url>
     <loc>https://elliotscully.dev/articles/dripstamp/</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://elliotscully.dev/articles/spaghetti-detection/</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>
