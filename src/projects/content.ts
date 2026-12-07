@@ -260,7 +260,7 @@ export const PROJECTS: ProjectContent[] = [
       'A compact joint for robots, built around an outer-rotor BLDC motor and an ODrive S1 controller. The motor turns a 3D-printed planetary gearbox whose 20 mm stages stack, each one multiplying the reduction by 5.05.',
     highlights: [
       '19 · 29 · 77 teeth: 5.05:1 per planetary stage',
-      'Stacks: 25.5:1 with two stages, 650:1 with four',
+      'Stacks: 25.5:1 with two stages, 652:1 with four',
       'Output on a 61812 bearing, gears on MR105ZZs',
     ],
     stack: ['Onshape', 'BLDC', 'ODrive S1', '3D printing', 'Three.js'],
