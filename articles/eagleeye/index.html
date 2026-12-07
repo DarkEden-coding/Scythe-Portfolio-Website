@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How EagleEye works: an FRC vision system you build as a graph · Elliot Scully</title>
+  <meta name="description" content="How EagleEye finds AprilTags and game pieces on a Raspberry Pi for FRC robots: pipelines as graphs, PnP with pose continuity, temporal acceleration, timestamped NetworkTables output, and a benchmark against PhotonVision." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/articles/eagleeye/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/articles/eagleeye/" />
+  <meta property="og:title" content="How EagleEye works: an FRC vision system you build as a graph" />
+  <meta property="og:description" content="Pipelines as graphs, PnP with pose continuity, temporal acceleration, timestamped NetworkTables output, and a benchmark against PhotonVision." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="https://elliotscully.dev/" />
+  <meta property="article:published_time" content="2026-12-06" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://elliotscully.dev/articles/eagleeye/#article",
+        "headline": "How EagleEye works: an FRC vision system you build as a graph",
+        "description": "How EagleEye finds AprilTags and game pieces on a Raspberry Pi for FRC robots: pipelines as graphs, PnP with pose continuity, temporal acceleration, timestamped NetworkTables output, and a benchmark against PhotonVision.",
+        "url": "https://elliotscully.dev/articles/eagleeye/",
+        "mainEntityOfPage": "https://elliotscully.dev/articles/eagleeye/",
+        "image": "https://elliotscully.dev/og.jpg",
+        "datePublished": "2026-12-06",
+        "dateModified": "2026-12-06",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://elliotscully.dev/#person" },
+        "publisher": { "@id": "https://elliotscully.dev/#person" },
+        "about": { "@id": "https://elliotscully.dev/projects/eagleeye/#project" },
+        "keywords": ["FRC", "AprilTag", "computer vision", "robot localization", "NetworkTables", "Raspberry Pi", "Rust"]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://elliotscully.dev/projects/eagleeye/#project",
+        "name": "EagleEye Vision System",
+        "url": "https://elliotscully.dev/projects/eagleeye/",
+        "codeRepository": "https://github.com/Scythe-Engineering/EagleEye-Vision-System"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://elliotscully.dev/articles/" },
+          { "@type": "ListItem", "position": 3, "name": "How EagleEye works", "item": "https://elliotscully.dev/articles/eagleeye/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/article.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/articles/">All articles</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <article>
+      <p class="writeup__meta mono"><time datetime="2026-12-06">December 6, 2026</time> · Python, Rust, OpenCV, NetworkTables</p>
+      <h1>How EagleEye works</h1>
+      <p class="writeup__lede">EagleEye is the vision system I've been building since early 2024 for FIRST Robotics Competition robots. It runs on a Raspberry Pi 5 next to the robot, finds AprilTags and game pieces in several camera feeds, and tells the robot where it is. This is how it works and what was hard about it.</p>
+      <p class="writeup__links">
+        <a href="https://github.com/Scythe-Engineering/EagleEye-Vision-System" target="_blank" rel="noopener">Code on GitHub</a>
+        <a href="https://scythe-engineering.github.io/EagleEye-Docs/" target="_blank" rel="noopener">Documentation</a>
+        <a href="https://www.chiefdelphi.com/t/eagleeye-120-apriltag-fps-frc-vision-system-with-a-flow-graph-editor-alpha/523976" target="_blank" rel="noopener">Chief Delphi thread</a>
+      </p>
+
+      <h2>Why I built it</h2>
+      <p>FRC robots work out where they are from AprilTags, printed square markers at known spots on the field. PhotonVision already does this. I wanted two things it doesn't make easy. First, trying a new idea should be quick: a team with an idea for a filter or a new kind of detection should be able to add it with a few Python files instead of learning a large codebase. Second, I wanted AprilTag localization and neural object detection running on the same camera at the same time, with no mode switching.</p>
+
+      <h2>The overall shape</h2>
+      <p>EagleEye is a Python service with a Flask web server on port 5001. Each USB camera gets its own capture thread. Each pipeline gets its own thread too, and runs a graph of operations on every new frame. Results go two places: NetworkTables for the robot, and server-sent events for the web UI.</p>
+
+      <figure>
+        <svg viewBox="0 0 760 220" role="img" aria-labelledby="flow-title">
+          <title id="flow-title">Data flow: USB cameras feed one capture thread each, which stamp the capture time. Pipeline graphs, one per camera, read the frames and send results to NetworkTables for the robot and to the web UI over server-sent events.</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+          <rect class="diagram__box" x="16" y="75" width="150" height="70" rx="10" />
+          <text class="diagram__label" x="91" y="106" text-anchor="middle">USB cameras</text>
+          <text class="diagram__note" x="91" y="126" text-anchor="middle">V4L2</text>
+          <rect class="diagram__box" x="206" y="75" width="150" height="70" rx="10" />
+          <text class="diagram__label" x="281" y="106" text-anchor="middle">Capture threads</text>
+          <text class="diagram__note" x="281" y="126" text-anchor="middle">stamp capture time</text>
+          <rect class="diagram__box" x="396" y="75" width="150" height="70" rx="10" />
+          <text class="diagram__label" x="471" y="106" text-anchor="middle">Pipeline graphs</text>
+          <text class="diagram__note" x="471" y="126" text-anchor="middle">one per camera</text>
+          <rect class="diagram__box" x="590" y="20" width="154" height="70" rx="10" />
+          <text class="diagram__label" x="667" y="51" text-anchor="middle">NetworkTables</text>
+          <text class="diagram__note" x="667" y="71" text-anchor="middle">robot code</text>
+          <rect class="diagram__box" x="590" y="130" width="154" height="70" rx="10" />
+          <text class="diagram__label" x="667" y="161" text-anchor="middle">Web UI</text>
+          <text class="diagram__note" x="667" y="181" text-anchor="middle">SSE, live timings</text>
+          <path class="diagram__arrow" d="M166 110H204" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M356 110H394" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M546 110H566V55H588" marker-end="url(#arrow)" />
+          <path class="diagram__arrow" d="M566 110V165H588" marker-end="url(#arrow)" />
+        </svg>
+        <figcaption>Frames carry their capture time all the way to the robot.</figcaption>
+      </figure>
+
+      <p>That capture time matters. On V4L2 it's the kernel's buffer timestamp when the driver reports one, converted to the NetworkTables clock. A pose gets published with the time its frame was captured, not the time processing finished, so robot code uses the timestamp as is and never has to estimate latency.</p>
+
+      <h2>Pipelines are graphs</h2>
+      <p>Instead of picking from a fixed list of pipeline types, you wire a pipeline up in the browser as a graph: camera input, detection, filtering, pose solving and NetworkTables outputs are all nodes, and each node shows its live run time. The editor is plain JavaScript with no graph library. There are templates, and a first-boot wizard generates one pipeline per camera, so most teams never have to build one by hand.</p>
+      <p>On the backend, <code>FlowManager</code> schedules the graph. When a pipeline is built, a forward pass sorts it topologically and gives each operation a timestep, and a backward pass works out when each one has to be done. From that it works out how many threads the graph needs and assigns operations to them. A straight-line pipeline runs on one thread with no locking. Parallel branches, like AprilTags and YOLO on the same frame, run on separate threads and only wait for each other where the graph says they must.</p>
+      <p>There are two kinds of edge. A normal edge carries this frame's output. A default edge carries the previous frame's output and doesn't count for ordering, which is how you build a feedback loop without making a cycle. Temporal acceleration, below, depends on that.</p>
+      <p>Each operation is a Python class. The builder finds it by name and injects things like <code>network_table</code> and <code>logger</code> by constructor argument name; the rest come from the node's settings. Hot paths can be written in Rust with PyO3.</p>
+
+      <h2>From tags to a pose</h2>
+      <p>The default detector is pupil-apriltags on the tag36h11 family. Its detections go into the PnP node, which solves for the camera's pose on the field. A single tag uses OpenCV's IPPE solver, several tags use SQPnP, and both get refined with Levenberg-Marquardt. I wrote that refiner in Rust because OpenCV's <code>solvePnPRefineLM</code> was several times slower on the few dozen points an AprilTag solve has.</p>
+      <p>One tag is ambiguous: two different poses can explain its four corners almost equally well. When the two candidates are within 0.25 px RMS of each other, EagleEye picks the one closer to a pose from the last 250 ms. If a single-tag result still jumps more than 2 m or 0.75 rad from that recent pose, the node outputs nothing. It never repeats or smooths an old pose; every published pose comes from the current frame. The tradeoff is that a real, very sudden move can get rejected, so this check can be turned off.</p>
+      <p>PnP also outputs tag count, mean tag distance and reprojection error, which the robot uses to decide how much to trust each pose.</p>
+
+      <h2>Temporal acceleration</h2>
+      <p>Most of the work in AprilTag detection is scanning image regions with no tags. If you know where the camera was last frame and where the tags are on the field, you can project each tag into the image and only search there. I call this temporal acceleration. Some advanced teams do something like it in custom robot code.</p>
+      <p>The preprocessor is a Rust module. It gets the previous camera pose from PnP over a default edge, projects the tags from the field map, pads each region by 35% and crops it out. The detector searches the crops and maps the corners back to full-frame coordinates. Crops under 32 px skip decimation so the few tag pixels in them aren't thrown away.</p>
+      <p>The obvious risk, which people raised on Chief Delphi, is getting lost after a collision, when the old pose is wrong. If no crop contains a tag, the detector searches the full frame once. So the worst case is about twice the work for one frame, and usually less because the crops are small.</p>
+      <p>I also tried adaptive decimation, downscaling more when a tag is close, after another team said it was critical for their performance. On my rendered field videos it barely changed latency. Someone in the thread pointed out why: it matters most when a tag fills most of the frame, and driving around a 2026 field you're rarely that close.</p>
+
+      <h2>Multiple cameras and the robot side</h2>
+      <p>Each camera gets its own pipeline and publishes a <code>pose</code> and a <code>meta</code> topic under <code>EagleEye/localization/&lt;source&gt;/</code>. EagleEye is an NT4 client, the roboRIO is the server, and every sample carries its frame's capture timestamp.</p>
+      <p>On the robot you copy one Java file, <code>EagleEyeCamera.java</code>. There's no vendordep. One file that only depends on WPILib is less to maintain than a Maven repository, and teams can read the code that decides where their robot thinks it is. It pairs pose and meta by exact timestamp, drops weak observations (by default fewer than 2 tags, over 2 px of reprojection error, or tags more than 6 m away), and passes the rest to WPILib's pose estimator with standard deviations that scale with distance squared over tag count. That estimator is where the cameras get fused with each other and with odometry.</p>
+      <p>For fusing on the coprocessor instead, there's a pose fusion node that averages rotations as quaternions and drops outliers once it has four or more poses.</p>
+      <p>One easy mistake: any node with more than one input averages its inputs' capture times. Put one between PnP and a publisher and the pose and meta topics end up with different timestamps, so the robot can't pair them.</p>
+
+      <h2>Object detection</h2>
+      <p>Object detection runs YOLO models in the same graphs, on CPU (ONNX), NVIDIA GPUs (TensorRT), or a MemryX MX3, an M.2 accelerator that costs about $150. The MX3 node is asynchronous and docks straight onto the camera input, so each result stays paired with the frame it came from. Detection and AprilTags can run on the same camera at once as parallel branches.</p>
+
+      <h2>Numbers</h2>
+      <p>From my testing on a Pi 5:</p>
+      <ul>
+        <li>One camera, AprilTags: 120 FPS at 1280x800.</li>
+        <li>Three cameras, AprilTags: 60 FPS per camera at 1280x800.</li>
+        <li>YOLO26 small on an MX3: 60+ FPS.</li>
+      </ul>
+      <p>AprilTag FPS moves around depending on where the robot is on the field, but temporal acceleration has beaten full-frame detection every time I've measured it.</p>
+      <p>Real match footage has no ground truth, so I made some. A Blender pipeline renders robot routes on the CAD model of the 2026 field, with lighting changes, sensor noise, motion blur and lens distortion, and records the true camera pose for every frame. The replay runs the robot's own graphs.</p>
+      <p>After the Chief Delphi thread I ran PhotonVision on the same data. Both got the exact same 22,080 decoded frames (seven clips at 1280x800) on a Raspberry Pi CM5, with the same calibration and field map. Times are pipeline only, without camera transport or NetworkTables.</p>
+      <div class="writeup__table">
+        <table>
+          <thead>
+            <tr><th scope="col">System</th><th scope="col">Mean time</th><th scope="col">Mean pose error</th><th scope="col">Frames with a pose</th><th scope="col">Tags matched</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">EagleEye, temporal</th><td>5.91 ms</td><td>4.7 cm</td><td>89.91%</td><td>80.03%</td></tr>
+            <tr><th scope="row">PhotonVision, decimate 1</th><td>43.67 ms</td><td>6.0 cm</td><td>88.56%</td><td>81.59%</td></tr>
+            <tr><th scope="row">PhotonVision, decimate 2</th><td>18.42 ms</td><td>6.4 cm</td><td>86.15%</td><td>75.35%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>So EagleEye was about 7.4x faster than PhotonVision at decimate 1 and 3.1x faster at decimate 2, with lower mean pose error. PhotonVision at decimate 1 matched slightly more tags. That column is a proxy, since visible tags in the dataset are only marked as provisional. The two systems had large pose noise in quite different situations, which makes me think combining ideas from both could cut pose variance without an IMU. The <a href="https://scythe-engineering.github.io/EagleEye-Docs/benchmarks" target="_blank" rel="noopener">full report</a> has the per-frame data.</p>
+
+      <h2>What's next</h2>
+      <p>EagleEye is alpha. I've done a lot of simulation and bench testing and very little on a real robot in a real match, so the most useful thing right now is teams running it and telling me what breaks. Beyond that:</p>
+      <ul>
+        <li>Using the gyro to predict tag regions, if there's interest. Right now prediction only uses the camera's last pose.</li>
+        <li>Better region filters. There's a distance limit today; handling occlusion would help.</li>
+        <li>SystemCore. I have a branch for the new WPILib alpha but haven't been able to test it on the hardware yet.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/eagleeye/">EagleEye project</a>
+        <a href="/articles/">All articles</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
