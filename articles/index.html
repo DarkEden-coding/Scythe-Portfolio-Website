@@ -33,11 +33,11 @@
         "mainEntity": {
           "@type": "ItemList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "url": "https://elliotscully.dev/articles/scouting-data-compression/", "name": "Scouting data in a 40×40 image: passing FRC match data by camera" },
-            { "@type": "ListItem", "position": 2, "url": "https://elliotscully.dev/articles/frc-2026-shooting/", "name": "Shooting while moving: the aiming solver on FRC Team 3322's 2026 robot" },
-            { "@type": "ListItem", "position": 3, "url": "https://elliotscully.dev/articles/spaghetti-detection/", "name": "How Scythe catches failed 3D prints" },
-            { "@type": "ListItem", "position": 4, "url": "https://elliotscully.dev/articles/dripstamp/", "name": "How DripStamp works: Apple Wallet stamp cards for coffee shops" },
-            { "@type": "ListItem", "position": 5, "url": "https://elliotscully.dev/articles/eagleeye/", "name": "How EagleEye works: an FRC vision system you build as a graph" }
+            { "@type": "ListItem", "position": 1, "url": "https://elliotscully.dev/articles/eagleeye/", "name": "How EagleEye works: an FRC vision system you build as a graph" },
+            { "@type": "ListItem", "position": 2, "url": "https://elliotscully.dev/articles/dripstamp/", "name": "How DripStamp works: Apple Wallet stamp cards for coffee shops" },
+            { "@type": "ListItem", "position": 3, "url": "https://elliotscully.dev/articles/frc-2026-shooting/", "name": "Shooting while moving: the aiming solver on FRC Team 3322's 2026 robot" },
+            { "@type": "ListItem", "position": 4, "url": "https://elliotscully.dev/articles/spaghetti-detection/", "name": "How Scythe catches failed 3D prints" },
+            { "@type": "ListItem", "position": 5, "url": "https://elliotscully.dev/articles/scouting-data-compression/", "name": "Scouting data in a 40×40 image: passing FRC match data by camera" }
           ]
         }
       },
@@ -76,9 +76,14 @@
     <p class="writeup__lede">Longer write-ups on how some of my projects work and what was hard about them.</p>
 
     <div class="article-list">
-      <a href="/articles/scouting-data-compression/">
-        <h2>Scouting data in a 40×40 image</h2>
-        <p>Passing FRC match data from tablets to a laptop by camera: a schema, bit-planes, zstd and AprilTag anchors, plus a robustness test of the decoder.</p>
+      <a href="/articles/eagleeye/">
+        <h2>How EagleEye works</h2>
+        <p>An FRC vision system you build as a graph: PnP with pose continuity, temporal acceleration, timestamped NetworkTables output, and a benchmark against PhotonVision.</p>
+        <time datetime="2026-12-06">December 6, 2026</time>
+      </a>
+      <a href="/articles/dripstamp/">
+        <h2>How DripStamp works</h2>
+        <p>Apple Wallet stamp cards for coffee shops: signed passes kept current over APNs, single-use QR codes against double stamping, a paired staff app, and Stripe billing with a gentle lapse.</p>
         <time datetime="2026-12-07">December 7, 2026</time>
       </a>
       <a href="/articles/frc-2026-shooting/">
@@ -91,15 +96,10 @@
         <p>A self-hosted print failure detector for Klipper: one monitor loop, a local YOLOv8 model, decision models, pausing before asking, and what testing on real prints showed.</p>
         <time datetime="2026-12-07">December 7, 2026</time>
       </a>
-      <a href="/articles/dripstamp/">
-        <h2>How DripStamp works</h2>
-        <p>Apple Wallet stamp cards for coffee shops: signed passes kept current over APNs, single-use QR codes against double stamping, a paired staff app, and Stripe billing with a gentle lapse.</p>
+      <a href="/articles/scouting-data-compression/">
+        <h2>Scouting data in a 40×40 image</h2>
+        <p>Passing FRC match data from tablets to a laptop by camera: a schema, bit-planes, zstd and AprilTag anchors, plus a robustness test of the decoder.</p>
         <time datetime="2026-12-07">December 7, 2026</time>
-      </a>
-      <a href="/articles/eagleeye/">
-        <h2>How EagleEye works</h2>
-        <p>An FRC vision system you build as a graph: PnP with pose continuity, temporal acceleration, timestamped NetworkTables output, and a benchmark against PhotonVision.</p>
-        <time datetime="2026-12-06">December 6, 2026</time>
       </a>
     </div>
   </main>
