@@ -11,7 +11,8 @@
     "test": "vitest run",
     "bake": "node scripts/bake.mjs",
     "bench": "node bench/run.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
