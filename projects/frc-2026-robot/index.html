@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FRC 2026 robot: Team 3322’s turret shooter · Elliot Scully</title>
+  <meta name="description" content="FRC Team 3322’s 2026 robot, a turret-mounted flywheel shooter. Elliot Scully was its driver, lead programmer and one of its main designers, and wrote 178 of the 275 commits in its code." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/frc-2026-robot/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/frc-2026-robot/" />
+  <meta property="og:title" content="FRC 2026 robot: Team 3322’s turret shooter" />
+  <meta property="og:description" content="Team 3322’s 2026 FRC robot picks up foam balls and shoots them from a flywheel on a turret. I drove it, led its code and was one of its main designers." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": "https://elliotscully.dev/projects/frc-2026-robot/#project",
+        "name": "FRC 2026 robot",
+        "description": "FRC Team 3322’s 2026 robot, a turret-mounted flywheel shooter. Elliot Scully was its driver, lead programmer and one of its main designers.",
+        "url": "https://elliotscully.dev/projects/frc-2026-robot/",
+        "author": { "@id": "https://elliotscully.dev/#person" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Mechanical", "item": "https://elliotscully.dev/#mechanical" },
+          { "@type": "ListItem", "position": 3, "name": "FRC 2026 robot", "item": "https://elliotscully.dev/projects/frc-2026-robot/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev/" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#mechanical">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · FRC Team 3322 · Java, WPILib, AdvantageKit, PathPlanner</p>
+    <h1>FRC 2026 robot</h1>
+    <p class="writeup__lede">Team 3322’s robot for the 2026 FRC season. It picks up foam balls, carries them in a hopper and shoots them from a flywheel on a turret. I was the driver, the lead programmer and one of the main designers.</p>
+    <p class="writeup__links">
+      <a href="https://github.com/frc3322/Code-2026" target="_blank" rel="noopener">Robot code on GitHub</a>
+    </p>
+
+    <figure>
+      <video src="/src/assets/projects/frc-2026-robot-drive.mp4" poster="/src/assets/projects/frc-2026-robot-1.webp" width="960" height="540" controls muted loop playsinline preload="none"></video>
+      <figcaption>The robot on the practice field, in slow motion. The turret sits on top, behind the clear hopper.</figcaption>
+    </figure>
+
+    <h2>My part</h2>
+    <p>I was on Team 3322 from my sophomore year of high school through senior year. On the 2026 robot I drove it, led the code and was one of the main designers. I wrote 178 of the 275 commits in the robot code.</p>
+
+    <h2>The shooter and turret</h2>
+    <p>The shooter is a flywheel between pocketed aluminum plates, with an adjustable 3D-printed hood. It sits on a turret, so it can aim without turning the whole robot. The turret rides on a big aluminum gear ring driven by a small pinion, and balls feed up through the middle of the ring into the shooter.</p>
+
+    <figure>
+      <video src="/src/assets/projects/frc-2026-robot-shooter.mp4" poster="/src/assets/projects/frc-2026-robot-2.webp" width="960" height="540" controls muted loop playsinline preload="none"></video>
+      <figcaption>The shooter firing balls out of the hopper, in slow motion.</figcaption>
+    </figure>
+
+    <figure>
+      <video src="/src/assets/projects/frc-2026-robot-feed.mp4" poster="/src/assets/projects/frc-2026-robot-feed-poster.webp" width="960" height="540" controls muted loop playsinline preload="none"></video>
+      <figcaption>Bench testing the feed: a roller squeezes a ball and pushes it up into the turret ring.</figcaption>
+    </figure>
+
+    <figure class="writeup__tall">
+      <video src="/src/assets/projects/frc-2026-robot-turret.mp4" poster="/src/assets/projects/frc-2026-robot-3.webp" width="720" height="1280" controls muted loop playsinline preload="none"></video>
+      <figcaption>Looking down through the turret ring as a ball comes up the middle and stops between the tabs.</figcaption>
+    </figure>
+
+    <h2>The code</h2>
+    <p>The robot code is Java on WPILib, built on AdvantageKit. Each subsystem (swerve drive, intake, indexer, transfer, turret and shooter) talks to its hardware through an IO layer, with a simulated version next to the real one, so code can run and be checked without the robot. Autos are built with PathPlanner.</p>
+    <p>Aiming goes through a ballistics solver. It works out the turret angle and the shot angle together and accounts for the robot’s own velocity, so the robot can shoot while it drives. The turret follows the target with a profiled PID controller and handles wrapping around a full turn.</p>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Java</li><li>WPILib</li><li>AdvantageKit</li><li>PathPlanner</li><li>Phoenix 6</li><li>REVLib</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/eagleeye/">EagleEye</a>
+        <a href="/#mechanical">All projects</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

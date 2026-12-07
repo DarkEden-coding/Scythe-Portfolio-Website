@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom CoreXY 3D printer · Elliot Scully</title>
+  <meta name="description" content="An enclosed CoreXY 3D printer Elliot Scully designed in Onshape and built himself, including the toolhead, with a quarter-inch aluminum bed on two Z leadscrews." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/corexy-printer/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/corexy-printer/" />
+  <meta property="og:title" content="Custom CoreXY 3D printer" />
+  <meta property="og:description" content="A fast, enclosed CoreXY 3D printer I designed in Onshape and built myself, toolhead included." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": "https://elliotscully.dev/projects/corexy-printer/#project",
+        "name": "Custom CoreXY 3D printer",
+        "description": "An enclosed CoreXY 3D printer designed in Onshape and built by Elliot Scully, including the toolhead.",
+        "url": "https://elliotscully.dev/projects/corexy-printer/",
+        "author": { "@id": "https://elliotscully.dev/#person" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Mechanical", "item": "https://elliotscully.dev/#mechanical" },
+          { "@type": "ListItem", "position": 3, "name": "CoreXY 3D printer", "item": "https://elliotscully.dev/projects/corexy-printer/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev/" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#mechanical">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · Onshape, CoreXY, 3D printing</p>
+    <h1>Custom CoreXY 3D printer</h1>
+    <p class="writeup__lede">A fast, enclosed 3D printer that I designed in Onshape and built myself, toolhead included. I’ve been building my own printers for a few years, and this is the newest version.</p>
+
+    <figure class="writeup__tall">
+      <img src="/src/assets/projects/corexy-printer-1.webp" alt="The enclosed printer on a wooden desk: black aluminum frame, clear panels, red printed parts and a teal build plate" width="960" height="1024" />
+      <figcaption>The finished printer. Black aluminum frame, clear panels and red printed parts.</figcaption>
+    </figure>
+
+    <h2>How it’s built</h2>
+    <p>The whole machine is my own design. It still uses bought parts, like the Orbiter extruder and the Creality Spider hotend.</p>
+    <ul>
+      <li><b>The toolhead.</b> An Orbiter extruder on an LDO 36 mm pancake stepper, a Creality Spider hotend, and two blower fans for part cooling in a red printed shroud.</li>
+      <li><b>CoreXY motion.</b> Two motors at the back drive the belts that move the toolhead around.</li>
+      <li><b>A heavy bed.</b> The bed plate is quarter-inch aluminum. It rides on four rods, and two Z motors lift it on leadscrews.</li>
+      <li><b>The enclosure.</b> Clear panels and doors all around, the electronics in their own bay, and a big exhaust fan.</li>
+    </ul>
+
+    <figure class="writeup__tall">
+      <video src="/src/assets/projects/corexy-printer-printing.mp4" poster="/src/assets/projects/corexy-printer-printing-poster.webp" width="720" height="1280" controls muted loop playsinline preload="none"></video>
+      <figcaption>Printing a pair of red parts.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/src/assets/projects/corexy-printer-2.webp" alt="Close-up of the toolhead: an LDO pancake stepper on the extruder, two blower fans in a red shroud, and the CoreXY belts" width="1280" height="960" loading="lazy" decoding="async" />
+      <figcaption>The toolhead. The pancake stepper drives the extruder, with the two cooling fans below it.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/src/assets/projects/corexy-printer-3.webp" alt="A constant-force spring in a red printed holder, next to a Z leadscrew and the linear rods above the build plate" width="1280" height="960" loading="lazy" decoding="async" />
+      <figcaption>A constant-force spring runs down from the top of the frame, next to a Z leadscrew and the rods.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/src/assets/projects/corexy-printer-4.webp" alt="Underside of the bed carriage: an aluminum plate with curved cutouts, two leadscrews, four rods and a fan on each side" width="1280" height="960" loading="lazy" decoding="async" />
+      <figcaption>Under the bed. The carriage plate has curved cutouts, with the two leadscrews and four rods around it.</figcaption>
+    </figure>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Onshape</li><li>CoreXY</li><li>Orbiter extruder</li><li>Creality Spider</li><li>3D printing</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/actuator/">Robotic actuator</a>
+        <a href="/#mechanical">All projects</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -24,4 +24,6 @@ export const STATIONS: Record<string, Station> = {
   dripstamp: { preset: 4, move: [0.7, 0.8, 0.55], lambda: 2.2, yaw: -2.5, pitch: 0.6, distance: 2.4 },
   // No bore: the actuator stands in a gap the cube leaves open by itself, found from here.
   actuator: { preset: 3, move: [0.45, 0.35, 0.7], lambda: 1.6, yaw: -0.62, pitch: 0.22, distance: 2.3, bore: 0, dive: true },
+  'frc-2026-robot': { preset: 1, move: [0.72, 0.4, 0.62], lambda: 1.9, yaw: -0.95, pitch: -0.12, distance: 2.3 },
+  'corexy-printer': { preset: 3, move: [0.25, 0.68, 0.3], lambda: 1.4, yaw: 1.05, pitch: 0.42, distance: 2.3 },
 };
