@@ -1,0 +1,14 @@
+/* DripStamp article: sequence diagrams, side-by-side phone shots. Loaded after article.css. */
+
+/* Sequence diagrams need room for their labels; on narrow screens they scroll sideways. */
+.ds-wide { overflow-x: auto; border-radius: 12px; }
+.ds-wide svg { min-width: 680px; }
+
+.ds-life { stroke: var(--card-border-hover); stroke-width: 1; stroke-dasharray: 4 5; }
+.diagram__arrow.ds-ret { stroke-dasharray: 5 4; }
+.ds-msg { fill: var(--soft); font: 13px var(--sans); }
+.ds-step { fill: var(--bg); stroke: var(--card-border-hover); }
+.ds-hot { stroke: var(--accent-ink); }
+
+.ds-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 560px; }
+.ds-pair img { width: 100%; }

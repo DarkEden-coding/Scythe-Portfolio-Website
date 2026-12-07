@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How DripStamp works: Apple Wallet stamp cards for coffee shops · Elliot Scully</title>
+  <meta name="description" content="The architecture behind DripStamp: signed Apple Wallet passes kept current over APNs, a web card fallback, single-use QR codes that stop double stamping, a paired iPhone staff app, a local trial with Stripe billing, and one Go binary on SQLite." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/articles/dripstamp/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/articles/dripstamp/" />
+  <meta property="og:title" content="How DripStamp works: Apple Wallet stamp cards for coffee shops" />
+  <meta property="og:description" content="Signed Wallet passes kept current over APNs, a web card fallback, single-use QR codes, a paired staff app, and one Go binary on SQLite." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="https://elliotscully.dev/" />
+  <meta property="article:published_time" content="2026-12-07" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://elliotscully.dev/articles/dripstamp/#article",
+        "headline": "How DripStamp works: Apple Wallet stamp cards for coffee shops",
+        "description": "The architecture behind DripStamp: signed Apple Wallet passes kept current over APNs, a web card fallback, single-use QR codes that stop double stamping, a paired iPhone staff app, a local trial with Stripe billing, and one Go binary on SQLite.",
+        "url": "https://elliotscully.dev/articles/dripstamp/",
+        "mainEntityOfPage": "https://elliotscully.dev/articles/dripstamp/",
+        "image": "https://elliotscully.dev/og.jpg",
+        "datePublished": "2026-12-07",
+        "dateModified": "2026-12-07",
+        "inLanguage": "en-US",
+        "author": { "@id": "https://elliotscully.dev/#person" },
+        "publisher": { "@id": "https://elliotscully.dev/#person" },
+        "about": { "@id": "https://elliotscully.dev/projects/dripstamp/#project" },
+        "keywords": ["Apple Wallet", "PassKit", "APNs", "loyalty cards", "Go", "SQLite", "SwiftUI", "Stripe"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://elliotscully.dev/projects/dripstamp/#project",
+        "name": "DripStamp",
+        "url": "https://elliotscully.dev/projects/dripstamp/",
+        "applicationCategory": "BusinessApplication"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Articles", "item": "https://elliotscully.dev/articles/" },
+          { "@type": "ListItem", "position": 3, "name": "How DripStamp works", "item": "https://elliotscully.dev/articles/dripstamp/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/article.css" />
+  <link rel="stylesheet" href="/src/pages/article-dripstamp.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/articles/">All articles</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <article>
+      <p class="writeup__meta mono"><time datetime="2026-12-07">December 7, 2026</time> · Go, SQLite, SwiftUI, PassKit, APNs, Stripe</p>
+      <h1>How DripStamp works</h1>
+      <p class="writeup__lede">DripStamp is the stamp card product I build at Scythe Engineering. A coffee shop signs up, sets a reward and prints a QR poster. Customers scan it and save a card to Apple Wallet, or keep it in the browser, with no app and no account. Staff stamp and redeem with an iPhone app. This is how the pieces fit together and why I built them the way I did.</p>
+      <p class="writeup__links">
+        <a href="https://dripstamp.scytheengineering.com/" target="_blank" rel="noopener">dripstamp.scytheengineering.com</a>
+        <a href="https://apps.apple.com/us/app/dripstamp-staff/id6838573714" target="_blank" rel="noopener">DripStamp Staff on the App Store</a>
+        <a href="/projects/dripstamp/">Project page</a>
+      </p>
+
+      <figure>
+        <img src="/src/assets/articles/dripstamp/site-desktop.webp" alt="The DripStamp home page in its dark espresso theme. The heading reads Stamp cards for coffee shops, with a Sign up your shop button, the price line 30 days free, then $5 a month or $55 a year, and a demo card for a shop called Bean There with five of nine stamps and a QR code." width="1600" height="1000" />
+        <figcaption>The public site, with a demo card for a made-up shop called Bean There.</figcaption>
+      </figure>
+
+      <h2>The constraints</h2>
+      <p>Paper stamp cards are the bar. A small shop won't run hardware or ask customers to install an app. The customer side had to be a scan and a tap, the counter side had to be faster than a hole punch, and it all had to run cheaply enough that $5 a month makes sense.</p>
+      <p>Apple Wallet covers most of the customer side. A pass sits on the lock screen, shows a QR code, and updates when the server tells it to. Everyone else gets the same card as a web page, and Android users can also save it to Google Wallet.</p>
+
+      <h2>The overall shape</h2>
+      <p>The server is one Go binary. It serves the site, join pages, owner dashboard, staff API and Apple's pass web service, and runs the background jobs. Data lives in SQLite. Nothing listens on a public port; a Cloudflare Tunnel is the only way in.</p>
+
+      <figure>
+        <svg viewBox="0 0 760 360" role="img" aria-labelledby="arch-title">
+          <title id="arch-title">System architecture. Customer phones, the staff iPhone app and owner browsers reach a Cloudflare Tunnel, which forwards to one Go server. The server handles web pages, the staff API, the Wallet web service, and billing and jobs, and stores everything in SQLite. It calls out to APNs for pass pushes, Google Wallet for object updates, Stripe for checkout and webhooks, and an email service for sign-in links. Litestream streams the database to object storage.</title>
+          <defs>
+            <marker id="ds-arch-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+          <rect class="diagram__box" x="16" y="40" width="170" height="60" rx="10" />
+          <text class="diagram__label" x="101" y="66" text-anchor="middle">Customer phone</text>
+          <text class="diagram__note" x="101" y="86" text-anchor="middle">Wallet or browser</text>
+          <rect class="diagram__box" x="16" y="140" width="170" height="60" rx="10" />
+          <text class="diagram__label" x="101" y="166" text-anchor="middle">Staff iPhone</text>
+          <text class="diagram__note" x="101" y="186" text-anchor="middle">DripStamp Staff</text>
+          <rect class="diagram__box" x="16" y="240" width="170" height="60" rx="10" />
+          <text class="diagram__label" x="101" y="266" text-anchor="middle">Owner browser</text>
+          <text class="diagram__note" x="101" y="286" text-anchor="middle">dashboard</text>
+
+          <rect class="diagram__box" x="222" y="135" width="124" height="70" rx="10" />
+          <text class="diagram__label" x="284" y="166" text-anchor="middle">Cloudflare</text>
+          <text class="diagram__note" x="284" y="186" text-anchor="middle">tunnel, TLS</text>
+
+          <rect class="diagram__box ds-hot" x="376" y="24" width="206" height="252" rx="12" />
+          <text class="diagram__label" x="479" y="50" text-anchor="middle">Go server, one binary</text>
+          <rect class="ds-step" x="392" y="64" width="174" height="40" rx="8" />
+          <text class="diagram__note" x="479" y="89" text-anchor="middle">site, join, web cards</text>
+          <rect class="ds-step" x="392" y="114" width="174" height="40" rx="8" />
+          <text class="diagram__note" x="479" y="139" text-anchor="middle">staff API</text>
+          <rect class="ds-step" x="392" y="164" width="174" height="40" rx="8" />
+          <text class="diagram__note" x="479" y="189" text-anchor="middle">Wallet web service</text>
+          <rect class="ds-step" x="392" y="214" width="174" height="40" rx="8" />
+          <text class="diagram__note" x="479" y="239" text-anchor="middle">billing, jobs, pushes</text>
+
+          <rect class="diagram__box" x="376" y="298" width="206" height="48" rx="10" />
+          <text class="diagram__label" x="479" y="320" text-anchor="middle">SQLite</text>
+          <text class="diagram__note" x="479" y="337" text-anchor="middle">WAL, one writer</text>
+
+          <rect class="diagram__box" x="604" y="24" width="150" height="48" rx="10" />
+          <text class="diagram__label" x="679" y="45" text-anchor="middle">APNs</text>
+          <text class="diagram__note" x="679" y="62" text-anchor="middle">pass pushes</text>
+          <rect class="diagram__box" x="604" y="82" width="150" height="48" rx="10" />
+          <text class="diagram__label" x="679" y="103" text-anchor="middle">Google Wallet</text>
+          <text class="diagram__note" x="679" y="120" text-anchor="middle">object updates</text>
+          <rect class="diagram__box" x="604" y="140" width="150" height="48" rx="10" />
+          <text class="diagram__label" x="679" y="161" text-anchor="middle">Stripe</text>
+          <text class="diagram__note" x="679" y="178" text-anchor="middle">checkout, webhooks</text>
+          <rect class="diagram__box" x="604" y="198" width="150" height="48" rx="10" />
+          <text class="diagram__label" x="679" y="219" text-anchor="middle">Email</text>
+          <text class="diagram__note" x="679" y="236" text-anchor="middle">sign-in links</text>
+          <rect class="diagram__box" x="604" y="298" width="150" height="48" rx="10" />
+          <text class="diagram__label" x="679" y="319" text-anchor="middle">Object storage</text>
+          <text class="diagram__note" x="679" y="336" text-anchor="middle">Litestream replica</text>
+
+          <path class="diagram__arrow" d="M186 70H202V160H220" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M186 170H220" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M186 270H202V180H220" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M346 170H374" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M479 276V296" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M582 48H602" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M582 106H602" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M582 164H602" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M582 222H602" marker-end="url(#ds-arch-head)" />
+          <path class="diagram__arrow" d="M582 322H602" marker-end="url(#ds-arch-head)" />
+        </svg>
+        <figcaption>Everything runs in one process next to one database file. The only inbound path is the tunnel.</figcaption>
+      </figure>
+
+      <p>SQLite instead of Postgres was deliberate. A stamp card is a few counters and a log of scans. One file next to the binary means no database server to run, and every query is a function call instead of a network round trip. The cost is one machine and one writer. The single writer turns out to help, as shown below, and Litestream covers the one machine by streaming every change to object storage.</p>
+      <p>When a card changes, the stamp logic calls one small notifier interface. The Apple Wallet pusher, the Google Wallet sync and the web card hub all implement it, and the stamp code knows none of them.</p>
+
+      <h2>Joining without an app</h2>
+      <p>The poster QR opens the shop's join page, which shows the button that fits the device: Add to Apple Wallet on an iPhone, Google Wallet on Android, and a web card everywhere else or by choice. Making a card asks for nothing. Customers can attach a verified email later to recover their cards on a new phone.</p>
+
+      <figure>
+        <svg viewBox="0 0 760 250" role="img" aria-labelledby="join-title">
+          <title id="join-title">Customer join flow. The poster QR opens the shop's join page, which picks a button from the user agent. iPhones download a signed pass, which Apple Wallet then registers for push updates. Android phones get a Google Wallet save link. Everything else gets a web card, which holds its secret in a cookie and long-polls for changes.</title>
+          <defs>
+            <marker id="ds-join-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+          </defs>
+          <rect class="diagram__box" x="16" y="95" width="130" height="60" rx="10" />
+          <text class="diagram__label" x="81" y="121" text-anchor="middle">Poster QR</text>
+          <text class="diagram__note" x="81" y="141" text-anchor="middle">at the counter</text>
+          <rect class="diagram__box ds-hot" x="182" y="95" width="150" height="60" rx="10" />
+          <text class="diagram__label" x="257" y="121" text-anchor="middle">Join page</text>
+          <text class="diagram__note" x="257" y="141" text-anchor="middle">no account</text>
+          <rect class="diagram__box" x="378" y="20" width="176" height="60" rx="10" />
+          <text class="diagram__label" x="466" y="46" text-anchor="middle">Signed .pkpass</text>
+          <text class="diagram__note" x="466" y="66" text-anchor="middle">iPhone</text>
+          <rect class="diagram__box" x="378" y="95" width="176" height="60" rx="10" />
+          <text class="diagram__label" x="466" y="121" text-anchor="middle">Google save link</text>
+          <text class="diagram__note" x="466" y="141" text-anchor="middle">Android</text>
+          <rect class="diagram__box" x="378" y="170" width="176" height="60" rx="10" />
+          <text class="diagram__label" x="466" y="196" text-anchor="middle">Web card</text>
+          <text class="diagram__note" x="466" y="216" text-anchor="middle">anything, or by choice</text>
+          <rect class="diagram__box" x="590" y="20" width="154" height="60" rx="10" />
+          <text class="diagram__label" x="667" y="46" text-anchor="middle">Apple Wallet</text>
+          <text class="diagram__note" x="667" y="66" text-anchor="middle">registers for push</text>
+          <rect class="diagram__box" x="590" y="95" width="154" height="60" rx="10" />
+          <text class="diagram__label" x="667" y="121" text-anchor="middle">Google Wallet</text>
+          <text class="diagram__note" x="667" y="141" text-anchor="middle">server-side object</text>
+          <rect class="diagram__box" x="590" y="170" width="154" height="60" rx="10" />
+          <text class="diagram__label" x="667" y="196" text-anchor="middle">Browser</text>
+          <text class="diagram__note" x="667" y="216" text-anchor="middle">long-polls changes</text>
+          <path class="diagram__arrow" d="M146 125H180" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M332 125H354V50H376" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M354 125H376" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M354 125V200H376" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M554 50H588" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M554 125H588" marker-end="url(#ds-join-head)" />
+          <path class="diagram__arrow" d="M554 200H588" marker-end="url(#ds-join-head)" />
+        </svg>
+        <figcaption>One join page, three kinds of card. All three show the same QR code and update from the same notifier.</figcaption>
+      </figure>
+
+      <p>With no account, the card itself has to be the credential. Each card has a secret derived from its id with a server-side key, so it's never stored. Wallet passes carry it as their authentication token. For web cards, the secret arrives in the URL fragment, which browsers never send to servers, and the page moves it into a cookie. Losing the cookie means losing the card unless an email was attached. I accepted that, because asking for an account at the counter would lose most customers.</p>
+
+      <figure class="writeup__tall">
+        <img src="/src/assets/articles/dripstamp/site-phone.webp" alt="The DripStamp home page on a phone in the dark espresso theme, with the Sign up your shop button, the pricing line and the top of the Bean There demo card." width="780" height="1688" loading="lazy" decoding="async" />
+        <figcaption>The same site at phone width.</figcaption>
+      </figure>
+
+      <h2>Building and signing a pass</h2>
+      <p>An Apple Wallet pass is a zip file: <code>pass.json</code>, the images, a manifest with a hash of every file, and a detached PKCS#7 signature over that manifest, made with the Pass Type ID certificate and Apple's intermediate chained in. Wallet rejects anything that doesn't match. The server builds each pass in memory on request.</p>
+      <p>DripStamp uses the store card style. The header shows progress like <code>8/9</code>, a field below says how far the card is from a reward, and the back has the rules and a link to the web version. Wallet can't lay out a grid of circles, so the server draws the stamps into the strip image per theme, with a badge when rewards are banked.</p>
+
+      <figure>
+        <img src="/src/assets/articles/dripstamp/pass-demo.webp" alt="Two versions of a Bean There stamp card in the espresso theme, side by side. On the left, 8 of 9 stamps are filled and the reward line says 1 more to a free drink. After one stamp, on the right, the slots are empty, a star badge marked times 1 shows a banked reward, the reward line says Free drink ready, and the QR code and the code under it have changed." width="1600" height="814" loading="lazy" decoding="async" />
+        <figcaption>A demo pass for Bean There before and after the ninth stamp. The strip and monogram come from DripStamp's image code, in a mockup of Wallet's layout. The code under the QR changes too.</figcaption>
+      </figure>
+
+      <p>A strip takes tens of milliseconds to render, but every card at a shop shares a handful of them, so strips sit in an LRU cache keyed on what they draw, and finished passes are cached by card version. Shop names were a surprise. Wallet cuts the logo text off at about a third of the screen width, so long names get drawn into the logo image instead, wrapped and shrunk to fit.</p>
+
+      <h2>Keeping the pass current</h2>
+      <p>A pass can't be edited on the phone. The server tells Wallet something changed, and Wallet comes back for a new copy. This is Apple's Wallet web service protocol, and it's what makes a stamp show up instantly.</p>
+
+      <figure>
+        <div class="ds-wide">
+          <svg viewBox="0 0 760 390" role="img" aria-labelledby="push-title">
+            <title id="push-title">Pass update sequence. The server commits a card change, which bumps its version and update time, and queues a push. It sends an empty push through APNs to each device registered for the card. APNs wakes Wallet on the iPhone. Wallet asks the server which passes changed since its last tag and gets the serial numbers and a new tag. It then requests the pass with If-Modified-Since, gets the newly signed pass, redraws the card and shows the change message on the lock screen.</title>
+            <defs>
+              <marker id="ds-push-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+            </defs>
+            <rect class="diagram__box ds-hot" x="30" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="105" y="37" text-anchor="middle">DripStamp server</text>
+            <rect class="diagram__box" x="305" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="380" y="37" text-anchor="middle">APNs</text>
+            <rect class="diagram__box" x="580" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="655" y="37" text-anchor="middle">Wallet on iPhone</text>
+            <path class="ds-life" d="M105 50V380M380 50V380M655 50V380" />
+
+            <rect class="ds-step" x="20" y="64" width="170" height="40" rx="6" />
+            <text class="diagram__note" x="105" y="81" text-anchor="middle">commit: version + 1,</text>
+            <text class="diagram__note" x="105" y="96" text-anchor="middle">queue the card id</text>
+            <text class="ds-msg" x="242" y="128" text-anchor="middle">empty push, per device</text>
+            <path class="diagram__arrow" d="M105 136H376" marker-end="url(#ds-push-head)" />
+            <text class="ds-msg" x="517" y="160" text-anchor="middle">wake</text>
+            <path class="diagram__arrow" d="M380 168H651" marker-end="url(#ds-push-head)" />
+            <text class="ds-msg" x="380" y="196" text-anchor="middle">which passes changed since my tag?</text>
+            <path class="diagram__arrow" d="M655 204H109" marker-end="url(#ds-push-head)" />
+            <text class="ds-msg" x="380" y="230" text-anchor="middle">serial numbers + new tag</text>
+            <path class="diagram__arrow ds-ret" d="M105 238H651" marker-end="url(#ds-push-head)" />
+            <text class="ds-msg" x="380" y="264" text-anchor="middle">GET pass, If-Modified-Since</text>
+            <path class="diagram__arrow" d="M655 272H109" marker-end="url(#ds-push-head)" />
+            <text class="ds-msg" x="380" y="298" text-anchor="middle">newly signed .pkpass</text>
+            <path class="diagram__arrow ds-ret" d="M105 306H651" marker-end="url(#ds-push-head)" />
+            <rect class="ds-step" x="560" y="324" width="190" height="40" rx="6" />
+            <text class="diagram__note" x="655" y="341" text-anchor="middle">redraw, show the change</text>
+            <text class="diagram__note" x="655" y="356" text-anchor="middle">message on lock screen</text>
+          </svg>
+        </div>
+        <figcaption>The push carries no data. It only tells Wallet to ask.</figcaption>
+      </figure>
+
+      <p>When a pass is added, Wallet registers the device and its push token with the server. After a change, the server sends an empty push to each registered device over HTTP/2, authenticated with the same certificate that signs the passes. Wallet asks which passes changed since its last tag and downloads each one. Tokens APNs reports as gone are deleted, and each card keeps at most ten registrations.</p>
+      <p>One detail is easy to get wrong. Wallet's tags and <code>If-Modified-Since</code> work in whole seconds, and a stamp followed by a quick undo can land two changes in the same second. A naive "not modified" drops the second one and leaves a pass showing a stamp the card doesn't have. So the server answers 304 only when the card is strictly older than the date Wallet sent, and lists cards from the tag's own second again. The worst case is a redundant download.</p>
+      <p>Pushes go through a de-duplicated FIFO with at most one entry per card. A burst of changes to one card becomes one push, and a shop-wide change, like a new theme, queues every card without blocking the request. A few workers drain it at a steady pace, which also spreads out the downloads that follow.</p>
+      <p>Lock-screen notifications come from a field's <code>changeMessage</code>. Wallet only notifies when that field's value changes, so owner messages on the back of the pass include the send date, and the same text sent twice still notifies.</p>
+      <p>Web cards long-poll. The page sends its card version, and the server answers at once if it moved, or holds the request up to 25 seconds and answers the moment the card changes. It's plainer than WebSockets and works through every proxy and on old phone browsers.</p>
+
+      <h2>Stamping without double stamping</h2>
+      <p>The obvious way to cheat a digital stamp card is to scan the same code twice, or share a screenshot. Every QR code in DripStamp works for exactly one action. A stamp or a redeem rotates the card to a new random code in the same transaction that changes the counters. The database keeps only a hash of the current code, scoped to the shop, so a code from one shop means nothing at another.</p>
+      <p>Rotation only helps if two requests can't both use the old code. SQLite's single writer makes that simple. Every stamp runs in a write transaction that takes the lock up front, so if two staff phones scan the same code at once, one commits and rotates it, and the other finds nothing.</p>
+
+      <figure>
+        <div class="ds-wide">
+          <svg viewBox="0 0 760 400" role="img" aria-labelledby="stamp-title">
+            <title id="stamp-title">Stamp sequence. The staff app sends the scanned code to the server. The server opens a write transaction in SQLite and looks up the code's hash within the shop. If the card has a reward banked or is in its cooldown, the server stamps nothing, leaves the code unused and asks staff to choose. Otherwise it adds the stamp, banks a reward if one is complete, rotates the code and records the scan, then commits. It replies with the stamped card and a 120-second session the app can use to add more stamps or undo without a new code. After the commit it notifies the push queue and the live hub.</title>
+            <defs>
+              <marker id="ds-stamp-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="diagram__head" d="M0 0L10 5L0 10z" /></marker>
+            </defs>
+            <rect class="diagram__box" x="30" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="105" y="37" text-anchor="middle">Staff app</text>
+            <rect class="diagram__box ds-hot" x="305" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="380" y="37" text-anchor="middle">Server</text>
+            <rect class="diagram__box" x="580" y="14" width="150" height="36" rx="8" />
+            <text class="diagram__label" x="655" y="37" text-anchor="middle">SQLite</text>
+            <path class="ds-life" d="M105 50V390M380 50V390M655 50V390" />
+
+            <text class="ds-msg" x="242" y="76" text-anchor="middle">scan: code</text>
+            <path class="diagram__arrow" d="M105 84H376" marker-end="url(#ds-stamp-head)" />
+            <text class="ds-msg" x="517" y="108" text-anchor="middle">begin write transaction</text>
+            <path class="diagram__arrow" d="M380 116H651" marker-end="url(#ds-stamp-head)" />
+            <rect class="ds-step" x="560" y="128" width="190" height="40" rx="6" />
+            <text class="diagram__note" x="655" y="145" text-anchor="middle">find code hash</text>
+            <text class="diagram__note" x="655" y="160" text-anchor="middle">in this shop only</text>
+            <rect class="ds-step" x="280" y="180" width="200" height="40" rx="6" />
+            <text class="diagram__note" x="380" y="197" text-anchor="middle">reward ready or cooldown?</text>
+            <text class="diagram__note" x="380" y="212" text-anchor="middle">ask staff, code unused</text>
+            <text class="ds-msg" x="517" y="244" text-anchor="middle">stamp, bank, new code, scan row</text>
+            <path class="diagram__arrow" d="M380 252H651" marker-end="url(#ds-stamp-head)" />
+            <text class="ds-msg" x="517" y="276" text-anchor="middle">commit</text>
+            <path class="diagram__arrow" d="M380 284H651" marker-end="url(#ds-stamp-head)" />
+            <text class="ds-msg" x="242" y="308" text-anchor="middle">stamped + 120 s session</text>
+            <path class="diagram__arrow ds-ret" d="M380 316H109" marker-end="url(#ds-stamp-head)" />
+            <text class="ds-msg" x="242" y="340" text-anchor="middle">+1 or undo, no new scan</text>
+            <path class="diagram__arrow" d="M105 348H376" marker-end="url(#ds-stamp-head)" />
+            <rect class="ds-step" x="280" y="360" width="200" height="30" rx="6" />
+            <text class="diagram__note" x="380" y="380" text-anchor="middle">notify: pushes, web cards</text>
+          </svg>
+        </div>
+        <figcaption>The code is spent only when the card changes. Notifications go out after the commit.</figcaption>
+      </figure>
+
+      <p>One scan call stamps right away in the common case. It stops, leaving the code unused, only when staff need to decide: the card has a reward ready (use it, or stamp instead), or it was stamped within the shop's cooldown, five minutes by default, which catches an accidental second scan. Staff can override the cooldown, since buying for a friend is normal.</p>
+      <p>A stamping scan returns a 120-second session tied to that device, so staff can add stamps for a bigger order or undo a mistake without a new scan. A session holds stamps or redeems, never both, so one visit can't earn a stamp and spend a reward. Undo reverses the counters exactly, but the scan rows stay, marked undone, so the activity feed keeps the record.</p>
+      <p>Welcome and referral bonuses pay out on a card's first staff stamp, inside that stamp's transaction, never when the card is created. Making a hundred cards from a couch earns nothing. Referrals also skip self-referrals and cap at ten per card.</p>
+
+      <figure>
+        <div class="ds-pair">
+          <img src="/src/assets/articles/dripstamp/staff-stamp-added.webp" alt="DripStamp Staff in a light espresso theme after a scan. Card ZT2R shows 6 of 9 stamps and 26 lifetime, with Stamp added and buttons for +1 and Undo." width="598" height="1300" loading="lazy" decoding="async" />
+          <img src="/src/assets/articles/dripstamp/staff-redeemed.webp" alt="DripStamp Staff in the glass theme after a redeem. Card KD9H shows 5 of 9 stamps and a badge reading 1 reward ready, with Redeemed free drink, 1 more ready, and buttons for Undo and Redeem free drink." width="598" height="1300" loading="lazy" decoding="async" />
+        </div>
+        <figcaption>The staff app after a stamp, and after a redeem with another reward still banked. Screenshots from the App Store listing.</figcaption>
+      </figure>
+
+      <h2>The staff app and how it signs in</h2>
+      <p>DripStamp Staff is a SwiftUI app, and staff don't have accounts either. The owner shows a pairing QR on the dashboard, the staff phone scans it, and the server trades that code for a long random device token. Pairing codes last ten minutes and work once. The app keeps the token in the Keychain, readable only on that device, and the server stores only its hash. Owners can revoke any device from the dashboard. Owners themselves sign in with passkeys, with an email link as the fallback.</p>
+      <p>Scanning uses VisionKit's live scanner on the back camera. The front camera, for a phone standing on the counter facing the customer, runs on AVFoundation because VisionKit can't use it. The app drops repeats of a code seen in the last two seconds, since cameras report the same QR many times. Staff without an iPhone can use a browser scanner, which is a normal paired device behind a cookie and a CSRF token.</p>
+
+      <h2>The data model</h2>
+      <p>The schema is small. A shop holds its program settings, devices and team. A card holds its counters, current code, kind, a version that goes up on every visible change, and an optional verified email. Scans are an append-only log. Secrets are stored only as hashes, except the card's current code, which the server needs to draw the pass, so it's encrypted. Owner corrections live in their own table and never count as stamps in the stats.</p>
+
+      <h2>Billing, the trial and the waitlist</h2>
+      <p>Shops get 30 days free, then pay $5 a month or $55 a year, and non-profit cafés can apply to use it free. The trial lives in my database, not Stripe, because it starts when a shop is admitted and needs no card. If an owner subscribes early, the rest of the trial goes to Stripe so the first charge lands when the trial would have ended.</p>
+
+      <figure>
+        <img src="/src/assets/articles/dripstamp/pricing.webp" alt="The DripStamp pricing page: One price, everything included. A yearly plan at $55 a year, about $4.58 a month, and a monthly plan at $5 a month, with a 30-day free trial and no card needed." width="1600" height="663" loading="lazy" decoding="async" />
+        <figcaption>The public pricing page. Amounts are read from Stripe, not hard-coded.</figcaption>
+      </figure>
+
+      <p>Checkout and the billing portal are hosted by Stripe, which is also the merchant of record and handles sales tax. Each verified webhook only says which subscription to look at. The handler fetches it and derives the shop's state, so events arriving late or twice don't matter, and event ids are recorded in the same transaction as the state change.</p>
+      <p>The more interesting decision is what happens when a shop stops paying. Shutting everything off would punish customers who did nothing wrong. A lapsed shop goes redeem-only instead. Cards keep their stamps and rewards, expiry pauses, and staff can still redeem, but nobody can add stamps or make new cards until the owner picks a plan. Every gate in the code asks the same question, what level of service this shop has right now, so the rule lives in one place.</p>
+      <p>Signups also have a global cap. Past it, shops verify their email and join a waitlist, and when I raise the cap a job admits them oldest first. The trial starts at admission, so waiting doesn't eat into it.</p>
+
+      <h2>Deployment</h2>
+      <p>Production is one small one-CPU Linux VM running Docker Compose with three containers: the app, <code>cloudflared</code> and Litestream. The host publishes no ports. CI cross-compiles the Go binary, and the image just copies it into a distroless base that runs as a non-root user.</p>
+      <p>Pushing a version tag deploys, but only a commit whose checks passed. The deploy keeps the previous image, swaps in the new one, and checks a health endpoint. If the check fails, the previous image starts again.</p>
+      <p>One box has real tradeoffs. Staff sessions and the push queue live in memory, so a restart drops any open undo window and any pushes still queued after a ten-second drain. A deploy takes seconds and the next change pushes again, so I accept that for now.</p>
+
+      <h2>Where the effort went</h2>
+      <p>Most of the work went into things customers never see: a pass that updates once per change and never misses one, a code that can't be used twice, and a lapsed shop that degrades gently instead of breaking its customers' cards. The first version had separate lookup, stamp and redeem calls; the single scan call and the session came later. What comes next depends on how shops use the counter app day to day.</p>
+    </article>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/dripstamp/">DripStamp project</a>
+        <a href="/articles/">All articles</a>
+        <a href="https://github.com/ElliotScully">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

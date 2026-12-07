@@ -25,6 +25,7 @@ This site is his portfolio. The homepage is a WebGL2 render of millions of chaot
 ## Articles
 
 - [All articles](https://elliotscully.dev/articles/)
+- [How DripStamp works](https://elliotscully.dev/articles/dripstamp/): the architecture of DripStamp's Apple Wallet stamp cards: signed passes kept current over APNs, a web card fallback, single-use QR codes against double stamping, a paired iPhone staff app, local trials with Stripe billing, and one Go binary on SQLite.
 - [How EagleEye works](https://elliotscully.dev/articles/eagleeye/): how EagleEye's graph pipelines, PnP with pose continuity, temporal acceleration and timestamped NetworkTables output work, with a benchmark against PhotonVision on the same 22,080 frames.
 
 ## Links
