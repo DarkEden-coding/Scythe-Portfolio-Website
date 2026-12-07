@@ -25,6 +25,7 @@ import { ProjectStage } from './projects/stage.ts';
 import { STATIONS, type Station } from './projects/stations.ts';
 import { buildProjectList } from './projects/list.ts';
 import { buildTabs } from './projects/tabs.ts';
+import { bindHandControl } from './hands/handPanel.ts';
 import { bindChoice, bindDisclosure, bindFilter, bindThreshold } from './ui/controls.ts';
 import { renderContributions } from './ui/contributions.ts';
 import { describeDownload, Loader, type LoaderState } from './ui/loader.ts';
@@ -500,9 +501,11 @@ const camera = new OrbitCamera({
 camera.attach(canvas, hero, target => target === canvas || target.closest('.shot') !== null);
 hero.addEventListener('click', e => { if (camera.justDragged) e.stopPropagation(); }, true);
 camera.onTap = () => { if (!reducedMotion) riseThenNext(); };
+bindHandControl(camera, hero); // pinch in front of the webcam to drag, once switched on
 
 // Moving the volume: in Move mode a drag slides it in the screen plane (shift swaps modes, two
-// fingers always move). It wraps around, and drifts slowly while nobody touches it.
+// fingers always move), coasting on when let go mid-move (OrbitCamera). It wraps around, and drifts
+// slowly while nobody touches it.
 let move: [number, number, number] = [...CENTER]; // fraction of the volume per axis
 let lastMove = -Infinity; // performance.now() of the last manual move
 camera.onPan = (dx, dy) => {

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hand capture</title>
+    <!-- Dev-only tool (not a build entry): records labelled pinch / open-hand data for tuning src/hands/. -->
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1c1c1f; color: #edece9; transition: background-color 0.25s; }
+      body.pinch { background: #7a0d10; }
+      body.open { background: #173a5c; }
+      body.settle .cue { opacity: 0.55; }
+      main { text-align: center; display: grid; gap: 18px; justify-items: center; padding: 24px; }
+      .cue { font-size: clamp(64px, 14vw, 180px); font-weight: 800; letter-spacing: 0.04em; line-height: 1; transition: opacity 0.2s; }
+      .how { font-size: 26px; opacity: 0.9; }
+      .count { font: 600 22px ui-monospace, monospace; opacity: 0.8; }
+      .next { font-size: 16px; opacity: 0.7; min-height: 1.4em; }
+      .bar { width: min(600px, 80vw); height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 0; background: #edece9; }
+      video { position: fixed; right: 16px; bottom: 16px; width: 240px; border-radius: 12px; transform: scaleX(-1); opacity: 0.9; }
+      button { font: 600 18px system-ui; padding: 12px 28px; border-radius: 999px; border: 0; background: #cc1417; color: #fff; cursor: pointer; }
+      p { max-width: 640px; line-height: 1.5; opacity: 0.85; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="cue" id="cue">Hand capture</div>
+      <div class="how" id="how"></div>
+      <div class="count" id="count"></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="next" id="next"></div>
+      <p id="intro">Follow the cues with one hand in front of the webcam: <b>PINCH</b> means thumb and index tips touching, <b>OPEN</b> means not pinching.
+        Each cue lasts 10 seconds, about 2 minutes in all. It records the webcam video and the tracker's output, and at the end saves both to your Downloads. Nothing is uploaded.</p>
+      <button id="start" type="button">Start</button>
+    </main>
+    <video id="preview" muted playsinline hidden></video>
+    <script type="module" src="/src/hands/capture.ts"></script>
+  </body>
+</html>

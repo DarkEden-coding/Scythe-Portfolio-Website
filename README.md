@@ -158,6 +158,33 @@ down the bore to it.
 `src/projects/liveView.ts` runs the frame. "Explain how it works" opens the viewer's guided
 explainer, and the project's panels step aside until it closes.
 
+### Hand control (`src/hands/`)
+
+The camera button on the sim card opens an experiment that turns the cube with a webcam: pinch
+thumb and index finger to grab it, move the hand to turn it, open it to let go. It's off on every
+visit, and nothing loads until "Use camera" is pressed. The pop-up then shows the webcam with the
+hand the tracker sees and a meter of how closed the pinch is. A switch left of the cube picks whether a hand's drag
+rotates the cube or scrolls through it (the settings' "Drag to"): a pinch that starts over anything
+marked `data-hand-press` clicks it instead of grabbing. Turning the camera on starts it in "Scroll through", and
+turning it off puts the mouse's mode back. Scrolling through coasts on when let go mid-move, by hand
+or by mouse, as a turn does.
+
+MediaPipe's HandLandmarker runs on the CPU in a worker (`tracker.worker.ts`), its Wasm and model
+served from this site, and that worker can't reach any other. It tracks one hand, in frames scaled
+to 320 pixels wide: about 18 ms a frame, so it keeps up with a 30 fps webcam. (Two hands made it
+look for the second on every frame, at half the rate; the GPU was no faster beside the cube.) The
+pinch is the thumb tip's distance to the index tip over the hand's size, from the 2D landmarks, with
+separate thresholds and a few frames' patience to grab and to let go (`gesture.ts`). The pinch point
+is smoothed and fed to `OrbitCamera.grab`/`moveGrab`/`release` every frame, the same path a mouse
+drag takes, so a third of the camera's frame turns the cube half a turn and a release leaves the
+same spin.
+
+The thresholds come from recorded hands. In the dev server, `/capture.html` cues pinch and open for
+ten seconds at a time and saves the webcam video and the tracker's output. To try other tracker
+settings on the same footage, extract its frames (`ffmpeg -i x.webm -vf fps=30
+capture-data/<name>/%05d.jpg`) and open `/replay.html?frames=<name>&count=<n>&width=320&hands=1`,
+which leaves the landmarks and timings in `window.replay`. Neither page is part of the build.
+
 ## Baking the cubes
 
 The chaos maps are computed on an NVIDIA GPU by [`bake/lyapunov.cu`](bake/lyapunov.cu). It

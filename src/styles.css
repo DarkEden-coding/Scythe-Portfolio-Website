@@ -202,6 +202,84 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .filter { display: flex; align-items: center; gap: 14px; }
 .switches { display: flex; flex-wrap: wrap; gap: 0 24px; }
 
+/* Hand control (src/hands/): the camera button (a red dot while the camera is on), its pop-up
+   above the sim card with the webcam and the hands the tracker sees, and a ring per hand over the
+   cube, filled while it pinches. */
+.hand-btn { position: relative; }
+/* Four buttons need a little less room than three full-size ones gave. */
+.sim-card__actions:has(.hand-btn) { gap: 4px; }
+.sim-card__actions:has(.hand-btn) .icon-btn { width: 36px; height: 36px; border-radius: 11px; }
+.hand-btn.is-live { color: var(--ink); border-color: var(--card-border-hover); }
+.hand-btn.is-live::after {
+  content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent-ink); box-shadow: 0 0 6px var(--accent);
+}
+.hand-btn[aria-expanded='true'] { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.hand-pop {
+  position: absolute; right: 0; bottom: calc(100% + 10px); width: 100%; box-sizing: border-box; padding: 14px;
+  display: grid; gap: 10px; box-shadow: var(--shadow-lift);
+  animation: hand-pop-in 0.22s var(--ease);
+}
+.hand-pop[hidden] { display: none; }
+@keyframes hand-pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .hand-pop { animation: none; } }
+.hand-pop__head { display: flex; align-items: center; justify-content: space-between; }
+.hand-pop__tag { margin-left: 6px; color: var(--faint); text-transform: none; letter-spacing: 0.02em; }
+.hand-pop__close {
+  width: 26px; height: 26px; border-radius: 8px; border: 0; background: none; color: var(--muted);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+.hand-pop__close:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.hand-pop__view {
+  position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden;
+  background: var(--bg-deep); border: 1px solid var(--card-border);
+}
+.hand-pop__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hand-pop__idle {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 18px;
+  text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted);
+}
+.hand-pop__idle[hidden] { display: none; }
+.hand-pop__start {
+  font: inherit; font-size: 12px; font-weight: 500; color: #fff; cursor: pointer;
+  padding: 7px 16px; border-radius: 999px; border: 0; background: var(--accent);
+}
+.hand-pop__start:hover { background: var(--accent-ink); }
+.hand-pop__start:disabled { opacity: 0.6; cursor: progress; }
+.hand-pop__state {
+  position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 7px; padding: 4px 9px;
+  border-radius: 999px; font-size: 11px; color: var(--ink); background: rgba(22, 22, 24, 0.7);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.hand-pop__state[hidden] { display: none; }
+.hand-pop__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-ink); box-shadow: 0 0 6px var(--accent); }
+.hand-pop__meter { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+.hand-pop__meter[hidden] { display: none; }
+/* How closed the pinch is; the mark is where it grabs. */
+.hand-pop__bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+.hand-pop__bar i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--muted); transition: width 0.08s linear; }
+.hand-pop__bar i.is-pinched { background: var(--accent-ink); }
+.hand-pop__mark { position: absolute; top: -3px; bottom: -3px; left: calc(var(--pinch-mark) * 100%); width: 2px; border-radius: 1px; background: var(--ink); }
+.hand-pop__off {
+  font-size: 11px; color: var(--ink); cursor: pointer; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--card-border);
+}
+.hand-pop__off:hover { background: rgba(255, 255, 255, 0.12); }
+.hand-pop__note { font-size: 11px; line-height: 1.45; color: var(--faint); }
+.hand-pop__note.is-error { color: var(--accent-ink); }
+.hand-pop button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.hand-cursor {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 5;
+}
+/* Centred on the hand's point, so the ring can shrink about it. */
+.hand-cursor::after {
+  content: ''; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box;
+  border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s var(--ease), background-color 0.12s, border-color 0.12s;
+}
+.hand-cursor.is-pinched::after { transform: scale(0.6); background: var(--accent-ink); border-color: var(--accent-ink); }
+.hand-cursor[hidden] { display: none; }
+
 /* What the debug view's colours mean (see debugColor in shaders.ts). */
 .debug-legend { display: grid; gap: 6px; font-size: 11px; line-height: 1.45; color: var(--muted); }
 .debug-legend[hidden] { display: none; }
@@ -229,6 +307,25 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   animation: hint-in 1s 2.5s var(--ease) backwards;
 }
 @keyframes hint-in { from { opacity: 0; } }
+/* Hand control's mode switch, in the empty space left of the cube (the loader has the top). Big,
+   since a hand points less exactly than a mouse; the button under a hand's cursor lights up, and
+   flashes when pinched. */
+.hand-mode {
+  position: absolute; left: var(--gut); top: 42%; transform: translateY(-50%); z-index: 4;
+  display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 26px;
+  background: var(--card-glass); border: 1px solid var(--card-border); box-shadow: var(--shadow);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.hand-mode[hidden] { display: none; }
+.hand-mode button {
+  font: inherit; font-size: 12px; letter-spacing: 0.04em; color: var(--muted); cursor: pointer;
+  min-height: 52px; padding: 0 24px; border-radius: 22px; border: 1px solid transparent; background: none;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, transform 0.15s var(--ease);
+}
+.hand-mode button:hover, .hand-mode button.is-hand-hover { color: var(--ink); border-color: var(--card-border-hover); background: rgba(255, 255, 255, 0.06); }
+.hand-mode button[aria-pressed='true'] { color: #fff; background: var(--accent); border-color: transparent; }
+.hand-mode button.is-hand-press { transform: scale(0.94); }
+.hand-mode button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* ---------- what is this ---------- */
 
@@ -244,7 +341,8 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
   color: var(--faint); font-size: 12px; text-align: left; cursor: pointer;
   transition: color 0.25s, opacity 0.45s, visibility 0.45s, transform 0.45s var(--ease) 0.4s;
 }
-.hero:has(.whatis-panel:popover-open) .whatis { --fly: 100vw; transition: color 0.25s, transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4); }
+.hero:has(.whatis-panel:popover-open) .whatis,
+.hero:has(.hand-pop:not([hidden])) .whatis { --fly: 100vw; transition: color 0.25s, transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4); }
 .whatis:hover, .whatis:focus-visible { color: var(--ink); }
 .whatis:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .whatis__brace { font-size: 44px; font-weight: 200; line-height: 1; color: var(--accent-ink); opacity: 0.55; transition: opacity 0.25s, transform 0.35s var(--ease); }

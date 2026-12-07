@@ -6,6 +6,8 @@
 // Presses can start on things laid over the canvas (the project screenshots), so a drag across
 // one still turns the cube; `grabs` picks which. A press there that doesn't move stays theirs: it
 // clicks them, and isn't a tap.
+//
+// grab, moveGrab and release drive the same one-pointer drag from elsewhere (hand tracking).
 
 import { cross, normalize } from './vec.ts';
 
@@ -44,6 +46,9 @@ export class OrbitCamera {
   private pressTurned = false;
   private pressOnCanvas = false;
   private releasedAt = -Infinity;
+  private grabbed = false; // a drag from grab() is under way
+  private panVelocity = { x: 0, y: 0 }; // CSS px per second; a pan coasts on at this once let go
+  private lastPan = -Infinity; // performance.now() of the last pan move
   onTap: (() => void) | null = null;
   /** Called with pointer movement in CSS pixels for pan drags. */
   onPan: ((dx: number, dy: number) => void) | null = null;
@@ -74,10 +79,7 @@ export class OrbitCamera {
         this.pinchStart = this.spread();
         this.pinchDistance = this.distance;
       }
-      this.velocity = 0;
-      this.pressMoved = 0;
-      this.pressTurned = false;
-      this.lastInput = performance.now();
+      this.press();
     });
     // The lean follows the mouse anywhere over the canvas, including over the project panels and
     // screenshots laid on top of it, which take its pointer events.
@@ -94,26 +96,22 @@ export class OrbitCamera {
       const prev = this.pointers.get(e.pointerId);
       if (!prev) return;
       const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-      this.pressMoved += Math.abs(dx) + Math.abs(dy);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.pointers.size === 2) {
+        this.pressMoved += Math.abs(dx) + Math.abs(dy);
         this.zoomTo(this.pinchDistance * (this.pinchStart / Math.max(1, this.spread())));
-        this.onPan?.(dx / 2, dy / 2); // each finger moves the centre by half its own movement
-      } else if (this.onPan && e.shiftKey !== this.panMode) {
-        this.onPan(dx, dy);
+        this.pan(dx / 2, dy / 2); // each finger moves the centre by half its own movement
+        this.lastInput = performance.now();
       } else {
-        this.yaw -= dx * 0.006;
-        this.velocity = -dx * 0.006;
-        this.pitch = clamp(this.pitch + dy * 0.006, -1.35, 1.35);
-        this.pressTurned = true;
+        this.drag(dx, dy, e.shiftKey);
       }
-      this.lastInput = performance.now();
     });
     surface.addEventListener('pointerup', e => {
       if (!this.pointers.has(e.pointerId)) return;
       const wasSingle = this.pointers.size === 1;
       this.pointers.delete(e.pointerId);
       this.releasedAt = performance.now();
+      if (this.pointers.size === 0) this.letPanGo();
       if (wasSingle && this.pressMoved < 6 && this.pressOnCanvas) this.onTap?.();
     });
     surface.addEventListener('pointercancel', e => this.pointers.delete(e.pointerId));
@@ -125,13 +123,33 @@ export class OrbitCamera {
     }, { passive: false });
   }
 
+  /** Starts a drag from outside the pointer events. Like a press, it stops the spin and pauses
+   * the idle one. Returns false, and the drag is ignored, while the camera holds still. */
+  grab(): boolean {
+    if (this.still) return false;
+    this.grabbed = true;
+    this.press();
+    return true;
+  }
+
+  /** Moves a drag from grab() by dx, dy CSS pixels, as a one-pointer drag would. */
+  moveGrab(dx: number, dy: number): void {
+    if (this.grabbed) this.drag(dx, dy, false);
+  }
+
+  /** Ends a drag from grab(), leaving its spin to fade as a pointer drag's does. */
+  release(): void {
+    this.grabbed = false;
+    this.letPanGo();
+  }
+
   /** Whether a press just ended in a drag, so the click that follows it isn't one. */
   get justDragged(): boolean {
     return this.pressMoved >= 6 && performance.now() - this.releasedAt < 300;
   }
 
   get dragging(): boolean {
-    return this.pointers.size > 0;
+    return this.pointers.size > 0 || this.grabbed;
   }
 
   /** A drag is turning the camera, or it is still spinning from one. Auto-rotate doesn't count. */
@@ -144,6 +162,7 @@ export class OrbitCamera {
     this.lean.x = settle(this.lean.x + (this.lean.tx - this.lean.x) * k, this.lean.tx, LEAN_EPSILON);
     this.lean.y = settle(this.lean.y + (this.lean.ty - this.lean.y) * k, this.lean.ty, LEAN_EPSILON);
     if (this.dragging) return;
+    this.coast(dt);
     this.yaw += this.velocity;
     this.velocity = settle(this.velocity * Math.pow(0.04, dt), 0, SPIN_EPSILON); // inertia fades in about a second
     // Idle, the spin builds up to autoRotate over about two seconds instead of starting at full speed.
@@ -159,7 +178,60 @@ export class OrbitCamera {
   /** Drops any spin left over from the last drag, and the idle spin, which builds up again. */
   stop(): void {
     this.velocity = 0;
+    this.panVelocity = { x: 0, y: 0 };
     this.spin = 0;
+  }
+
+  private press(): void {
+    this.velocity = 0;
+    this.panVelocity = { x: 0, y: 0 };
+    this.pressMoved = 0;
+    this.pressTurned = false;
+    this.lastInput = performance.now();
+  }
+
+  /** One pointer's drag: pans in pan mode (shift swaps), turns otherwise. */
+  private drag(dx: number, dy: number, shift: boolean): void {
+    this.pressMoved += Math.abs(dx) + Math.abs(dy);
+    if (this.onPan && shift !== this.panMode) {
+      this.pan(dx, dy);
+    } else {
+      this.yaw -= dx * 0.006;
+      this.velocity = -dx * 0.006;
+      this.pitch = clamp(this.pitch + dy * 0.006, -1.35, 1.35);
+      this.pressTurned = true;
+    }
+    this.lastInput = performance.now();
+  }
+
+  /** Pans, and keeps a smoothed speed for the pan to coast on at once let go. */
+  private pan(dx: number, dy: number): void {
+    const now = performance.now();
+    const dt = (now - this.lastPan) / 1000;
+    if (dt > PAN_STALE) this.panVelocity = { x: 0, y: 0 }; // a pan starting again, from rest
+    if (dt > 0.001) {
+      // Averaged over the last few moves: one move's speed jumps about with the events' timing.
+      const k = Math.min(1, dt / 0.05);
+      this.panVelocity.x += (clamp(dx / dt, -PAN_MAX, PAN_MAX) - this.panVelocity.x) * k;
+      this.panVelocity.y += (clamp(dy / dt, -PAN_MAX, PAN_MAX) - this.panVelocity.y) * k;
+    }
+    this.lastPan = now;
+    this.onPan?.(dx, dy);
+  }
+
+  /** At the end of a pan: one that had stopped before it was let go doesn't coast. */
+  private letPanGo(): void {
+    if ((performance.now() - this.lastPan) / 1000 > PAN_STALE) this.panVelocity = { x: 0, y: 0 };
+  }
+
+  /** Moves a let-go pan on, slowing to a stop over about a second as a let-go spin does. */
+  private coast(dt: number): void {
+    const v = this.panVelocity;
+    if (v.x === 0 && v.y === 0) return;
+    this.onPan?.(v.x * dt, v.y * dt);
+    const fade = Math.pow(0.04, dt);
+    v.x = settle(v.x * fade, 0, PAN_EPSILON);
+    v.y = settle(v.y * fade, 0, PAN_EPSILON);
   }
 
   private zoomTo(d: number): void {
@@ -190,4 +262,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 // camera turn, a few hundredths of a pixel.
 const LEAN_EPSILON = 1e-4;
 const SPIN_EPSILON = 1e-6; // radians per frame
+const PAN_EPSILON = 2; // CSS px per second: a pan coasting slower than this has stopped
+const PAN_STALE = 0.08; // s without a pan move before letting go: it had stopped, so it doesn't coast
+const PAN_MAX = 4000; // CSS px per second, so a hand tracker's jump can't fling the volume away
 const settle = (v: number, goal: number, epsilon: number) => (Math.abs(v - goal) < epsilon ? goal : v);

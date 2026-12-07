@@ -178,6 +178,9 @@
               <p class="sim-card__readout"><b id="sim-count">4,096,000</b> pendulums<br /><span id="sim-status">λ ≥ 1.60/s</span><span id="sim-fps-wrap" hidden> · <span id="sim-fps">–</span> fps</span></p>
             </div>
             <div class="sim-card__actions">
+              <button class="icon-btn hand-btn" id="hand-toggle" type="button" aria-label="Hand control" aria-expanded="false" aria-controls="hand-pop">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h2.2L5.8 3h4.4l1.1 1.5h2.2a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zM8 11.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zm0-1.4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z" /></svg>
+              </button>
               <button class="icon-btn" id="sim-regrow" type="button" aria-label="Grow a new cube">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a5 5 0 1 1-4.6 3H1.8A6.5 6.5 0 1 0 3.6 3.4L2 2v4h4L4.6 4.6A5 5 0 0 1 8 3z" /></svg>
               </button>
@@ -189,6 +192,28 @@
               </button>
             </div>
           </div>
+
+          <!-- Hand control (src/hands/): pinch in front of the webcam to drag the cube. -->
+          <section class="card hand-pop" id="hand-pop" aria-label="Hand control" hidden>
+            <header class="hand-pop__head">
+              <p class="sim-card__label mono">Hand control <span class="hand-pop__tag">experimental</span></p>
+              <button class="hand-pop__close" id="hand-close" type="button" aria-label="Close">×</button>
+            </header>
+            <div class="hand-pop__view">
+              <canvas class="hand-pop__canvas" id="hand-canvas" width="300" height="225" aria-hidden="true"></canvas>
+              <div class="hand-pop__idle" id="hand-idle">
+                <p>Pinch your thumb and index finger in front of the webcam to grab the cube, then move your hand to turn it. Open your hand to let go.</p>
+                <button class="hand-pop__start" id="hand-start" type="button">Use camera</button>
+              </div>
+              <p class="hand-pop__state mono" id="hand-state" hidden><span class="hand-pop__dot"></span><span id="hand-state-text">Camera on</span></p>
+            </div>
+            <div class="hand-pop__meter" id="hand-meter" hidden>
+              <span class="mono">Pinch</span>
+              <div class="hand-pop__bar"><i id="hand-bar"></i><b class="hand-pop__mark"></b></div>
+              <button class="hand-pop__off mono" id="hand-off" type="button">Turn off</button>
+            </div>
+            <p class="hand-pop__note" id="hand-note" aria-live="polite">The video stays on this device; nothing is uploaded.</p>
+          </section>
 
           <label class="threshold">
             <span class="visually-hidden">Chaos threshold, e-folds per second</span>
@@ -304,6 +329,12 @@
       </div>
 
       <p class="hint mono" id="sim-hint" aria-hidden="true">drag to rotate · shift-drag to move · click for next</p>
+
+      <!-- While hand control is on: what a hand's drag does. Pinch over one to pick it (src/hands/). -->
+      <div class="hand-mode mono" id="hand-mode" role="group" aria-label="Hand drags" hidden>
+        <button type="button" data-hand-press data-mode="rotate">Rotate</button>
+        <button type="button" data-hand-press data-mode="move">Scroll through</button>
+      </div>
 
       <button class="whatis mono" type="button" popovertarget="whatis-panel">
         <span class="whatis__brace" aria-hidden="true">{</span>
