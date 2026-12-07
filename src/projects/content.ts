@@ -107,7 +107,7 @@ export const PROJECTS: ProjectContent[] = [
     ],
     stack: ['TypeScript', 'React 19', 'Hono', 'SQLite', 'Docker'],
     year: '2026',
-    repo: 'https://github.com/DarkEden-coding/Mutual',
+    repo: 'https://github.com/ElliotScully/Mutual',
     page: '/projects/mutual/',
     live: 'https://mutualmeet.app/',
     images: [
@@ -139,7 +139,7 @@ export const PROJECTS: ProjectContent[] = [
     ],
     stack: ['Python', 'YOLOv8', 'ONNX Runtime', 'Moonraker', 'Blender'],
     year: '2023–26',
-    repo: 'https://github.com/DarkEden-coding/Scythe-Spaghetti-detection',
+    repo: 'https://github.com/ElliotScully/Scythe-Spaghetti-detection',
     page: '/projects/spaghetti-detection/',
     stars: 9,
     images: [
@@ -171,7 +171,7 @@ export const PROJECTS: ProjectContent[] = [
     ],
     stack: ['Python', 'Ultralytics YOLO', 'Swift', 'Three.js', 'Blender'],
     year: '2026',
-    repo: 'https://github.com/DarkEden-coding/SAE-Cone-Stuff',
+    repo: 'https://github.com/ElliotScully/SAE-Cone-Stuff',
     page: '/projects/cone-perception/',
     thumbFocus: 'center 27%',
     images: [
@@ -203,7 +203,7 @@ export const PROJECTS: ProjectContent[] = [
     ],
     stack: ['Rust', 'Axum', 'Next.js', 'PostgreSQL', 'Docker'],
     year: '2026',
-    repo: 'https://github.com/DarkEden-coding/Slop-Block',
+    repo: 'https://github.com/ElliotScully/Slop-Block',
     page: '/projects/slop-block/',
     images: [
       {
