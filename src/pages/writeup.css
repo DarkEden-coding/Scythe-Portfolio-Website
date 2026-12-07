@@ -1,0 +1,35 @@
+/* The write-up column, shared by the project pages and the actuator viewer's page. */
+
+.writeup { width: min(100% - 2 * var(--gut), 760px); margin: 56px auto 72px; }
+.writeup__meta { font-size: 12px; letter-spacing: 0.06em; color: var(--muted); }
+.writeup h1 { margin-top: 12px; font: 500 clamp(36px, 6vw, 56px)/1.02 var(--sans); letter-spacing: -0.04em; }
+.writeup__lede { margin-top: 16px; font-size: 19px; line-height: 1.45; color: var(--soft); }
+.writeup__links { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+.writeup__links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--card-border-hover); font-size: 14px; transition: border-color 0.2s, background-color 0.2s;
+}
+.writeup__links a::after { content: '\00a0↗'; color: var(--accent-ink); }
+.writeup__links a:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); }
+
+.writeup h2 { margin-top: 48px; font: 500 24px/1.2 var(--sans); letter-spacing: -0.02em; }
+.writeup p, .writeup ul { margin-top: 14px; font-size: 16px; line-height: 1.65; color: var(--soft); }
+.writeup ul:not(.writeup__stack) { display: grid; gap: 10px; }
+.writeup ul:not(.writeup__stack) li { position: relative; padding-left: 18px; }
+.writeup ul:not(.writeup__stack) li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; background: var(--accent-ink); }
+.writeup b { color: var(--ink); font-weight: 500; }
+.writeup p a, .writeup li a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+
+.writeup figure { margin: 28px 0 0; }
+.writeup figure img, .writeup figure video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--card-border); }
+.writeup figcaption { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+/* Portrait screenshots (phone frames) at a readable height instead of the column's full width. */
+.writeup figure.writeup__tall img, .writeup figure.writeup__tall video { width: auto; max-width: 100%; max-height: 640px; }
+.writeup code { font-family: var(--mono); font-size: 0.88em; color: var(--ink); }
+
+.writeup .writeup__stack { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.writeup__stack li { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--card-border-hover); background: rgba(255, 255, 255, 0.04); }
+
+@media (max-width: 639px) {
+  .writeup { margin-top: 36px; }
+}

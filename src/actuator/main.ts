@@ -13,8 +13,8 @@ import { Director, type Pose } from './director.ts';
 import { listen, type FromViewer, type ToViewer, type ViewerCamera, type ViewerLight, type ViewerWindow } from './embed.ts';
 import { ExplodeMotion } from './explodeMotion.ts';
 import { Spring, springStep } from './spring.ts';
-import { PLANET_TEETH, REDUCTION, RING_TEETH, SUN_TEETH, trainAngles } from './kinematics.ts';
-import { MAX_STAGES, STAGE_TURN, capTurn, outputTurn, stackOffset } from './stacking.ts';
+import { PLANET_TEETH, RING_TEETH, SUN_TEETH, ratioText, trainAngles } from './kinematics.ts';
+import { MAX_STAGES, PRINTED_PARTS, STAGE_TURN, capTurn, outputTurn, stackOffset } from './stacking.ts';
 import { SectionPreloader } from './preload.ts';
 import { Section } from './section.ts';
 import { Stage } from './stage.ts';
@@ -49,13 +49,9 @@ const state: ViewState = {
   stages: Math.min(MAX_STAGES, Math.max(1, Math.round(Number(params.get('stages') ?? 1)))),
 };
 
-/** Printed parts in the base and top, plus the seven printed parts of every stage. */
-const PRINTED_PARTS = { fixed: 6, perStage: 7 };
-
 document.querySelector('#spec-teeth')!.textContent = `${SUN_TEETH} · ${PLANET_TEETH} · ${RING_TEETH}`;
 function syncSpecs() {
-  const ratio = REDUCTION ** state.stages;
-  document.querySelector('#spec-ratio')!.textContent = `${ratio.toFixed(ratio < 100 ? 2 : 0)} : 1`;
+  document.querySelector('#spec-ratio')!.textContent = `${ratioText(state.stages)} : 1`;
   document.querySelector('#spec-parts')!.textContent = String(PRINTED_PARTS.fixed + PRINTED_PARTS.perStage * state.stages);
 }
 

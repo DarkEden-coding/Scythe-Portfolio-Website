@@ -6,6 +6,8 @@ import type { Tier } from './assembly.ts';
 
 export const STAGE_HEIGHT = 20;
 export const MAX_STAGES = 4;
+/** Printed parts in the base and top, plus the seven printed parts of every stage. */
+export const PRINTED_PARTS = { fixed: 6, perStage: 7 };
 /**
  * A ring segment's screw holes and its inserts are 45° apart, so each stage sits turned 45° from
  * the one below to screw into its inserts. The end cap turns with the last ring.

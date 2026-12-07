@@ -1,5 +1,6 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '../pages/writeup.css';
 
 /* Tokens shared with the portfolio site (Scythe-Portfolio-Website/src). */
 :root {
@@ -13,6 +14,8 @@
   --soft: #b9b8b3;
   --faint: #6c6b68;
   --line: rgba(255, 255, 255, 0.07);
+  --card-border-hover: rgba(255, 255, 255, 0.14);
+  --gut: 48px;
   --accent: #cc1417;
   --accent-ink: #ff4044;
   --sans: 'Geist Variable', system-ui, sans-serif;
@@ -22,7 +25,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+html { scroll-behavior: smooth; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 
 .card {
@@ -237,5 +241,14 @@ body.touring .caption { transform: translateY(24px); }
 
 /* Inside the site's cube (?embed, see embed.ts): just the model and its shadow over the page, and
    the explainer when the page opens it. */
-.embed, .embed body { background: transparent; }
-.embed :is(.intro, .panel, .caption, .loading) { display: none; }
+.embed, .embed body { background: transparent; overflow: hidden; }
+.embed :is(.intro, .panel, .caption, .loading, .sheet) { display: none; }
+
+/* The write-up, below the viewer: it scrolls up over the fixed view and its cards. */
+.sheet { position: relative; z-index: 1; margin-top: 100vh; padding: 1px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.sheet :is(h2, p, ul) { margin-bottom: 0; }
+.sheet ul { padding: 0; list-style: none; }
+.sheet .mono { font-family: var(--mono); }
+.sheet .writeup > h2:first-child { margin-top: 0; }
+@media (max-width: 1023px) { :root { --gut: 32px; } }
+@media (max-width: 639px) { :root { --gut: 16px; } }

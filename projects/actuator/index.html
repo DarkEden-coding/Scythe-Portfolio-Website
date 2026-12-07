@@ -76,13 +76,13 @@
       ODrive S1. Cut it open, spread it out, stack stages and watch the gears turn.
     </p>
     <dl class="specs">
-      <div><dt>Reduction</dt><dd id="spec-ratio"></dd></div>
-      <div><dt>Teeth</dt><dd id="spec-teeth"></dd></div>
+      <div><dt>Reduction</dt><dd id="spec-ratio">5.05 : 1</dd></div>
+      <div><dt>Teeth</dt><dd id="spec-teeth">19 · 29 · 77</dd></div>
       <div><dt>Printed parts</dt><dd id="spec-parts">13</dd></div>
       <div><dt>Controller</dt><dd>ODrive S1</dd></div>
     </dl>
     <button class="button primary explain" id="explain">Explain how this all works</button>
-    <p class="home-link"><a href="/">Elliot Scully</a> · <a href="/#mechanical">All projects</a></p>
+    <p class="home-link"><a href="#writeup">Read the write-up</a> · <a href="/">Elliot Scully</a> · <a href="/#mechanical">All projects</a></p>
   </header>
 
   <div class="callouts" id="callouts"></div>
@@ -96,6 +96,44 @@
     <p>Loading model</p>
     <div class="bar"><span id="loading-bar"></span></div>
     <button class="retry" type="button" hidden>Try again</button>
+  </div>
+
+  <div class="sheet">
+    <main class="writeup" id="writeup">
+      <h2>What it is</h2>
+      <p>I designed this actuator in Onshape as a compact joint for robots. An outer-rotor BLDC motor drives a 3D-printed planetary gearbox, and an ODrive S1 controls the motor. Power runs through four zones in a line: the controller, the motor, the gearbox and the output. Everything attaches to the printed motor housing, which is the frame for the whole thing.</p>
+      <p>The printed parts are PLA, and they join with M3 button-head screws into brass heat-set inserts. The rest is bought-in hardware: the motor, the bearings, the controller and the fasteners. With one gearbox stage it has 13 printed parts.</p>
+
+      <h2>The motor and controller</h2>
+      <p>The copper-wound stator stays fixed to the housing, and a metal bell with permanent magnets spins around the outside of it. Putting the magnets at a larger radius gives more torque for the motor’s size. A printed adapter screws into tapped holes in the bell and turns the first sun gear.</p>
+      <p>The ODrive S1 is a field-oriented control driver. It sits under a printed cover at the far end from the output, screwed to the housing. Its on-board magnetic encoder reads a magnet that a printed holder keeps on the end of the rotor, so the controller always knows the rotor’s exact angle.</p>
+
+      <h2>How a planetary stage works</h2>
+      <p>Each stage has a 19-tooth sun gear in the middle, three 29-tooth planets around it and a 77-tooth ring gear on the outside, all module 1.2 mm. The ring is fixed, so when the sun turns, the planets walk around inside the ring and turn the two-part carrier that holds them. Seven MR105ZZ ball bearings carry the planets and the sun.</p>
+      <p>With the ring fixed, the ratio is 1 + ring/sun, so 1 + 77/19 = 5.05:1. The sun turns 5.05 times for every turn of the carrier, which trades speed for about five times the torque, minus friction.</p>
+
+      <h2>Stacking stages</h2>
+      <p>Every stage is identical and 20 mm tall, and adds seven printed parts. Each carrier drives the next stage’s sun gear, so the ratios multiply: 5.05:1 with one stage, 25.53:1 with two, 129:1 with three and 652:1 with four. A ring’s screw holes and its inserts are 45° apart, so each stage sits turned 45° from the one below it to line its screws up with the inserts underneath. The end cap turns with the last ring.</p>
+      <p>More reduction isn’t always better, though. Taking a stage off gives back output speed and saves 20 mm of length and seven printed parts. Fewer stages make a faster, shorter, lighter joint with less friction.</p>
+
+      <h2>The output bearing</h2>
+      <p>The last stage’s carrier drives an end connector that runs in a 61812 thin-section ball bearing (60 × 78 × 10 mm), pressed into the end cap. That bearing takes the outside loads, so the gears only carry torque. Four brass inserts in the connector bolt straight to the next robot link.</p>
+
+      <h2>How the cutaway viewer works</h2>
+      <p>The 3D view at the top of this page is the real assembly. It comes from two Onshape exports, STEP for the geometry and Parasolid for the colors. A pipeline meshes every part with OpenCascade and packs them into one compressed glTF file, and the page draws it with Three.js.</p>
+      <ul>
+        <li><b>Section.</b> Cut it in half, in a quarter, or top-down at any height. The cut faces are filled and hatched, each part at its own angle, so touching parts read apart.</li>
+        <li><b>Explode.</b> The slider spreads the parts along the axis in the order they come apart, so none pass through each other.</li>
+        <li><b>Gearbox stages.</b> Add or remove stages from one to four. The top of the stack lifts clear and the new stage slides in part by part.</li>
+        <li><b>Motion.</b> The motor turns the sun, and the planets, carrier and output turn at the speeds the gear ratios give.</li>
+        <li><b>Explain how this all works.</b> A guided tour in eleven chapters, from the controller through the motor, a planetary stage and stacking to the output bearing, with callouts that point at the parts it talks about.</li>
+      </ul>
+
+      <h2>Built with</h2>
+      <ul class="writeup__stack mono" aria-label="Built with">
+        <li>Onshape</li><li>BLDC</li><li>ODrive S1</li><li>3D printing</li><li>Three.js</li>
+      </ul>
+    </main>
   </div>
 
   <script type="module" src="/src/actuator/main.ts"></script>
