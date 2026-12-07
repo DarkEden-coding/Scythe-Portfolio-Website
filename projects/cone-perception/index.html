@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAE cone perception: cone detection, pose and mapping for a driverless race car · Elliot Scully</title>
+  <meta name="description" content="Perception for a Formula Student / SAE driverless car by Elliot Scully: YOLO cone detection, an 8-keypoint cone pose model, PnP localization and cone-only SLAM, measured on Blender renders." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/cone-perception/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/cone-perception/" />
+  <meta property="og:title" content="SAE cone perception: cone detection, pose and mapping for a driverless race car" />
+  <meta property="og:description" content="Finds a driverless race car’s track cones, works out where each one is, and maps them as the car drives. YOLO pose, PnP and cone-only SLAM." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "SAE Cone Perception",
+        "description": "Perception for a Formula Student driverless car: YOLO cone detection, 8-keypoint cone pose, PnP localization, Blender synthetic data and 3D cone mapping.",
+        "codeRepository": "https://github.com/DarkEden-coding/SAE-Cone-Stuff",
+        "programmingLanguage": [
+          "Python",
+          "Swift",
+          "JavaScript"
+        ],
+        "dateCreated": "2026-10-15",
+        "@id": "https://elliotscully.dev/projects/cone-perception/#project",
+        "url": "https://elliotscully.dev/projects/cone-perception/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "SAE Cone Perception",
+            "item": "https://elliotscully.dev/projects/cone-perception/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · Python, Ultralytics YOLO, Swift, Three.js, Blender</p>
+    <h1>SAE Cone Perception</h1>
+    <p class="writeup__lede">Perception for a driverless SAE race car. It finds the track’s cones, works out where each one is, and maps them as the car drives. An iPhone app captures photos and video, and a server turns them into a 3D cone map with the camera’s path.</p>
+    <p class="writeup__links">
+      <a href="https://github.com/DarkEden-coding/SAE-Cone-Stuff" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <figure class="writeup__tall">
+      <img src="/src/assets/projects/cone-perception-1.webp" alt="Phone frame of blue and yellow cones in a hallway, each boxed with its estimated distance in meters" width="720" height="1280" />
+      <figcaption>A phone frame. Each cone gets a box and its distance in meters.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>In Formula Student driverless events the track is marked out with colored cones. Before the car can plan a line, it has to find the cones in its camera images, place each one in 3D, and keep a map of them as it moves.</p>
+
+    <h2>How it works</h2>
+    <ul>
+      <li><b>Cones and keypoints.</b> A YOLO pose model finds each cone and 8 keypoints on it, ring pairs from top to bottom.</li>
+      <li><b>Bias correction.</b> Keypoints are shifted by a correction that depends on box size, fitted on synthetic renders.</li>
+      <li><b>PnP per cone.</b> Planar PnP solves each cone’s base position from its keypoints and the camera’s intrinsics.</li>
+      <li><b>Mapping.</b> For a photo, it fits a ground plane through the cones. For a video, a small visual SLAM uses the cones as its only landmarks, with Hungarian data association, relocalization, and sliding-window plus global bundle adjustment.</li>
+      <li><b>An iPhone app</b> records photo and video with ARKit’s per-frame camera intrinsics and uploads them. Its Live mode runs detection with CoreML, per-cone localization and a reduced SLAM on the phone, and streams the results to the server.</li>
+      <li><b>A web viewer</b> shows the media with box and keypoint overlays next to a Three.js view of the cone map, with the camera moving along its path.</li>
+    </ul>
+
+    <h2>How it’s measured</h2>
+    <p>Blender Cycles renders of tracks give exact cone poses and keypoints, so every step can be checked against ground truth.</p>
+    <ul>
+      <li><b>Pose model:</b> box and pose mAP50-95 of 0.869 and 0.920 on the test set, with a median keypoint error of 1.14 px.</li>
+      <li><b>PnP:</b> a median position error of about 1.4 to 1.7% of range on synthetic renders.</li>
+      <li><b>SLAM:</b> on a simulated 225 m drive, about 0.15 m of trajectory error and 0.12 m of cone error. The cut-down SLAM built for the phone reaches 0.14 m on a simulated 134 m loop, at about 0.6 ms per frame on an M5.</li>
+    </ul>
+    <p>Those are synthetic and simulated numbers. The keypoint correction hasn’t been checked against measured real distances yet, and there’s no loop closure, so a cone seen again on a second lap can show up twice. Live mode hasn’t run on the phone itself yet.</p>
+
+    <figure>
+      <img src="/src/assets/projects/cone-perception-2.webp" alt="Histograms of keypoint label offsets from the cone edge, real labels against synthetic ground truth, by class and by source" width="1280" height="336" loading="lazy" decoding="async" />
+      <figcaption>An audit of the training labels: where real keypoint labels sit against the cone edge, compared with synthetic ground truth.</figcaption>
+    </figure>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Python</li><li>Ultralytics YOLO</li><li>FastAPI</li><li>Swift</li><li>CoreML</li><li>Three.js</li><li>Blender</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/eagleeye/">EagleEye</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

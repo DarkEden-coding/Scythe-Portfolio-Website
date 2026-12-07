@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scythe Spaghetti Detection: 3D print failure detection for Klipper · Elliot Scully</title>
+  <meta name="description" content="Scythe watches a 3D printer’s camera and pauses a Klipper print when it fails. How Elliot Scully built it: a local YOLOv8 model, an AI decision model for seven kinds of failure, and Blender renders of failed prints." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/spaghetti-detection/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/spaghetti-detection/" />
+  <meta property="og:title" content="Scythe Spaghetti Detection: 3D print failure detection for Klipper" />
+  <meta property="og:description" content="A self-hosted 3D print failure detector. It runs next to Klipper, checks a camera frame every 30 seconds and pauses the printer through Moonraker." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Scythe Spaghetti Detection",
+        "description": "Self-hosted 3D print failure detection that watches a printer camera and pauses Klipper prints through Moonraker.",
+        "codeRepository": "https://github.com/DarkEden-coding/Scythe-Spaghetti-detection",
+        "programmingLanguage": [
+          "Python"
+        ],
+        "dateCreated": "2023-09-15",
+        "@id": "https://elliotscully.dev/projects/spaghetti-detection/#project",
+        "url": "https://elliotscully.dev/projects/spaghetti-detection/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Scythe Spaghetti Detection",
+            "item": "https://elliotscully.dev/projects/spaghetti-detection/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2023–26 · Python, YOLOv8, ONNX Runtime, Moonraker, Blender</p>
+    <h1>Scythe Spaghetti Detection</h1>
+    <p class="writeup__lede">It watches a 3D printer’s camera and pauses the print when it fails, before it wastes hours of filament. It runs on your own hardware next to Klipper and works with any printer that Moonraker drives.</p>
+    <p class="writeup__links">
+      <a href="https://github.com/DarkEden-coding/Scythe-Spaghetti-detection" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <figure>
+      <img src="/src/assets/projects/spaghetti-detection-1.webp" alt="Scythe setup wizard finding a printer on the network and showing a test frame from the bed camera" width="1100" height="900" />
+      <figcaption>The setup wizard finds the printer by itself and shows a test frame from its camera.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>Long prints fail. A part comes loose from the bed or a layer shifts, and the printer keeps going, laying plastic into the air for hours. That mess is the spaghetti in the name. I wanted something that catches it from the same Raspberry Pi that already runs Klipper.</p>
+
+    <h2>How it works</h2>
+    <p>While a print runs, Scythe grabs a camera frame every 30 seconds and checks it. If it finds a failure, it pauses the printer through Moonraker and tells you.</p>
+    <ul>
+      <li><b>A local model.</b> A YOLOv8 model trained on spaghetti, run with ONNX Runtime. It’s free and nothing leaves the network. A Raspberry Pi 4 takes about 7 seconds per frame, which fits easily in the 30-second interval.</li>
+      <li><b>An AI decision model</b> (through OpenRouter, or self-hosted with Ollama). It catches spaghetti, stringing, under-extrusion, warping, layer shifts, layer cracking and parts knocked loose. With the default model and a frame every 30 seconds it costs about half a cent per print-hour.</li>
+      <li><b>A web dashboard</b> with the live frame, detection boxes, and pause, resume and dismiss buttons.</li>
+      <li><b>Discord alerts</b> with a photo, plus slash commands to pause or check the printer.</li>
+      <li><b>Remote access through Tailscale</b>, set up from the dashboard with no ports opened, and a link in Mainsail’s sidebar.</li>
+      <li><b>A one-line install.</b> It gets its own Python so it won’t touch Klipper’s, runs as a systemd service, and shows up in Moonraker’s update manager next to Klipper.</li>
+    </ul>
+
+    <figure>
+      <img src="/src/assets/projects/spaghetti-detection-2.webp" alt="Discord alert with a camera frame and a green box around detected spaghetti" width="502" height="490" loading="lazy" decoding="async" />
+      <figcaption>A Discord alert, with a box around the spaghetti it found.</figcaption>
+    </figure>
+
+    <h2>What testing showed</h2>
+    <p>Cropping the frame to the part mattered more than which model I used: small failures get lost in a full frame. No model was reliable on dark frames, so the bed needs light. Layer shift detection was tested on real prints.</p>
+    <p>Real failures are slow to collect, so the repo also has Blender scenes that render printers mid-print through cheap cameras, following real G-code. They can add spaghetti, detached parts, layer shifts and nozzle blobs, and write masks along with each frame.</p>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Python</li><li>YOLOv8</li><li>ONNX Runtime</li><li>Moonraker</li><li>Blender</li><li>Tailscale</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/eagleeye/">EagleEye</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

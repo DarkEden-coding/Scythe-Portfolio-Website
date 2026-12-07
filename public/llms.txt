@@ -1,0 +1,29 @@
+# Elliot Scully
+
+> Elliot Scully is a University of Michigan student and a software and mechanical engineer in Ann Arbor, Michigan. He works on computer vision and robotics, AI developer tools, and shipped products. He founded Scythe Engineering (https://scytheengineering.com), which builds and runs DripStamp. Online he also goes by Scythe (GitHub: DarkEden-coding).
+
+This site is his portfolio. The homepage is a WebGL2 render of millions of chaotic triple pendulums with his projects placed inside it; the same projects are listed in plain HTML below it, and each has its own write-up page.
+
+## Projects
+
+- [EagleEye](https://elliotscully.dev/projects/eagleeye/): multi-camera AprilTag localization and object detection for FRC robots, with a browser pipeline editor and a Rust detector. Python, Rust, OpenCV.
+- [Aerie](https://elliotscully.dev/projects/aerie/): fabrication tracker for FRC robot parts, from CAD review to finished part, with 3D previews from STEP files. Python, Flask, Three.js.
+- [DripStamp](https://elliotscully.dev/projects/dripstamp/): digital loyalty stamp cards for coffee shops in Apple Wallet or the browser, stamped with an iPhone staff app. A Scythe Engineering product, live at https://dripstamp.scytheengineering.com. Go, SwiftUI, Apple Wallet.
+- [Mutual](https://elliotscully.dev/projects/mutual/): free When2Meet alternative with no sign-up, a live heatmap and ranked best times, live at https://mutualmeet.app. TypeScript, React, Hono, SQLite.
+- [Scythe Spaghetti Detection](https://elliotscully.dev/projects/spaghetti-detection/): self-hosted 3D print failure detection that pauses Klipper prints through Moonraker. Python, YOLOv8, ONNX Runtime.
+- [SAE Cone Perception](https://elliotscully.dev/projects/cone-perception/): cone detection, 8-keypoint pose, PnP localization and cone-only SLAM for a driverless SAE race car. Python, Ultralytics YOLO, Swift, Blender.
+- [Slop Block](https://elliotscully.dev/projects/slop-block/): self-hosted GitHub App that makes unknown issue and PR authors verify with GitHub OAuth and a CAPTCHA. Rust, Axum, Next.js, PostgreSQL.
+- [Factorio Self-Drive](https://elliotscully.dev/projects/factorio-self-drive/): Rust/WebAssembly simulator of Factorio car and tank driving, PPO training, and a mod that runs the model in the game. Rust, Python, Lua.
+- [The chaos cube](https://elliotscully.dev/projects/chaos-cube/): how the homepage's triple pendulum chaos map is baked with CUDA and drawn by a hand-written WebGL2 ray marcher. TypeScript, WebGL2, CUDA.
+
+## Mechanical
+
+- [Planetary robotic actuator](https://elliotscully.dev/projects/actuator/): interactive 3D cutaway of a 3D-printed planetary actuator driven by an outer-rotor BLDC and an ODrive S1.
+
+## Links
+
+- [Homepage](https://elliotscully.dev/)
+- [GitHub](https://github.com/DarkEden-coding)
+- [LinkedIn](https://www.linkedin.com/in/elliot-scully-79028344b)
+- [Scythe Engineering](https://scytheengineering.com)
+- Email: elliotwscully@gmail.com

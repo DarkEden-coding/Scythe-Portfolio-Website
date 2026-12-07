@@ -37,6 +37,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 
 .intro { top: 24px; left: 24px; width: min(380px, calc(100vw - 48px)); padding: 20px 22px; }
 .eyebrow { margin: 0 0 6px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.home-link { margin: 14px 0 0; font-size: 12.5px; color: var(--faint); }
+.home-link a { color: var(--muted); }
+.home-link a:hover { color: var(--ink); }
 h1 { margin: 0 0 8px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
 .lede { margin: 0 0 16px; color: var(--soft); }
 .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); }

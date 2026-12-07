@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Slop Block: human verification for GitHub issues and pull requests · Elliot Scully</title>
+  <meta name="description" content="Slop Block is a self-hosted GitHub App that makes unknown issue and pull request authors verify with GitHub OAuth and a CAPTCHA before maintainers see their work. Built by Elliot Scully in Rust and Next.js." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/slop-block/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/slop-block/" />
+  <meta property="og:title" content="Slop Block: human verification for GitHub issues and pull requests" />
+  <meta property="og:description" content="A self-hosted GitHub App that makes unknown contributors prove they’re human, with GitHub OAuth and a CAPTCHA, before maintainers see their issues and PRs." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Slop Block",
+        "description": "A self-hosted GitHub App that requires unknown issue and pull request authors to verify with GitHub OAuth and CAPTCHA.",
+        "codeRepository": "https://github.com/DarkEden-coding/Slop-Block",
+        "programmingLanguage": [
+          "Rust",
+          "TypeScript"
+        ],
+        "dateCreated": "2026-06-08",
+        "@id": "https://elliotscully.dev/projects/slop-block/#project",
+        "url": "https://elliotscully.dev/projects/slop-block/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Slop Block",
+            "item": "https://elliotscully.dev/projects/slop-block/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · Rust, Axum, Next.js, PostgreSQL, Docker</p>
+    <h1>Slop Block</h1>
+    <p class="writeup__lede">A self-hosted GitHub App that keeps AI-generated spam out of open source repos. Issues and pull requests from unknown authors get labeled until the author proves they’re human with GitHub OAuth and a CAPTCHA.</p>
+    <p class="writeup__links">
+      <a href="https://github.com/DarkEden-coding/Slop-Block" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <figure>
+      <img src="/src/assets/projects/slop-block-1.webp" alt="GitHub issue where the bot added verification labels and posted a verification link" width="958" height="442" />
+      <figcaption>An issue from an unknown author: the app labels it and posts a verification link.</figcaption>
+    </figure>
+
+    <h2>The problem</h2>
+    <p>Open source maintainers are getting buried in low-effort AI issues, fake reports and drive-by pull requests. The real contributors get lost in it, and so does the maintainers’ time. Slop Block puts a small check in front of people a repo doesn’t know yet.</p>
+
+    <h2>How it works</h2>
+    <ul>
+      <li>GitHub sends the app an event when someone opens an issue or pull request.</li>
+      <li>The app checks the repository’s policy and allowlist.</li>
+      <li>An unknown author gets a <code>needs-human-verification</code> label and a link. They sign in with GitHub, so they have to control the account that opened it, and pass a CAPTCHA.</li>
+      <li>Once they do, the label changes to <code>human-verified</code>. Maintainers can allowlist people they trust so they skip it next time.</li>
+    </ul>
+
+    <h2>How it’s built</h2>
+    <ul>
+      <li><b>A Rust API on Axum</b> receives the webhooks and checks <code>X-Hub-Signature-256</code> on every one before doing anything with it. Shared crates handle GitHub, CAPTCHA, policy, the database and jobs.</li>
+      <li><b>Three CAPTCHA providers:</b> Cloudflare Turnstile, hCaptcha and reCAPTCHA.</li>
+      <li><b>A Next.js dashboard</b> behind GitHub login, where maintainers set policies, labels, comments and allowlists per repository.</li>
+      <li><b>PostgreSQL</b>, with migrations that run when the API starts, and health and readiness checks.</li>
+      <li><b>Self-hosted with Docker Compose.</b> There’s no hosted service of mine in the loop: you run the app and database, and GitHub and the CAPTCHA provider stay in your accounts. The GitHub App only needs read and write on issues and pull requests, and read-only on contents.</li>
+    </ul>
+
+    <figure>
+      <img src="/src/assets/projects/slop-block-2.webp" alt="Verification complete page telling the contributor their account is now trusted for the repository" width="810" height="556" loading="lazy" decoding="async" />
+      <figcaption>After verifying, the contributor’s account is trusted for that repository.</figcaption>
+    </figure>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Rust</li><li>Axum</li><li>Next.js</li><li>PostgreSQL</li><li>Docker</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/mutual/">Mutual</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

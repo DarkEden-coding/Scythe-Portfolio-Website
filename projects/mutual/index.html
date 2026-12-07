@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mutual: a free When2Meet alternative with no sign-up · Elliot Scully</title>
+  <meta name="description" content="Mutual is a free group scheduling poll at mutualmeet.app: everyone paints when they’re free and a live heatmap ranks the best times. How Elliot Scully built it with React, Hono and SQLite." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/mutual/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/mutual/" />
+  <meta property="og:title" content="Mutual: a free When2Meet alternative with no sign-up" />
+  <meta property="og:description" content="A free group scheduling poll with no sign-up. Everyone paints when they’re free, and a live heatmap ranks the best meeting times." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Mutual",
+        "description": "A free When2Meet alternative with no sign-up, live results and ranked best meeting times.",
+        "codeRepository": "https://github.com/DarkEden-coding/Mutual",
+        "programmingLanguage": [
+          "TypeScript"
+        ],
+        "dateCreated": "2026-10-13",
+        "targetProduct": {
+          "@type": "WebApplication",
+          "name": "Mutual",
+          "url": "https://mutualmeet.app/",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Any",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        "@id": "https://elliotscully.dev/projects/mutual/#project",
+        "url": "https://elliotscully.dev/projects/mutual/",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Mutual",
+            "item": "https://elliotscully.dev/projects/mutual/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · TypeScript, React 19, Hono, SQLite, Docker</p>
+    <h1>Mutual</h1>
+    <p class="writeup__lede">A group scheduling poll, like When2Meet. Make an event, share the link, and everyone paints the times they’re free. A live heatmap ranks the best times as answers come in. No sign-up and no ads.</p>
+    <p class="writeup__links">
+      <a href="https://mutualmeet.app/" target="_blank" rel="noopener">Try it at mutualmeet.app</a>
+      <a href="https://github.com/DarkEden-coding/Mutual" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+
+    <figure>
+      <img src="/src/assets/projects/mutual-1.webp" alt="Event page in dark mode: availability grid next to the group heatmap, with the ranked best times above" width="1280" height="900" />
+      <figcaption>An event page: your availability on the left, the group heatmap on the right, and the best times ranked above.</figcaption>
+    </figure>
+
+    <h2>What it does</h2>
+    <ul>
+      <li><b>Three states.</b> Available, if needed, or not, painted by click-and-drag on a computer and by touch on a phone.</li>
+      <li><b>Live results.</b> The group heatmap updates as other people save, over Server-Sent Events, with a ranked list of the best meeting times.</li>
+      <li><b>Timezones.</b> Slots stay in the event’s timezone, and each viewer sees the grid in their own.</li>
+      <li><b>Names you can lock.</b> A participant can protect their row with a password, and the creator gets a private admin link to edit or delete the event from any device.</li>
+      <li><b>It cleans up after itself.</b> Events are deleted 1 to 6 months after their last date, picked when they’re made. In the last 10 days, visitors get a button to keep it another month.</li>
+      <li><b>12 themes</b>, each with light and dark variants.</li>
+    </ul>
+
+    <h2>How it’s built</h2>
+    <p>The server is Node with TypeScript, Hono, better-sqlite3 and Zod. The web app is React 19 with Vite and React Router. It ships as one Docker image with a SQLite database and needs no outside services.</p>
+    <ul>
+      <li><b>Locked-down container.</b> Docker Compose runs it as a non-root user with a read-only root filesystem, no Linux capabilities, and CPU, memory and process limits.</li>
+      <li><b>Requests from its own origin only.</b> Anything that changes data has to come from the app’s own origin as JSON. Pages on other sites, even sibling subdomains, get a 403.</li>
+      <li><b>Rate limits that survive restarts.</b> Password sign-ins are limited per participant (10 tries, then one every 6 minutes) on top of per-IP limits, with IPv6 limited per /64. The state is saved to the database on shutdown.</li>
+      <li><b>An admin dashboard</b>, read-only, with site stats, live connections, storage, backups and 30 days of history.</li>
+    </ul>
+
+    <figure>
+      <img src="/src/assets/projects/mutual-2.webp" alt="Group heatmap in the dark Terminal theme, hovering a slot to list who is available" width="1280" height="800" loading="lazy" decoding="async" />
+      <figcaption>The Terminal theme. Hovering a slot lists who can make it.</figcaption>
+    </figure>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>TypeScript</li><li>React 19</li><li>Hono</li><li>SQLite</li><li>Zod</li><li>Docker</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/slop-block/">Slop Block</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://github.com/DarkEden-coding">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

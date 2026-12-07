@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DripStamp: digital stamp cards for coffee shops · Elliot Scully</title>
+  <meta name="description" content="DripStamp gives coffee shops loyalty stamp cards in Apple Wallet or the browser, stamped with an iPhone staff app. A Scythe Engineering product built by Elliot Scully with a Go server, a SwiftUI app and Apple Wallet passes." />
+  <meta name="author" content="Elliot Scully" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/dripstamp/" />
+  <meta name="theme-color" content="#1c1c1f" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/dripstamp/" />
+  <meta property="og:title" content="DripStamp: digital stamp cards for coffee shops" />
+  <meta property="og:description" content="Loyalty stamp cards for coffee shops, in Apple Wallet or the browser, with no app or account for customers. Staff stamp them with an iPhone app." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "DripStamp",
+        "description": "Digital loyalty stamp cards for coffee shops: customers keep the card in Apple Wallet or a browser, and staff stamp it with an iPhone app.",
+        "url": "https://dripstamp.scytheengineering.com/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, iOS",
+        "publisher": {
+          "@id": "https://scytheengineering.com/#organization"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Monthly",
+            "price": "5",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Yearly",
+            "price": "55",
+            "priceCurrency": "USD"
+          }
+        ],
+        "dateCreated": "2026-11-23",
+        "@id": "https://elliotscully.dev/projects/dripstamp/#project",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        }
+      },
+      {
+        "@type": "MobileApplication",
+        "name": "DripStamp Staff",
+        "url": "https://apps.apple.com/us/app/dripstamp-staff/id6838573714",
+        "operatingSystem": "iOS",
+        "applicationCategory": "BusinessApplication",
+        "author": {
+          "@id": "https://elliotscully.dev/#person"
+        },
+        "publisher": {
+          "@id": "https://scytheengineering.com/#organization"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Elliot Scully",
+            "item": "https://elliotscully.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Projects",
+            "item": "https://elliotscully.dev/#projects"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "DripStamp",
+            "item": "https://elliotscully.dev/projects/dripstamp/"
+          }
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://elliotscully.dev/#person",
+        "name": "Elliot Scully",
+        "url": "https://elliotscully.dev/"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/pages/project.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="wrap page-nav">
+    <div class="card">
+      <a class="page-nav__brand" href="/" aria-label="Elliot Scully, home">
+        <img src="/src/assets/brand/mark-red.webp" alt="" width="26" height="23" />
+        <img src="/src/assets/brand/wordmark-white.webp" alt="Scythe Engineering" width="104" height="21" />
+      </a>
+      <a href="/#projects">All projects</a>
+    </div>
+  </header>
+
+  <main class="writeup" id="main">
+    <p class="writeup__meta mono">2026 · Go, SQLite, SwiftUI, Apple Wallet, WebAuthn</p>
+    <h1>DripStamp</h1>
+    <p class="writeup__lede">Loyalty stamp cards for coffee shops. Customers scan the shop’s QR poster and save the card to Apple Wallet or open it in a browser, with no app or account. Staff stamp it with an iPhone app. DripStamp is a product of Scythe Engineering, my company.</p>
+    <p class="writeup__links">
+      <a href="https://dripstamp.scytheengineering.com/" target="_blank" rel="noopener">dripstamp.scytheengineering.com</a>
+      <a href="https://apps.apple.com/us/app/dripstamp-staff/id6838573714" target="_blank" rel="noopener">DripStamp Staff on the App Store</a>
+      <a href="https://scytheengineering.com" target="_blank" rel="noopener">Scythe Engineering</a>
+    </p>
+
+    <figure>
+      <img src="/src/assets/projects/dripstamp-1.webp" alt="DripStamp home page in the dark espresso theme, with a demo stamp card and its QR code" width="1280" height="590" />
+      <figcaption>The DripStamp home page in its espresso theme, with a demo card.</figcaption>
+    </figure>
+
+    <h2>How it works</h2>
+    <ul>
+      <li><b>The shop signs up</b>, sets its reward and how many stamps it takes, and prints a QR poster.</li>
+      <li><b>Customers scan it</b> and save the card to Apple Wallet, or open it on the web on any other phone. No app and no account. They can add an email if they want to get their cards back later.</li>
+      <li><b>Staff stamp it.</b> The staff app pairs to the shop by scanning a code from the owner’s dashboard, then scans a customer’s card to add a stamp or redeem a reward. Rewards bank, so a customer can save a few up.</li>
+    </ul>
+
+    <h2>How it’s built</h2>
+    <ul>
+      <li><b>A Go server on SQLite.</b> It builds and signs the Wallet passes, runs Apple’s pass web service, and pushes updates over APNs, so the card in Wallet changes right after a stamp. Web cards pick up the change on their own.</li>
+      <li><b>Every QR code works once.</b> After a stamp or a redeem, the card gets a new code, so an old one can’t be scanned again.</li>
+      <li><b>A cooldown between stamps</b>, 5 minutes by default, so one visit doesn’t get stamped twice. Staff can override it.</li>
+      <li><b>Passkey sign-in.</b> Shop owners sign in with passkeys (WebAuthn), with an email link as the fallback.</li>
+      <li><b>A SwiftUI staff app</b> that scans cards with VisionKit. It’s on the App Store as DripStamp Staff.</li>
+      <li><b>The business side:</b> Stripe billing with a trial, a signup cap with a waitlist, and optional welcome and referral stamps.</li>
+    </ul>
+
+    <figure class="writeup__tall">
+      <img src="/src/assets/projects/dripstamp-2.webp" alt="Staff app after scanning a card with 2 rewards ready, offering to redeem a free drink instead of a stamp" width="720" height="1026" loading="lazy" decoding="async" />
+      <figcaption>The staff app after scanning a card with two rewards ready.</figcaption>
+    </figure>
+
+    <h2>Pricing</h2>
+    <p>Shops get 30 days free from when they go live, then it’s $5 a month or $55 a year, with unlimited customers, staff devices and locations. Cafés run by a non-profit can apply to use it free. The code isn’t public, so there’s no repo to link here.</p>
+
+    <h2>Built with</h2>
+    <ul class="writeup__stack mono" aria-label="Built with">
+      <li>Go</li><li>SQLite</li><li>SwiftUI</li><li>VisionKit</li><li>Apple Wallet</li><li>WebAuthn</li><li>Stripe</li>
+    </ul>
+  </main>
+
+  <footer class="wrap page-foot">
+    <div class="card">
+      <span>Elliot Scully · <a href="mailto:elliotwscully@gmail.com">elliotwscully@gmail.com</a></span>
+      <nav aria-label="More">
+        <a href="/projects/mutual/">Mutual</a>
+        <a href="/#projects">All projects</a>
+        <a href="https://scytheengineering.com">Scythe Engineering</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

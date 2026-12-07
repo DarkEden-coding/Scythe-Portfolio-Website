@@ -1,14 +1,6 @@
 // Portfolio projects shown inside the cube. Content only; where each sits in the cube is in stations.ts.
-
-// Screenshots go through Vite, so they ship under /assets/ with a content hash and cache for a year.
-const SHOTS = import.meta.glob<string>('../assets/projects/*.webp', { eager: true, query: '?url', import: 'default' });
-
-/** The built URL of src/assets/projects/<name>.webp. */
-function shot(name: string): string {
-  const url = SHOTS[`../assets/projects/${name}.webp`];
-  if (!url) throw new Error(`no screenshot named ${name}`);
-  return url;
-}
+// Plain data with no Vite-only imports, so vite.config.ts can read it too: the project cards below
+// the cube are written into index.html at build time (cardHtml.ts).
 
 export interface ProjectContent {
   id: string;          // kebab-case, unique, e.g. 'spaghetti-detection'
@@ -25,7 +17,7 @@ export interface ProjectContent {
   page?: string;       // path of its write-up page, if it has one, e.g. '/projects/eagleeye/'
   viewer?: string;     // path of a live 3D view shown at its station instead of the screenshots, which the page also opens full size
   mechanical?: true;   // hardware: listed under Mechanical instead of Projects
-  images: { src: string; alt: string; width: number; height: number }[]; // 0-3 images, src: shot('<id>-1') for src/assets/projects/<id>-1.webp
+  images: { name: string; alt: string; width: number; height: number }[]; // 0-3 images, name '<id>-1' for src/assets/projects/<id>-1.webp
   thumbFocus?: string; // where the list's 16:9 crop of the first image centres (CSS object-position); default its top
 }
 
@@ -46,22 +38,22 @@ export const PROJECTS: ProjectContent[] = [
     year: '2024–26',
     repo: 'https://github.com/Scythe-Engineering/EagleEye-Vision-System',
     page: '/projects/eagleeye/',
-    stars: 5,
+    stars: 6,
     images: [
       {
-        src: shot('eagleeye-1'),
+        name: 'eagleeye-1',
         alt: 'EagleEye 3D View tab showing the 2026 FRC field with the robot model at its reported pose',
         width: 1280,
         height: 800,
       },
       {
-        src: shot('eagleeye-2'),
+        name: 'eagleeye-2',
         alt: 'Pipeline editor running at 147 FPS, with per-node timings and the dashed camera pose feedback edge',
         width: 730,
         height: 340,
       },
       {
-        src: shot('eagleeye-3'),
+        name: 'eagleeye-3',
         alt: 'Pipeline Builder flow graph from Device Input through AprilTag detection and PnP to NetworkTables, with per-node timings',
         width: 1280,
         height: 710,
@@ -88,13 +80,13 @@ export const PROJECTS: ProjectContent[] = [
     stars: 1,
     images: [
       {
-        src: shot('aerie-1'),
+        name: 'aerie-1',
         alt: 'CNC tab with part cards for a gusset, an arm bracket and an intake plate, each with a rendered 3D view of its model',
         width: 1280,
         height: 550,
       },
       {
-        src: shot('aerie-2'),
+        name: 'aerie-2',
         alt: 'System statistics: completed and in-progress counts, average completion time and parts by workflow stage',
         width: 640,
         height: 673,
@@ -116,16 +108,17 @@ export const PROJECTS: ProjectContent[] = [
     stack: ['TypeScript', 'React 19', 'Hono', 'SQLite', 'Docker'],
     year: '2026',
     repo: 'https://github.com/DarkEden-coding/Mutual',
+    page: '/projects/mutual/',
     live: 'https://mutualmeet.app/',
     images: [
       {
-        src: shot('mutual-1'),
+        name: 'mutual-1',
         alt: 'Event page in dark mode: availability grid next to the group heatmap, with the ranked best times above',
         width: 1280,
         height: 900,
       },
       {
-        src: shot('mutual-2'),
+        name: 'mutual-2',
         alt: 'Group heatmap in the dark Terminal theme, hovering a slot to list who is available',
         width: 1280,
         height: 800,
@@ -147,16 +140,17 @@ export const PROJECTS: ProjectContent[] = [
     stack: ['Python', 'YOLOv8', 'ONNX Runtime', 'Moonraker', 'Blender'],
     year: '2023–26',
     repo: 'https://github.com/DarkEden-coding/Scythe-Spaghetti-detection',
+    page: '/projects/spaghetti-detection/',
     stars: 9,
     images: [
       {
-        src: shot('spaghetti-detection-1'),
+        name: 'spaghetti-detection-1',
         alt: 'Scythe setup wizard finding a printer on the network and showing a test frame from the bed camera',
         width: 1100,
         height: 900,
       },
       {
-        src: shot('spaghetti-detection-2'),
+        name: 'spaghetti-detection-2',
         alt: 'Discord alert with a camera frame and a green box around detected spaghetti',
         width: 502,
         height: 490,
@@ -178,16 +172,17 @@ export const PROJECTS: ProjectContent[] = [
     stack: ['Python', 'Ultralytics YOLO', 'Swift', 'Three.js', 'Blender'],
     year: '2026',
     repo: 'https://github.com/DarkEden-coding/SAE-Cone-Stuff',
+    page: '/projects/cone-perception/',
     thumbFocus: 'center 27%',
     images: [
       {
-        src: shot('cone-perception-1'),
+        name: 'cone-perception-1',
         alt: 'Phone frame of blue and yellow cones in a hallway, each boxed with its estimated distance in meters',
         width: 720,
         height: 1280,
       },
       {
-        src: shot('cone-perception-2'),
+        name: 'cone-perception-2',
         alt: 'Histograms of keypoint label offsets from the cone edge, real labels against synthetic ground truth, by class and by source',
         width: 1280,
         height: 336,
@@ -209,15 +204,16 @@ export const PROJECTS: ProjectContent[] = [
     stack: ['Rust', 'Axum', 'Next.js', 'PostgreSQL', 'Docker'],
     year: '2026',
     repo: 'https://github.com/DarkEden-coding/Slop-Block',
+    page: '/projects/slop-block/',
     images: [
       {
-        src: shot('slop-block-1'),
+        name: 'slop-block-1',
         alt: 'GitHub issue where the bot added verification labels and posted a verification link',
         width: 958,
         height: 442,
       },
       {
-        src: shot('slop-block-2'),
+        name: 'slop-block-2',
         alt: 'Verification complete page telling the contributor their account is now trusted for the repository',
         width: 810,
         height: 556,
@@ -228,9 +224,9 @@ export const PROJECTS: ProjectContent[] = [
     id: 'dripstamp',
     name: 'DripStamp',
     tab: 'DripStamp',
-    tagline: 'Free digital stamp cards for coffee shops, in Apple Wallet or the web',
+    tagline: 'Digital stamp cards for coffee shops, in Apple Wallet or the web',
     summary:
-      'Free loyalty stamp cards for coffee shops: customers save the card to Apple Wallet or open it in a browser, with no app or account. Staff stamp it or redeem a free drink by scanning its QR code with an iPhone app.',
+      'Loyalty stamp cards for coffee shops: customers save the card to Apple Wallet or open it in a browser, with no app or account. Staff stamp it or redeem a free drink by scanning its QR code with an iPhone app.',
     highlights: [
       'Go server signs Wallet passes and updates them over APNs',
       'Each QR code works once, then the card gets a new one',
@@ -238,16 +234,17 @@ export const PROJECTS: ProjectContent[] = [
     ],
     stack: ['Go', 'SQLite', 'SwiftUI', 'Apple Wallet', 'WebAuthn'],
     year: '2026',
+    page: '/projects/dripstamp/',
     live: 'https://dripstamp.scytheengineering.com/',
     images: [
       {
-        src: shot('dripstamp-1'),
+        name: 'dripstamp-1',
         alt: 'DripStamp home page in the dark espresso theme, with a demo stamp card and its QR code',
         width: 1280,
         height: 590,
       },
       {
-        src: shot('dripstamp-2'),
+        name: 'dripstamp-2',
         alt: 'Staff app after scanning a card with 2 rewards ready, offering to redeem a free drink instead of a stamp',
         width: 720,
         height: 1026,
@@ -273,7 +270,7 @@ export const PROJECTS: ProjectContent[] = [
     mechanical: true,
     images: [
       {
-        src: shot('actuator-1'),
+        name: 'actuator-1',
         alt: 'Render of the assembled actuator: grey motor housing with a red output cap, over the red controller cover',
         width: 1280,
         height: 800,

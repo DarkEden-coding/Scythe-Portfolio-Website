@@ -50,18 +50,28 @@
         "url": "https://elliotscully.dev/",
         "image": "https://elliotscully.dev/icon-192.png",
         "email": "mailto:elliotwscully@gmail.com",
-        "jobTitle": "Engineer",
-        "worksFor": { "@type": "Organization", "name": "Speechify", "url": "https://speechify.com" },
-        "affiliation": [
-          { "@type": "Organization", "name": "Scythe Engineering" },
-          { "@type": "CollegeOrUniversity", "name": "University of Michigan" }
+        "jobTitle": "Software and mechanical engineer",
+        "worksFor": [
+          { "@type": "Organization", "name": "Speechify", "url": "https://speechify.com" },
+          { "@id": "https://scytheengineering.com/#organization" }
         ],
+        "founder": { "@id": "https://scytheengineering.com/#organization" },
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "University of Michigan", "url": "https://umich.edu" },
         "homeLocation": { "@type": "Place", "name": "Ann Arbor, Michigan" },
-        "knowsAbout": ["Computer vision", "Machine learning", "Robotics", "Developer tools", "WebGL"],
+        "knowsAbout": ["Computer vision", "Robotics", "Machine learning", "AI developer tools", "Mechanical engineering", "WebGL"],
         "sameAs": [
           "https://github.com/DarkEden-coding",
           "https://www.linkedin.com/in/elliot-scully-79028344b"
         ]
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://scytheengineering.com/#organization",
+        "name": "Scythe Engineering",
+        "url": "https://scytheengineering.com",
+        "logo": "https://elliotscully.dev/brand/mark-red.png",
+        "founder": { "@id": "https://elliotscully.dev/#person" },
+        "sameAs": ["https://github.com/Scythe-Engineering"]
       }
     ]
   }
@@ -377,7 +387,21 @@
         <p>Drag to spin it, shift-drag (or two fingers) to slide through the volume, click for the next pendulum, and drag the slider to carve it down to just the most chaotic bits.</p>
 
         <p class="whatis-panel__sign">Is it useful? Not really. Is it cool? I think so.</p>
+        <p class="whatis-panel__more"><a href="/projects/chaos-cube/">The full write-up</a></p>
       </aside>
+    </section>
+
+    <section class="wrap work about" id="about" aria-labelledby="about-title">
+      <div class="work__intro">
+        <h2 id="about-title">About</h2>
+        <p class="work__lede">I’m Elliot Scully, a University of Michigan student and a software and mechanical engineer.</p>
+        <p class="about__text">I work on computer vision and robotics, AI developer tools, and shipped products like <a href="/projects/dripstamp/">DripStamp</a> and <a href="/projects/mutual/">Mutual</a>. I founded <a href="https://scytheengineering.com">Scythe Engineering</a>, which builds and runs DripStamp.</p>
+        <p class="about__links">
+          <a class="pill" href="https://github.com/DarkEden-coding" target="_blank" rel="noopener">GitHub</a>
+          <a class="pill" href="https://www.linkedin.com/in/elliot-scully-79028344b" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="pill" href="https://scytheengineering.com" target="_blank" rel="noopener">Scythe Engineering</a>
+        </p>
+      </div>
     </section>
 
     <section class="wrap work" id="projects" aria-labelledby="projects-title">
@@ -388,7 +412,9 @@
         </div>
         <div class="card contrib" id="contributions"></div>
       </div>
+      <!-- Filled with a card per project at build time (scripts/projectCards.ts, from src/projects/content.ts). -->
       <div class="work__grid" id="project-list"></div>
+      <p class="work__more">More write-ups: <a href="/projects/factorio-self-drive/">Factorio Self-Drive</a>, a Rust simulator and reinforcement learning for Factorio’s car and tank, and <a href="/projects/chaos-cube/">how the chaos cube works</a>.</p>
     </section>
 
     <section class="wrap work work--mechanical" id="mechanical" aria-labelledby="mechanical-title">

@@ -369,6 +369,7 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 .whatis-panel li::marker { color: var(--accent-ink); }
 .whatis-panel b { color: var(--ink); font-weight: 500; }
 .whatis-panel__sign { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.whatis-panel__more { margin-top: 8px; font-family: var(--mono); font-size: 12px; }
 
 /* ---------- load bar ---------- */
 
@@ -605,6 +606,13 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 
 h2 { font-size: 12px; font-family: var(--mono); font-weight: 400; color: var(--faint); letter-spacing: 0.08em; text-transform: uppercase; }
 
+/* ---------- about ---------- */
+
+.about { padding-bottom: 0; }
+.about__text { font-size: 16px; line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+.about__text a, .work__more a, .whatis-panel__more a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+.about__links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* ---------- project list ---------- */
 
 .work { padding: 96px 0 72px; scroll-margin-top: 16px; }
@@ -666,6 +674,7 @@ a.pill--page::after { content: '\00a0→'; }
 .pill:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); }
 .pill--cube { margin-left: auto; color: var(--muted); }
 .pill--cube:hover { color: var(--ink); }
+.work__more { margin-top: 28px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 
 @media (max-width: 900px) { .work__grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 639px) {
