@@ -12,7 +12,11 @@ const PAGES = [
   'factorio-self-drive', 'chaos-cube', 'frc-2026-robot', 'corexy-printer',
 ];
 
-// The cube homepage and the project pages.
+// Articles: articles/index.html lists them, articles/<id>/index.html is each one. Also list each
+// in public/sitemap.xml and public/llms.txt.
+const ARTICLES = ['eagleeye'];
+
+// The cube homepage, the project pages and the articles.
 export default defineConfig({
   plugins: [projectCards(), ...(slow ? [slowCubes(slow)] : [])],
   build: {
@@ -20,6 +24,8 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         ...Object.fromEntries(PAGES.map(id => [id, resolve(import.meta.dirname, `projects/${id}/index.html`)])),
+        articles: resolve(import.meta.dirname, 'articles/index.html'),
+        ...Object.fromEntries(ARTICLES.map(id => [`article-${id}`, resolve(import.meta.dirname, `articles/${id}/index.html`)])),
       },
     },
   },

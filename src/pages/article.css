@@ -1,0 +1,25 @@
+/* Articles: the project write-up styles plus a list, tables and inline diagrams. */
+
+@import './project.css';
+
+.writeup h3 { margin-top: 28px; font: 500 18px/1.3 var(--sans); letter-spacing: -0.01em; color: var(--ink); }
+
+.writeup figure svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--card-border); background: var(--bg-deep); }
+.diagram__box { fill: var(--card); stroke: var(--card-border-hover); }
+.diagram__label { fill: var(--ink); font: 500 14px var(--sans); }
+.diagram__note { fill: var(--muted); font: 12px var(--mono); }
+.diagram__arrow { stroke: var(--accent-ink); stroke-width: 1.5; fill: none; }
+.diagram__head { fill: var(--accent-ink); }
+
+.writeup__table { margin-top: 20px; overflow-x: auto; }
+.writeup table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--soft); }
+.writeup th, .writeup td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.writeup th:first-child, .writeup td:first-child { text-align: left; }
+.writeup th { font-weight: 500; color: var(--ink); }
+
+.article-list { margin-top: 32px; display: grid; gap: 12px; }
+.article-list a { display: block; padding: 20px 24px; border-radius: var(--radius); border: 1px solid var(--card-border); background: var(--card); transition: border-color 0.2s; }
+.article-list a:hover { border-color: var(--card-border-hover); }
+.article-list h2 { margin-top: 0; font-size: 20px; color: var(--ink); }
+.article-list p { margin-top: 8px; font-size: 15px; }
+.article-list time { display: block; margin-top: 12px; font: 12px var(--mono); letter-spacing: 0.06em; color: var(--muted); }
