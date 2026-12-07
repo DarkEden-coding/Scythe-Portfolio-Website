@@ -1,6 +1,6 @@
 import { HIGHEST, LOWEST, type Subsystem } from './assembly.ts';
 import type { Callout } from './callouts.ts';
-import { REDUCTION } from './kinematics.ts';
+import { REDUCTION, ratioText } from './kinematics.ts';
 import type { SectionMode } from './section.ts';
 import { COPY } from './tourCopy.ts';
 import type { ViewState } from './ui.ts';
@@ -158,10 +158,6 @@ export interface TourHost {
 }
 
 const html = String.raw;
-const ratioText = (stages: number) => {
-  const ratio = REDUCTION ** stages;
-  return ratio.toFixed(ratio < 100 ? 2 : 0);
-};
 
 /**
  * "How it works": a card that steps through the chapters while the view turns the actuator on its

@@ -9,6 +9,12 @@ export const RING_TEETH = SUN_TEETH + 2 * PLANET_TEETH; // 77
 /** Motor turns per carrier turn for one stage: 1 + ring / sun. */
 export const REDUCTION = 1 + RING_TEETH / SUN_TEETH;
 
+/** The reduction of `stages` stacked stages as shown on the page, without the ": 1". */
+export function ratioText(stages: number): string {
+  const ratio = REDUCTION ** stages;
+  return ratio.toFixed(ratio < 100 ? 2 : 0);
+}
+
 export interface StageAngles {
   /** Ring segment, fixed but turned so its screws line up with the stage below. */
   ring: number;
