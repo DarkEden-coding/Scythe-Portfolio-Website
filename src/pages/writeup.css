@@ -9,7 +9,7 @@
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
   border: 1px solid var(--card-border-hover); font-size: 14px; transition: border-color 0.2s, background-color 0.2s;
 }
-.writeup__links a::after { content: '\00a0↗'; color: var(--accent-ink); }
+.writeup__links a:not([href^="/"]):not([href^="#"])::after { content: '\00a0↗'; color: var(--accent-ink); }
 .writeup__links a:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); }
 
 .writeup h2 { margin-top: 48px; font: 500 24px/1.2 var(--sans); letter-spacing: -0.02em; }
