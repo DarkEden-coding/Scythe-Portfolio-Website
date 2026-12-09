@@ -74,7 +74,43 @@
     <p class="lede">A five-joint arm with about a metre of reach. Three of my planetary actuators, each with a two-stage 25.5:1 gearbox, drive the base, shoulder and elbow; two NEMA 17 steppers turn the wrist. Drag the red handle and the arm follows it with inverse kinematics, or pick a guided demo below: point-to-point moves, easing, planning round obstacles and drawing.</p>
     <dl class="specs" id="specs"></dl>
     <p class="home-link"><a href="/">Elliot Scully</a> · <a href="/#mechanical">All projects</a></p>
+    <button class="whatis" type="button" popovertarget="whatis-panel">
+      <span class="whatis__brace" aria-hidden="true">{</span>
+      <span class="whatis__text">How does this arm work?</span>
+    </button>
   </header>
+
+  <aside class="card whatis-panel" id="whatis-panel" popover aria-labelledby="whatis-title">
+    <div class="whatis-panel__head">
+      <h2 id="whatis-title">So how does this arm work?</h2>
+      <button class="icon-btn" type="button" popovertarget="whatis-panel" popovertargetaction="hide" aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.6l1.1-1.1L8 6.9l3.4-3.4 1.1 1.1L9.1 8l3.4 3.4-1.1 1.1L8 9.1l-3.4 3.4-1.1-1.1L6.9 8z" /></svg>
+      </button>
+    </div>
+
+    <p class="whatis-panel__lede">Short version: it's a five-joint arm driven by three of my own planetary actuators, rebuilt here from its CAD so you can pose it.</p>
+
+    <h3>The arm</h3>
+    <p>It reaches 1,036 mm to the tool point: a 424 mm upper arm, a 482 mm forearm, and 130 mm from the wrist centre to the tip of the pointer rod. The base, shoulder and elbow each have one of my <a href="/projects/actuator/">planetary actuators</a>: a brushless motor run by an ODrive S1, through two 5.05:1 stages for 25.5:1 in all. Each stage is a 19-tooth sun, three 29-tooth planets and a fixed 77-tooth ring. Two NEMA 17 steppers turn the wrist.</p>
+
+    <h3>How each joint is driven</h3>
+    <ul>
+      <li><b>Base.</b> The actuator rides on the turret and walks a 40-tooth spur gear round a fixed 80-tooth ring, for 51:1. It turns all the way round.</li>
+      <li><b>Shoulder.</b> The actuator sits on the joint's axis, bolted straight to the upper arm: 25.5:1.</li>
+      <li><b>Elbow.</b> The actuator rides on the upper arm and drives the elbow by #25 chain, 15 teeth to 15: still 25.5:1.</li>
+      <li><b>Wrist roll.</b> A stepper's 20-tooth pinion turns an 80-tooth gear on the forearm, 4:1.</li>
+      <li><b>Wrist pitch.</b> A GT2 belt from a 17-tooth pulley to a 34-tooth one, 2:1.</li>
+    </ul>
+
+    <h3>The demos</h3>
+    <p>Drag the red handle and inverse kinematics (damped least squares) finds the joint angles that put the pen there. Each guided demo shows one idea. Point to point compares turning every joint at once with following a straight line. Easing runs the same swing at constant speed, then with a trapezoid and an S-curve speed profile. Obstacles plans round a keep-out zone with RRT-Connect, then pulls the path tight and rounds its corners. Drawing traces a public-domain Art Nouveau cat with the pen held on the paper. The pins on the motors open a live plot of each one's speed and position.</p>
+
+    <h3>Behind the curtain</h3>
+    <p>The model comes from one STEP export of the whole assembly, 533 parts. Each joint's axis is fitted to the bearings it turns on, its limits come from turning it until something hits, and the gears inside the actuators turn at their real ratios.</p>
+    <p>The control software is my robotic-arm repo from 2023–24: a Raspberry Pi server that runs the steppers over GPIO and the ODrives over CAN, and a desktop GUI that sends it commands over a socket.</p>
+
+    <p class="whatis-panel__more"><a href="/projects/actuator/">Take the actuator apart</a> · <a href="https://github.com/ElliotScully/robotic-arm">The control code on GitHub</a></p>
+  </aside>
 
   <button class="button panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Controls</button>
   <aside class="card panel" id="panel" aria-label="View controls" hidden></aside>

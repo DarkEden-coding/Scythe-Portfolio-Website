@@ -1,4 +1,5 @@
 @import './base.css';
+@import './ui/whatis.css';
 
 /* Cards over the cube let it show through. */
 .hero .card, .nav__glass, .nav__menu { background: var(--card-glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
@@ -332,46 +333,15 @@ input[type='range']:disabled { opacity: 0.35; cursor: default; }
 /* ---------- what is this ---------- */
 
 /* Sits just right of the cube: its centre is the hero's middle, nudged up by the camera's shift,
-   and its half-width is about 0.36 of the shorter of the height and width / 1.6 (see layout() in main.ts). */
-/* Opening, the button flies off to the right, then the panel slides in from the right edge;
-   closing runs it backwards. The delays make each wait for the other. */
+   and its half-width is about 0.36 of the shorter of the height and width / 1.6 (see layout() in main.ts).
+   The button and the panel are in ui/whatis.css; opening, the button flies off to the right. */
 .whatis {
   --size: min(max(100svh, 620px), 62.5vw);
-  --fly: 0px; --lift: -50%;
-  position: absolute; z-index: 1; top: 44%; left: min(50% + 0.5 * var(--size), 100% - 210px); transform: translate(var(--fly), var(--lift));
-  display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 12px; background: none;
-  color: var(--faint); font-size: 12px; text-align: left; cursor: pointer;
-  transition: color 0.25s, opacity 0.45s, visibility 0.45s, transform 0.45s var(--ease) 0.4s;
+  --lift: -50%; --away: 100vw;
+  position: absolute; z-index: 1; top: 44%; left: min(50% + 0.5 * var(--size), 100% - 210px);
 }
-.hero:has(.whatis-panel:popover-open) .whatis,
 .hero:has(.hand-pop:not([hidden])) .whatis { --fly: 100vw; transition: color 0.25s, transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4); }
-.whatis:hover, .whatis:focus-visible { color: var(--ink); }
-.whatis:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.whatis__brace { font-size: 44px; font-weight: 200; line-height: 1; color: var(--accent-ink); opacity: 0.55; transition: opacity 0.25s, transform 0.35s var(--ease); }
-.whatis:hover .whatis__brace { opacity: 1; transform: translateX(-3px); }
-.whatis__text { max-width: 150px; line-height: 1.4; }
 .hero.is-touring .whatis { opacity: 0; visibility: hidden; }
-
-/* Popovers default to fit-content height; the insets set the size here, so it scrolls inside. */
-.whatis-panel {
-  position: fixed; inset: 16px 16px 16px auto; margin: 0; width: min(420px, 100% - 32px); height: auto; max-height: none;
-  padding: 22px 24px 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  color: var(--soft); font-size: 14px; line-height: 1.55;
-  transform: translateX(calc(100% + 24px));
-  transition: transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4), overlay 0.4s allow-discrete, display 0.4s allow-discrete;
-}
-.whatis-panel:popover-open { transform: none; transition: transform 0.5s var(--ease) 0.4s; }
-@starting-style { .whatis-panel:popover-open { transform: translateX(calc(100% + 24px)); } }
-.whatis-panel::backdrop { background: transparent; }
-.whatis-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.whatis-panel__lede { color: var(--ink); font-size: 15px; line-height: 1.5; }
-.whatis-panel h3 { margin: 20px 0 6px; color: var(--ink); font-size: 14px; font-weight: 500; }
-.whatis-panel p + p { margin-top: 8px; }
-.whatis-panel ul { padding-left: 18px; display: grid; gap: 6px; margin: 0; }
-.whatis-panel li::marker { color: var(--accent-ink); }
-.whatis-panel b { color: var(--ink); font-weight: 500; }
-.whatis-panel__sign { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.whatis-panel__more { margin-top: 8px; font-family: var(--mono); font-size: 12px; }
 
 /* ---------- load bar ---------- */
 
@@ -612,7 +582,7 @@ h2 { font-size: 12px; font-family: var(--mono); font-weight: 400; color: var(--f
 
 .about { padding-bottom: 0; }
 .about__text { font-size: 16px; line-height: 1.6; color: var(--soft); text-wrap: pretty; }
-.about__text a, .work__more a, .whatis-panel__more a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+.about__text a, .work__more a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
 .about__links { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- project list ---------- */
@@ -721,7 +691,6 @@ a.pill--page::after { content: '\00a0→'; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .whatis, .whatis-panel { transition-delay: 0s !important; }
   [data-enter], .hint { animation: none; }
   .panel, .shot { transform: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
