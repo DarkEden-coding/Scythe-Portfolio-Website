@@ -2,7 +2,7 @@
 
 > Elliot Scully is a mechanical engineering student at the University of Michigan in Ann Arbor who builds robots, both the software and the hardware. He works on computer vision, robot code, mechanical design, AI developer tools, and shipped products. He founded Scythe Engineering (https://scytheengineering.com), which builds and runs DripStamp. Online he also goes by Scythe (GitHub: ElliotScully).
 
-This site is his portfolio. The homepage is a WebGL2 render of millions of chaotic triple pendulums with his projects placed inside it; the same projects are listed in plain HTML below it, and each has its own write-up page.
+This site is his portfolio, with a short bio at https://elliotscully.dev/about/. The homepage is a WebGL2 render of millions of chaotic triple pendulums with his projects placed inside it; the same projects are listed in plain HTML below it, and each has its own write-up page.
 
 ## Projects
 
@@ -36,6 +36,7 @@ This site is his portfolio. The homepage is a WebGL2 render of millions of chaot
 ## Links
 
 - [Homepage](https://elliotscully.dev/)
+- [About](https://elliotscully.dev/about/)
 - [GitHub](https://github.com/ElliotScully)
 - [LinkedIn](https://www.linkedin.com/in/elliotscully)
 - [Scythe Engineering](https://scytheengineering.com)
