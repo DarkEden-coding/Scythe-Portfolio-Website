@@ -1,0 +1,18 @@
+/* The computer-use agent article: the shared article styles plus a status line and its step diagram. */
+
+@import './article.css';
+
+/* Build-log status, shown right under the title. */
+.writeup .cu-status { margin-top: 14px; display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--card-border-hover); font: 13px var(--mono); color: var(--ink); }
+
+/* Step diagram: the reason path is dashed because it is only tested on MiniWoB++ so far. */
+.cu-diagram__maybe { fill: none; stroke: var(--card-border-hover); stroke-dasharray: 5 4; }
+.cu-diagram__muted { stroke: var(--faint); stroke-width: 1.5; fill: none; stroke-dasharray: 4 4; }
+.cu-diagram__side { fill: var(--soft); font: 13px var(--sans); }
+.writeup figure svg.cu-diagram { max-width: 600px; margin-inline: auto; }
+
+/* The SVG scales down on phones, so its text gets bigger in SVG units to stay readable. */
+@media (max-width: 639px) {
+  .cu-diagram .diagram__label { font-size: 17px; }
+  .cu-diagram .diagram__note, .cu-diagram__side { font-size: 14px; }
+}
