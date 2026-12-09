@@ -16,13 +16,14 @@ const PAGES = [
 // in public/sitemap.xml and public/llms.txt.
 const ARTICLES = ['eagleeye', 'dripstamp', 'spaghetti-detection', 'frc-2026-shooting', 'scouting-data-compression', 'computer-use-agent'];
 
-// The cube homepage, the project pages and the articles.
+// The cube homepage, the about page, the project pages and the articles.
 export default defineConfig({
   plugins: [projectCards(), ...(slow ? [slowCubes(slow)] : [])],
   build: {
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        about: resolve(import.meta.dirname, 'about/index.html'),
         ...Object.fromEntries(PAGES.map(id => [id, resolve(import.meta.dirname, `projects/${id}/index.html`)])),
         articles: resolve(import.meta.dirname, 'articles/index.html'),
         ...Object.fromEntries(ARTICLES.map(id => [`article-${id}`, resolve(import.meta.dirname, `articles/${id}/index.html`)])),

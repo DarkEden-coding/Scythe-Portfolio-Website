@@ -83,6 +83,7 @@
 }
 @media (max-width: 380px) { .nav__word { width: 84px; } }
 /* No room beside the wordmark on narrow phones; the About links have Articles too. */
+@media (max-width: 560px) { .nav__about { display: none; } }
 @media (max-width: 460px) { .nav__articles { display: none; } }
 /* At a project the voxels run under the header, so it lets less through. */
 body:has(.hero.is-touring) .nav__glass { background: rgba(30, 30, 33, 0.92); }
