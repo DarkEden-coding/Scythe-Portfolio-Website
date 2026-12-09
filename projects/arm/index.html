@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robotic arm · Elliot Scully</title>
+  <meta name="description" content="Interactive model of a five-joint robotic arm driven by three planetary actuators. Drag its tool and inverse kinematics poses the arm." />
+  <meta name="author" content="Elliot Scully" />
+  <meta name="theme-color" content="#1c1c1f" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/arm/" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/arm/" />
+  <meta property="og:title" content="Robotic arm" />
+  <meta property="og:description" content="Interactive model of a five-joint robotic arm driven by three planetary actuators. Drag its tool and inverse kinematics poses the arm." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": "https://elliotscully.dev/projects/arm/#project",
+        "name": "Robotic arm",
+        "description": "Interactive model of a five-joint robotic arm driven by three planetary actuators. Drag its tool and inverse kinematics poses the arm.",
+        "url": "https://elliotscully.dev/projects/arm/",
+        "author": { "@id": "https://elliotscully.dev/#person" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Mechanical", "item": "https://elliotscully.dev/#mechanical" },
+          { "@type": "ListItem", "position": 3, "name": "Robotic arm", "item": "https://elliotscully.dev/projects/arm/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev/" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>
+    // If the page's own script fails to download (a dropped connection), the load bar would wait
+    // forever: offer a reload instead.
+    addEventListener('error', (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLScriptElement || (el instanceof HTMLLinkElement && el.rel === 'modulepreload'))) return;
+      const detail = document.querySelector('#loading p');
+      const retry = document.querySelector('#loading .retry');
+      if (!detail || !retry) return;
+      document.querySelector('#loading').classList.add('failed');
+      detail.textContent = 'Could not load the page';
+      retry.textContent = 'Reload';
+      retry.hidden = false;
+      retry.onclick = () => location.reload();
+    }, true);
+  </script>
+</head>
+<body>
+  <canvas id="view" aria-label="3D view of the arm. Drag to orbit, scroll to zoom."></canvas>
+
+  <header class="card intro">
+    <p class="eyebrow">Hardware · Robotic arm</p>
+    <h1>Robotic arm</h1>
+    <p class="lede">A five-joint arm with about a metre of reach. Three of my planetary actuators, each with a two-stage 25.5:1 gearbox, drive the base, shoulder and elbow; two NEMA 17 steppers turn the wrist. Drag the red handle and the arm follows it with inverse kinematics, or pick a guided demo below: point-to-point moves, easing, planning round obstacles and drawing.</p>
+    <dl class="specs" id="specs"></dl>
+    <p class="home-link"><a href="/">Elliot Scully</a> · <a href="/#mechanical">All projects</a></p>
+  </header>
+
+  <button class="button panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Controls</button>
+  <aside class="card panel" id="panel" aria-label="View controls" hidden></aside>
+
+  <div class="loading" id="loading">
+    <p>Loading model</p>
+    <div class="bar"><span id="loading-bar"></span></div>
+    <button class="retry" type="button" hidden>Try again</button>
+  </div>
+
+  <script type="module" src="/src/machine/arm.ts"></script>
+</body>
+</html>

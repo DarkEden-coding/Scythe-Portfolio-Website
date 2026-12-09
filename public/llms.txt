@@ -21,6 +21,8 @@ This site is his portfolio. The homepage is a WebGL2 render of millions of chaot
 - [Planetary robotic actuator](https://elliotscully.dev/projects/actuator/): interactive 3D cutaway of a 3D-printed planetary actuator driven by an outer-rotor BLDC and an ODrive S1.
 - [FRC 2026 robot](https://elliotscully.dev/projects/frc-2026-robot/): FRC Team 3322's 2026 robot, a flywheel shooter on a turret. Elliot was the driver, lead programmer and one of the main designers, and wrote 178 of the 275 commits in its code (https://github.com/frc3322/Code-2026). Java, WPILib, AdvantageKit.
 - [Custom CoreXY 3D printer](https://elliotscully.dev/projects/corexy-printer/): an enclosed CoreXY 3D printer he designed in Onshape and built, including the toolhead, with a quarter-inch aluminum bed on two Z leadscrews.
+- [CoreXY 3D printer](https://elliotscully.dev/projects/printer/): interactive 3D model of a CoreXY 3D printer on a 20 mm extrusion frame, with MGN12 rails on X and Y and a bed on lead screws, printing a demo part.
+- [Robotic arm](https://elliotscully.dev/projects/arm/): interactive 3D model of a five-joint robotic arm driven by three of the planetary actuators, with draggable inverse kinematics and a pick-and-place demo.
 
 ## Articles
 

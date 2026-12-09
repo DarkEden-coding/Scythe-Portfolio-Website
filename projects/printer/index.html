@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoreXY 3D printer · Elliot Scully</title>
+  <meta name="description" content="Interactive model of a CoreXY 3D printer: a 20 mm extrusion frame, MGN12 rails on X and Y, and a bed on lead screws. Watch it print or jog each axis." />
+  <meta name="author" content="Elliot Scully" />
+  <meta name="theme-color" content="#1c1c1f" />
+  <link rel="canonical" href="https://elliotscully.dev/projects/printer/" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Elliot Scully" />
+  <meta property="og:url" content="https://elliotscully.dev/projects/printer/" />
+  <meta property="og:title" content="CoreXY 3D printer" />
+  <meta property="og:description" content="Interactive model of a CoreXY 3D printer: a 20 mm extrusion frame, MGN12 rails on X and Y, and a bed on lead screws. Watch it print or jog each axis." />
+  <meta property="og:image" content="https://elliotscully.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": "https://elliotscully.dev/projects/printer/#project",
+        "name": "CoreXY 3D printer",
+        "description": "Interactive model of a CoreXY 3D printer: a 20 mm extrusion frame, MGN12 rails on X and Y, and a bed on lead screws. Watch it print or jog each axis.",
+        "url": "https://elliotscully.dev/projects/printer/",
+        "author": { "@id": "https://elliotscully.dev/#person" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Elliot Scully", "item": "https://elliotscully.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Mechanical", "item": "https://elliotscully.dev/#mechanical" },
+          { "@type": "ListItem", "position": 3, "name": "3D printer", "item": "https://elliotscully.dev/projects/printer/" }
+        ]
+      },
+      { "@type": "Person", "@id": "https://elliotscully.dev/#person", "name": "Elliot Scully", "url": "https://elliotscully.dev/" }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <script>
+    // If the page's own script fails to download (a dropped connection), the load bar would wait
+    // forever: offer a reload instead.
+    addEventListener('error', (e) => {
+      const el = e.target;
+      if (!(el instanceof HTMLScriptElement || (el instanceof HTMLLinkElement && el.rel === 'modulepreload'))) return;
+      const detail = document.querySelector('#loading p');
+      const retry = document.querySelector('#loading .retry');
+      if (!detail || !retry) return;
+      document.querySelector('#loading').classList.add('failed');
+      detail.textContent = 'Could not load the page';
+      retry.textContent = 'Reload';
+      retry.hidden = false;
+      retry.onclick = () => location.reload();
+    }, true);
+  </script>
+</head>
+<body>
+  <canvas id="view" aria-label="3D view of the printer. Drag to orbit, scroll to zoom."></canvas>
+
+  <header class="card intro">
+    <p class="eyebrow">Hardware · 3D printer</p>
+    <h1>CoreXY 3D printer</h1>
+    <p class="lede">A CoreXY printer on a 20 mm aluminium extrusion frame. The gantry and toolhead run on MGN12 rails, and the bed rides four rods, lifted by two lead screws. Play prints a Benchy, sliced into 64 layers and run at twice a brisk print speed; the sliders jog each axis.</p>
+    <dl class="specs" id="specs"></dl>
+    <p class="home-link"><a href="/">Elliot Scully</a> · <a href="/#mechanical">All projects</a></p>
+  </header>
+
+  <button class="button panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Controls</button>
+  <aside class="card panel" id="panel" aria-label="View controls" hidden></aside>
+
+  <p class="caption">Drag to orbit, scroll to zoom. Hover a part group to highlight it.</p>
+
+  <div class="loading" id="loading">
+    <p>Loading model</p>
+    <div class="bar"><span id="loading-bar"></span></div>
+    <button class="retry" type="button" hidden>Try again</button>
+  </div>
+
+  <script type="module" src="/src/machine/printer.ts"></script>
+</body>
+</html>

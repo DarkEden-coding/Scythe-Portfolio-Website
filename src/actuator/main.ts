@@ -1,18 +1,15 @@
 import './style.css';
-import { Box3, Matrix4, Quaternion, Sphere, Vector3 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Box3, Vector3 } from 'three';
 import { Actuator } from './actuator.ts';
 import { SUBSYSTEMS, type Subsystem } from './assembly.ts';
 import { CalloutAnchors } from './calloutAnchors.ts';
 import { Callouts } from './callouts.ts';
-import { download } from '../cube/download.ts';
-import { describeDownload } from '../ui/loader.ts';
-import { reveal } from '../ui/reveal.ts';
 import { Director, type Pose } from './director.ts';
-import { listen, type FromViewer, type ToViewer, type ViewerCamera, type ViewerLight, type ViewerWindow } from './embed.ts';
+import { listen, type FromViewer, type ToViewer, type ViewerLight, type ViewerWindow } from './embed.ts';
+import { AreaFit, drawFrom, viewerCamera } from './embedCamera.ts';
 import { ExplodeMotion } from './explodeMotion.ts';
 import { Spring, springStep } from './spring.ts';
+import { loadUntilDone } from './loadModel.ts';
 import { PLANET_TEETH, RING_TEETH, SUN_TEETH, ratioText, trainAngles } from './kinematics.ts';
 import { MAX_STAGES, PRINTED_PARTS, STAGE_TURN, capTurn, outputTurn, stackOffset } from './stacking.ts';
 import { SectionPreloader } from './preload.ts';
@@ -55,43 +52,7 @@ function syncSpecs() {
   document.querySelector('#spec-parts')!.textContent = String(PRINTED_PARTS.fixed + PRINTED_PARTS.perStage * state.stages);
 }
 
-// Decode on worker threads: embedded, this page shares its thread with the site's animation.
-MeshoptDecoder.useWorkers(2);
-
-/** Downloads the model (resuming over a dropped connection, see download.ts), showing how it goes. */
-async function load(): Promise<Actuator> {
-  const bar = document.querySelector<HTMLElement>('#loading-bar')!;
-  const label = document.querySelector('#loading p')!;
-  const file = await download(`${DATA}/parts.glb`, (status) => {
-    if (status.total) bar.style.width = `${(status.loaded / status.total) * 100}%`;
-    label.textContent = status.retryIn === undefined ? 'Loading model' : describeDownload(status);
-  });
-  const cad = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file.buffer as ArrayBuffer, `${DATA}/`);
-  return new Actuator(cad, section);
-}
-
-/** Loads the model, offering to try again for as long as it fails. */
-async function loadUntilDone(): Promise<Actuator> {
-  const loading = document.querySelector('#loading')!;
-  const label = loading.querySelector('p')!;
-  const retry = loading.querySelector<HTMLButtonElement>('.retry')!;
-  for (;;) {
-    try {
-      return await load();
-    } catch (error) {
-      console.error(error);
-      loading.classList.add('failed');
-      label.textContent = 'Could not load the model';
-      reveal(retry, true);
-      await new Promise((again) => { retry.onclick = again; });
-      reveal(retry, false);
-      loading.classList.remove('failed');
-      label.textContent = 'Loading model';
-    }
-  }
-}
-
-const actuator = await loadUntilDone();
+const actuator = await loadUntilDone(`${DATA}/parts.glb`, (cad) => new Actuator(cad, section));
 stage.scene.add(actuator.root);
 
 /** Part groups the viewer has switched on in the panel. */
@@ -320,8 +281,8 @@ function renderFrame(elapsed: number, draw = true, light?: ViewerLight): void {
   const directing = director.mode !== 'off';
   director.update(dt, shownBounds, card, homePose(), area);
   if (embedded && director.mode === 'off' && !bounds.isEmpty()) {
-    if (directing) fitted.reset(stage.camera.position.distanceTo(stage.controls.target));
-    fitToArea(dt);
+    if (directing) areaFit.reset(stage.camera.position.distanceTo(stage.controls.target));
+    areaFit.update(stage, bounds, area, dt);
   }
   stage.updateControls(dt);
   tour.update(dt);
@@ -353,82 +314,16 @@ function renderFrame(elapsed: number, draw = true, light?: ViewerLight): void {
   stage.setFloor(floorY);
   if (!draw) return;
   if (tour.active && tour.callouts.length) pickCallouts(dt);
-  if (light?.camera) drawFrom(light.camera, () => stage.render(actuator.drawnBounds(drawnBounds)));
+  if (light?.camera) drawFrom(stage, light.camera, floorY, bounds, () => stage.render(actuator.drawnBounds(drawnBounds)));
   else stage.render(actuator.drawnBounds(drawnBounds));
-}
-
-const keptPosition = new Vector3();
-const keptQuaternion = new Quaternion();
-const keptProjection = new Matrix4();
-const lookAt = new Vector3();
-/** Runs `render` with the camera at `from` (see ViewerCamera), then puts the camera back. */
-function drawFrom(from: ViewerCamera, render: () => void): void {
-  const { camera } = stage;
-  keptPosition.copy(camera.position);
-  keptQuaternion.copy(camera.quaternion);
-  keptProjection.copy(camera.projectionMatrix);
-  camera.position.set(from.eye[0], from.eye[1] + floorY, from.eye[2]);
-  camera.lookAt(lookAt.set(from.target[0], from.target[1] + floorY, from.target[2]));
-  camera.updateMatrixWorld();
-  // From far off the model is a speck: the depth range only needs to hold it.
-  bounds.getBoundingSphere(sphere);
-  const distance = camera.position.distanceTo(sphere.center);
-  const near = Math.max(1, distance - 2 * sphere.radius), far = distance + 4 * sphere.radius;
-  // The inverse of viewerCamera's lens.
-  const aspect = camera.projectionMatrix.elements[5] / camera.projectionMatrix.elements[0];
-  camera.projectionMatrix.set(
-    from.focal / aspect, 0, -from.shift[0] / aspect, 0,
-    0, from.focal, -from.shift[1], 0,
-    0, 0, -(far + near) / (far - near), (-2 * far * near) / (far - near),
-    0, 0, -1, 0,
-  );
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  render();
-  camera.position.copy(keptPosition);
-  camera.quaternion.copy(keptQuaternion);
-  camera.projectionMatrix.copy(keptProjection);
-  camera.projectionMatrixInverse.copy(keptProjection).invert();
-  camera.updateMatrixWorld();
 }
 
 /** Height of the floor the model stands on (see Stage.setFloor), mm. */
 let floorY = 0;
-function viewerCamera(): ViewerCamera {
-  const { camera, controls } = stage;
-  const p = camera.projectionMatrix.elements;
-  const aspect = p[5] / p[0];
-  return {
-    eye: [camera.position.x, camera.position.y - floorY, camera.position.z],
-    target: [controls.target.x, controls.target.y - floorY, controls.target.z],
-    focal: p[5],
-    shift: [-p[8] * aspect, -p[9]],
-  };
-}
-
 /** Embedded, share of the page's area (its smaller side) the model's bounding sphere spans: more than
  * all of it, as the squat actuator fills only about 60% of its sphere. */
 const AREA_FILL = 1.3;
-const sphere = new Sphere();
-const fitted = new Spring(0, 0.5);
-let fittedYet = false;
-/**
- * Embedded, the model keeps to the page's area whichever way it is turned: the camera's distance
- * fits the model's bounding sphere (last frame's bounds) into it, easing when the area changes.
- */
-function fitToArea(dt: number): void {
-  bounds.getBoundingSphere(sphere);
-  const half = (Math.min(area?.width ?? innerWidth, area?.height ?? innerHeight) * AREA_FILL) / 2;
-  // A sphere of radius r at distance d spans focal · r / √(d² − r²) pixels from the centre.
-  const goal = (sphere.radius * Math.hypot(stage.focalLength, half)) / half;
-  const { camera, controls } = stage;
-  if (!fittedYet) {
-    fittedYet = true;
-    fitted.reset(goal);
-    controls.target.copy(sphere.center);
-  }
-  const offset = camera.position.clone().sub(controls.target).normalize();
-  camera.position.copy(controls.target).addScaledVector(offset, fitted.update(goal, dt));
-}
+const areaFit = new AreaFit(AREA_FILL);
 const preloader = new SectionPreloader(stage, section);
 // Build the model's shaders on the driver's own threads where the browser can (parallel shader
 // compile) instead of stalling the page on the first frame: the site loads this view in a frame
@@ -442,13 +337,13 @@ requestAnimationFrame((now) => {
     (window as ViewerWindow).drawActuator = (elapsed, nextArea, draw, light) => {
       if (nextArea) {
         if (!area) {
-          fittedYet = false;
+          areaFit.restart();
           director.jumpShift = true;
         }
         area = new DOMRect(nextArea.left, nextArea.top, nextArea.width, nextArea.height);
       }
       renderFrame(elapsed, draw, light);
-      return viewerCamera();
+      return viewerCamera(stage, floorY);
     };
     toPage({ actuator: 'ready', height: bounds.max.y - bounds.min.y });
   } else requestAnimationFrame(standaloneFrame);
