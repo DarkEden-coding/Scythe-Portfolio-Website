@@ -1,7 +1,23 @@
 /* The machine viewers (src/machine) on top of the actuator's styles (src/actuator/style.css). */
 
+@import '../ui/whatis.css';
+
 .hint { margin: 10px 0 0; color: var(--muted); font-family: var(--sans); font-size: 12px; }
 .panel .row .button { flex: 1; }
+
+/* The explainer (src/ui/whatis.css): its button sits at the foot of the intro card and flies off to
+   the left while the panel is open. The close button is the home page's .icon-btn (src/styles.css). */
+.intro .whatis { --away: -100vw; margin: 10px 0 0 -8px; font: 12px/1.5 var(--mono); font-feature-settings: 'tnum' 1; }
+.intro .whatis__brace { font-size: 36px; }
+.whatis-panel .icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border-radius: 12px; border: 1px solid var(--card-border); background: rgba(255, 255, 255, 0.03);
+  color: var(--muted); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
+}
+.whatis-panel .icon-btn:hover { border-color: var(--card-border-hover); color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.whatis-panel .icon-btn:active { transform: scale(0.93); }
+.whatis-panel .icon-btn svg { width: 14px; height: 14px; fill: currentColor; }
 
 /* The arm's IK handle (see armMotion.ts): a dot at the tool's goal, a lift arrow above it, and guides. */
 .ik { position: fixed; inset: 0; pointer-events: none; }

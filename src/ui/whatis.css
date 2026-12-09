@@ -1,0 +1,50 @@
+/* The "what is this" explainer: a quiet button and the side panel it opens. The panel is a popover,
+   so it opens without JavaScript and its text is in the page's HTML. Each page places the button and
+   sets --away, where it flies to while the panel is open: the home page beside the cube
+   (src/styles.css), the machine viewers in their intro card (src/machine/machine.css). */
+
+/* Opening, the button flies off, then the panel slides in from the right edge; closing runs it
+   backwards. The delays make each wait for the other. */
+.whatis {
+  --fly: 0px; --lift: 0px;
+  transform: translate(var(--fly), var(--lift));
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 12px; background: none;
+  color: var(--faint); font-size: 12px; text-align: left; cursor: pointer;
+  transition: color 0.25s, opacity 0.45s, visibility 0.45s, transform 0.45s var(--ease) 0.4s;
+}
+body:has(.whatis-panel:popover-open) .whatis { --fly: var(--away); transition: color 0.25s, transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4); }
+.whatis:hover, .whatis:focus-visible { color: var(--ink); }
+.whatis:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.whatis__brace { font-size: 44px; font-weight: 200; line-height: 1; color: var(--accent-ink); opacity: 0.55; transition: opacity 0.25s, transform 0.35s var(--ease); }
+.whatis:hover .whatis__brace { opacity: 1; transform: translateX(-3px); }
+.whatis__text { max-width: 150px; line-height: 1.4; }
+
+/* Popovers default to fit-content height; the insets set the size here, so it scrolls inside. */
+.whatis-panel {
+  position: fixed; inset: 16px 16px 16px auto; margin: 0; width: min(420px, 100% - 32px); height: auto; max-height: none;
+  padding: 22px 24px 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  color: var(--soft); font-size: 14px; line-height: 1.55;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.4), overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+.whatis-panel:popover-open { transform: none; transition: transform 0.5s var(--ease) 0.4s; }
+@starting-style { .whatis-panel:popover-open { transform: translateX(calc(100% + 24px)); } }
+.whatis-panel::backdrop { background: transparent; }
+/* The home page resets these in base.css; the viewer pages don't. */
+.whatis-panel :where(h2, p) { margin: 0; }
+.whatis-panel :where(ul) { list-style: none; }
+.whatis-panel h2 { font-size: 12px; font-family: var(--mono); font-weight: 400; color: var(--faint); letter-spacing: 0.08em; text-transform: uppercase; }
+.whatis-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.whatis-panel__lede { color: var(--ink); font-size: 15px; line-height: 1.5; }
+.whatis-panel h3 { margin: 20px 0 6px; color: var(--ink); font-size: 14px; font-weight: 500; }
+.whatis-panel p + p { margin-top: 8px; }
+.whatis-panel ul { padding-left: 18px; display: grid; gap: 6px; margin: 0; }
+.whatis-panel li::marker { color: var(--accent-ink); }
+.whatis-panel b { color: var(--ink); font-weight: 500; }
+.whatis-panel a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: 3px; }
+.whatis-panel__sign { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.whatis-panel__more { margin-top: 8px; font-family: var(--mono); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .whatis, .whatis-panel { transition-delay: 0s !important; }
+}

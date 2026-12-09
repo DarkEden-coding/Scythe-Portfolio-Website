@@ -74,7 +74,43 @@
     <p class="lede">A CoreXY printer on a 20 mm aluminium extrusion frame. The gantry and toolhead run on MGN12 rails, and the bed rides four rods, lifted by two lead screws. Play prints a Benchy, sliced into 64 layers and run at twice a brisk print speed; the sliders jog each axis.</p>
     <dl class="specs" id="specs"></dl>
     <p class="home-link"><a href="/">Elliot Scully</a> · <a href="/projects/corexy-printer/">Photos and build notes</a> · <a href="/#mechanical">All projects</a></p>
+    <button class="whatis" type="button" popovertarget="whatis-panel">
+      <span class="whatis__brace" aria-hidden="true">{</span>
+      <span class="whatis__text">How does this printer work?</span>
+    </button>
   </header>
+
+  <aside class="card whatis-panel" id="whatis-panel" popover aria-labelledby="whatis-title">
+    <div class="whatis-panel__head">
+      <h2 id="whatis-title">So how does this printer work?</h2>
+      <button class="icon-btn" type="button" popovertarget="whatis-panel" popovertargetaction="hide" aria-label="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 4.6l1.1-1.1L8 6.9l3.4-3.4 1.1 1.1L9.1 8l3.4 3.4-1.1 1.1L8 9.1l-3.4 3.4-1.1-1.1L6.9 8z" /></svg>
+      </button>
+    </div>
+
+    <p class="whatis-panel__lede">Short version: it's the 3D printer I designed in Onshape and built, rebuilt here from the CAD so you can watch it move.</p>
+
+    <h3>The machine</h3>
+    <p>I've been building my own printers for a few years, and this CoreXY is the newest. The frame is 20 mm aluminium extrusion, 400 × 490 × 420 mm, with clear panels and doors all around, the electronics in their own bay and a big exhaust fan. It prints in a 208 × 245 × 271 mm volume.</p>
+    <p>The design is mine, but it still uses bought parts: an Orbiter extruder on a 36 mm pancake stepper, a Creality Spider hotend with a 0.4 mm nozzle, and two blower fans for part cooling in a red printed shroud.</p>
+
+    <h3>How CoreXY moves</h3>
+    <p>Both X/Y motors are fixed at the back corners. The gantry slides along Y on two MGN12 rails, and the toolhead slides along X on a third rail on the gantry. Two GT2 belts run from the motors round rollers at the front corners and on the gantry to clamps on either side of the toolhead, crossing each other on the way. Turn both motors the same way and the toolhead moves in X; turn them opposite ways and it moves in Y.</p>
+    <p>The bed plate is quarter-inch aluminium. It rides on four 10 mm rods, and two lead screws lift it, each turned by a pancake stepper at the bottom of the frame.</p>
+
+    <h3>Behind the curtain</h3>
+    <ul>
+      <li><b>Built from the CAD.</b> One STEP export of the whole assembly, 2,646 solids, merged into 160 parts with their colours. Most of the solids were on the toolhead's circuit board.</li>
+      <li><b>Belts worked out live.</b> The belts aren't in the CAD, so every frame the viewer works out each belt's straight runs and the arcs round its pulleys and rollers. Across the whole X/Y travel, a 1,418 mm belt changes length by under 0.006 mm, as a clamped belt should.</li>
+      <li><b>A real toolpath.</b> Play prints a 3DBenchy that my own script sliced into 0.75 mm layers of 0.9 mm lines. That's coarse on purpose, so the boat prints in about three and a half minutes.</li>
+      <li><b>Motor scopes.</b> The pins on the motors open a live plot of each one's speed and position.</li>
+    </ul>
+
+    <h3>Things to try</h3>
+    <p>Press Play, open Controls and drag the sliders to jog each axis, hover a part group to highlight it, or click a motor pin.</p>
+
+    <p class="whatis-panel__more"><a href="/projects/corexy-printer/">Photos and build notes</a> · <a href="/articles/spaghetti-detection/">How Scythe catches failed prints</a></p>
+  </aside>
 
   <button class="button panel-toggle" id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Controls</button>
   <aside class="card panel" id="panel" aria-label="View controls" hidden></aside>
