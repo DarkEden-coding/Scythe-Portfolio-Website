@@ -164,13 +164,13 @@ function buildRig(project: ProjectContent, onClose: () => void, onStep: (step: n
   close.addEventListener('click', onClose);
   const meta = [project.year, project.stars ? `${project.stars} GitHub stars` : ''].filter(Boolean).join(' · ');
   const links = el('p', 'panel__links');
-  if (project.viewer) {
+  if (project.viewer && project.tour) {
     const explain = el('button', 'panel__link panel__link--page panel__link--explain', 'Explain how it works');
     explain.type = 'button';
     explain.addEventListener('click', onExplain);
     links.append(explain);
   }
-  if (project.page) links.append(pageLink(project.page, project.name, project.viewer ? 'panel__link' : 'panel__link panel__link--page', !!project.viewer));
+  if (project.page) links.append(pageLink(project.page, project.name, project.viewer && project.tour ? 'panel__link' : 'panel__link panel__link--page', !!project.viewer));
   if (project.repo) links.append(externalLink(project.repo, 'GitHub', 'panel__link'));
   if (project.live) links.append(externalLink(project.live, 'Live site', 'panel__link'));
   const steps = el('p', 'panel__steps');

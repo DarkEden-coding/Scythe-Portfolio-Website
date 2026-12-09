@@ -1,4 +1,4 @@
-import { Box3, type BufferGeometry, Color, Group, InstancedMesh, type Material, Matrix4, Mesh, MeshStandardMaterial, Object3D, type Plane, Vector3 } from 'three';
+import { Box3, Color, Group, InstancedMesh, type Material, Matrix4, Mesh, type MeshStandardMaterial, Object3D, type Plane, Vector3 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BEARING_MOUNTS,
@@ -13,39 +13,18 @@ import {
   type Subsystem,
 } from './assembly.ts';
 import { BEARINGS, createBearing, type BearingSpec } from './bearing.ts';
-import { CAP_LAYER, createCadMaterials, partIdOf, setDepthOrder, type CadMaterials, type SurfaceFinish } from './cadMaterial.ts';
+import { HATCH_STEP, createCadMaterials, partIdOf, type CadMaterials, type SurfaceFinish } from './cadMaterial.ts';
+import { staggerAway, stepAway, whole, type Away } from './dissolve.ts';
+import {
+  ANODISED, BRASS, BRASS_COLOUR, COATED, INSERT_BRASS, INSERT_COLOUR, PLA, PLASTIC, STAINLESS, STAINLESS_COLOUR, STEEL, STEEL_COLOUR,
+} from './finishes.ts';
+import { dressPart, localBounds, readPartColour } from './partMesh.ts';
 import { insertGeometry, screwGeometry } from './fasteners.ts';
 import { cageTurn, type TrainAngles } from './kinematics.ts';
 import type { Section } from './section.ts';
 import type { ExplodeMotion } from './explodeMotion.ts';
 import { MAX_STAGES, STAGE_EXPLODE, arrival, stackOffset } from './stacking.ts';
 
-/**
- * Hidden parts dissolve away and shown ones dissolve back in (see cadMaterial.ts), where they
- * stand, so nothing passes through anything else. Each takes `AWAY_TIME` seconds, easing in and
- * out on a fixed curve rather than a spring, so it ends on time instead of lingering, and a group's
- * parts start up to `AWAY_STAGGER` apart.
- */
-const AWAY_TIME = 0.6;
-const AWAY_STAGGER = 0.45;
-
-// Finishes and metal colours (linear) as in the Blender renders (blender/materials.py).
-const PLA: SurfaceFinish = { roughness: 0.48, metalness: 0 };
-const PLASTIC: SurfaceFinish = { roughness: 0.45, metalness: 0 };
-const STEEL: SurfaceFinish = { roughness: 0.12, metalness: 1 };
-const STEEL_COLOUR = new Color(0.62, 0.63, 0.65);
-const BRASS: SurfaceFinish = { roughness: 0.28, metalness: 1 };
-const BRASS_COLOUR = new Color(0.72, 0.5, 0.2);
-const STAINLESS: SurfaceFinish = { roughness: 0.22, metalness: 1 };
-const STAINLESS_COLOUR = new Color(0.56, 0.57, 0.58);
-const INSERT_BRASS: SurfaceFinish = { roughness: 0.34, metalness: 1 };
-const INSERT_COLOUR = new Color(0.78, 0.56, 0.24);
-/** Turn between one part's hatch and the next: the golden angle keeps neighbours well apart. */
-const HATCH_STEP = Math.PI * (Math.sqrt(5) - 1) / 2;
-/** Dyed anodised aluminium under a thin clear coat. */
-const ANODISED: SurfaceFinish = { roughness: 0.3, metalness: 1, clearcoat: 0.25, clearcoatRoughness: 0.1 };
-/** Epoxy-coated stator core. */
-const COATED: SurfaceFinish = { roughness: 0.5, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25 };
 /** Finishes for bought-in parts whose look the colour alone doesn't carry. */
 const FINISH: Record<string, SurfaceFinish> = {
   'Rotar (3)': ANODISED, // rotor bell
@@ -77,11 +56,8 @@ interface Placed {
   reach: Reach;
   /** Its current offset from its place: explode, stacking lift and slide. */
   offset: Vector3;
-  /**
-   * How far it has dissolved away (0 whole, 1 gone), as its group is hidden or shown: `time` runs
-   * evenly from 0 to 1, `value` eases in and out with it, and `wait` holds it until its turn.
-   */
-  away: { time: number; value: number; wait: number };
+  /** How far it has dissolved away, as its group is hidden or shown. */
+  away: Away;
   /** Middle of the part in its own (unposed) space. */
   centre: Vector3;
   /**
@@ -206,25 +182,18 @@ export class Actuator {
     const glow: Placed['glow'] = [];
     const dissolve: Placed['dissolve'] = [];
     for (const mesh of meshes) {
-      mesh.castShadow = mesh.receiveShadow = true;
       const materials = this.cadMaterials.get(mesh.material as Material)!;
       glow.push(materials.uniforms.uHighlight);
       dissolve.push(materials.uniforms.uDissolve);
       this.partOfId.set(partIdOf(materials.surface), this.placed.length);
-      mesh.customDepthMaterial = materials.depth;
-      // The dissolve's noise runs in the mesh's own units; quantised meshes are scaled up to mm.
-      materials.uniforms.uDissolveScale.value *= placement.getMaxScaleOnAxis() * mesh.matrix.getMaxScaleOnAxis();
-      setDepthOrder(materials, Math.log2(Math.max(1, meshVolume(mesh.geometry) * Math.abs(placement.determinant()))));
-      const cap = cutFace(mesh, materials.cap);
-      mesh.add(cap);
-      this.cuts.push({ mesh, cap });
+      this.cuts.push({ mesh, cap: dressPart(mesh, materials, placement) });
     }
     // Stage parts slide in bottom-up, in the order they spread out when exploded.
     const order = Math.min(1, Math.max(0, (part.explode - 56) / 32));
     const centre = reach.box.getCenter(new Vector3()).applyMatrix4(this.tmp.copy(placement).invert());
     this.placed.push({
       name, part, stage, order, placement: placement.clone(), object, cage, reach,
-      offset: new Vector3(), away: { time: 0, value: 0, wait: 0 }, centre, turn: 0, glow, dissolve,
+      offset: new Vector3(), away: whole(), centre, turn: 0, glow, dissolve,
     });
     this.root.add(object);
     return reach;
@@ -388,23 +357,13 @@ export class Actuator {
     const group = this.placed.filter((p) => p.part.subsystem === subsystem);
     this.root.updateMatrixWorld();
     const heights = group.map(({ object, centre }) => this.scratch.copy(centre).applyMatrix4(object.matrixWorld).y);
-    const [low, high] = [Math.min(...heights), Math.max(...heights)];
-    group.forEach(({ away }, i) => {
-      const rise = (heights[i] - low) / Math.max(high - low, 1e-6);
-      away.wait = AWAY_STAGGER * (visible ? rise : 1 - rise);
-    });
+    staggerAway(group.map((p) => p.away), heights, visible);
   }
 
   /** Dissolve parts away or back in as their groups are hidden or shown. Call every frame. */
   animate(dt: number): void {
     for (const { part, away, dissolve } of this.placed) {
-      const target = this.hidden.has(part.subsystem) ? 1 : 0;
-      if (away.time === target) continue;
-      away.wait -= dt;
-      if (away.wait > 0) continue;
-      const step = dt / AWAY_TIME;
-      away.time = target ? Math.min(1, away.time + step) : Math.max(0, away.time - step);
-      away.value = away.time * away.time * (3 - 2 * away.time);
+      if (!stepAway(away, this.hidden.has(part.subsystem), dt)) continue;
       for (const u of dissolve) u.value = away.value;
     }
   }
@@ -412,15 +371,6 @@ export class Actuator {
   setHighlight(subsystem: Subsystem | null, amount: number): void {
     this.highlight((_, part) => (part.subsystem === subsystem ? amount : 0));
   }
-}
-
-function localBounds(mesh: Mesh): Box3 {
-  if (mesh instanceof InstancedMesh) {
-    if (!mesh.boundingBox) mesh.computeBoundingBox();
-    return mesh.boundingBox!;
-  }
-  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-  return mesh.geometry.boundingBox!;
 }
 
 /** How far a part's vertices reach from the axis and along it, at `placement`. */
@@ -453,51 +403,4 @@ function axialReach(object: Object3D, placement: Matrix4): Reach {
     }
   });
   return reach;
-}
-
-/** A part's cut face: its back faces again, with the cap material, on the cap layer (see Stage). */
-function cutFace(mesh: Mesh, material: Material): Mesh {
-  let cap: Mesh;
-  if (mesh instanceof InstancedMesh) {
-    const instanced = new InstancedMesh(mesh.geometry, material, mesh.count);
-    instanced.instanceMatrix = mesh.instanceMatrix;
-    cap = instanced;
-  } else {
-    cap = new Mesh(mesh.geometry, material);
-  }
-  cap.receiveShadow = true;
-  cap.layers.set(CAP_LAYER);
-  return cap;
-}
-
-const volumes = new WeakMap<BufferGeometry, number>();
-
-/** Volume enclosed by a closed mesh (in its own units), from the signed volumes of its triangles. */
-function meshVolume(geometry: BufferGeometry): number {
-  let volume = volumes.get(geometry);
-  if (volume !== undefined) return volume;
-  const position = geometry.getAttribute('position');
-  const index = geometry.getIndex();
-  const count = index ? index.count : position.count;
-  const vertex = (i: number) => (index ? index.getX(i) : i);
-  const a = new Vector3();
-  const b = new Vector3();
-  const c = new Vector3();
-  volume = 0;
-  for (let i = 0; i < count; i += 3) {
-    a.fromBufferAttribute(position, vertex(i));
-    b.fromBufferAttribute(position, vertex(i + 1));
-    c.fromBufferAttribute(position, vertex(i + 2));
-    volume += a.dot(b.cross(c)) / 6;
-  }
-  volume = Math.abs(volume);
-  volumes.set(geometry, volume);
-  return volume;
-}
-
-/** parts.glb carries each part's Onshape colour (sRGB) as a uniform vertex colour. */
-function readPartColour(mesh: Mesh): Color {
-  const c = mesh.geometry.getAttribute('color');
-  if (!c) return (mesh.material as MeshStandardMaterial).color.clone();
-  return new Color(c.getX(0), c.getY(0), c.getZ(0)).convertSRGBToLinear();
 }

@@ -1,0 +1,12124 @@
+{
+ "units": "mm",
+ "groups": [
+  {
+   "id": "structure",
+   "label": "Base and links"
+  },
+  {
+   "id": "actuators",
+   "label": "Actuators"
+  },
+  {
+   "id": "electronics",
+   "label": "Electronics"
+  },
+  {
+   "id": "drive",
+   "label": "Gears, chain and bearings"
+  },
+  {
+   "id": "wrist",
+   "label": "Wrist"
+  }
+ ],
+ "bodies": [
+  {
+   "id": "base",
+   "parent": null,
+   "joint": null
+  },
+  {
+   "id": "turret",
+   "parent": "base",
+   "joint": {
+    "type": "revolute",
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "min": -3.142,
+    "max": 3.142,
+    "label": "Base yaw"
+   }
+  },
+  {
+   "id": "upperArm",
+   "parent": "turret",
+   "joint": {
+    "type": "revolute",
+    "origin": [
+     0.178,
+     151.0,
+     0.0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "min": -1.484,
+    "max": 2.129,
+    "label": "Shoulder"
+   }
+  },
+  {
+   "id": "forearm",
+   "parent": "upperArm",
+   "joint": {
+    "type": "revolute",
+    "origin": [
+     136.023,
+     552.998,
+     0.0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "min": -0.698,
+    "max": 2.618,
+    "label": "Elbow"
+   }
+  },
+  {
+   "id": "wrist",
+   "parent": "forearm",
+   "joint": {
+    "type": "revolute",
+    "origin": [
+     452.244,
+     189.746,
+     -0.071
+    ],
+    "axis": [
+     0.656514,
+     -0.754314,
+     0.0
+    ],
+    "min": -3.142,
+    "max": 3.142,
+    "label": "Wrist roll"
+   }
+  },
+  {
+   "id": "tool",
+   "parent": "wrist",
+   "joint": {
+    "type": "revolute",
+    "origin": [
+     452.244,
+     189.746,
+     -0.071
+    ],
+    "axis": [
+     0.754311,
+     0.656511,
+     -0.002875
+    ],
+    "min": -2.618,
+    "max": 0.646,
+    "label": "Wrist pitch"
+   }
+  }
+ ],
+ "parts": {
+  "Part 4": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    -0.1
+   ]
+  },
+  "Base Spur Gear": {
+   "body": "turret",
+   "group": "drive",
+   "explode": [
+    0.0,
+    68.7,
+    0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      55.0,
+      119.879
+     ],
+     "axis": [
+      -0.0,
+      1.0,
+      -0.0
+     ],
+     "by": {
+      "turret": 2.0
+     }
+    }
+   ]
+  },
+  "Part 24": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    115.5,
+    0.0
+   ]
+  },
+  "Part 12": {
+   "body": "turret",
+   "group": "drive",
+   "explode": [
+    0.0,
+    115.5,
+    0.0
+   ]
+  },
+  "Part 4 (1)": {
+   "body": "forearm",
+   "group": "structure",
+   "explode": [
+    12.9,
+    193.4,
+    -0.0
+   ]
+  },
+  "Base Motor Holder": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    71.5,
+    0.0
+   ]
+  },
+  "Bearing": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    11.0,
+    0.0
+   ]
+  },
+  "skf_bearing_61812-2rz_2_1": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    22.4,
+    0.0
+   ]
+  },
+  "bearing": {
+   "body": "upperArm",
+   "group": "drive",
+   "explode": [
+    0.0,
+    155.5,
+    8.5
+   ]
+  },
+  "Top Shaft Part": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    57.1,
+    0.0
+   ]
+  },
+  "Bottom Shaft Part": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    43.2,
+    0.0
+   ]
+  },
+  "Main Elbow Body": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    -2.1
+   ]
+  },
+  "Part 17": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    115.5,
+    0.0
+   ]
+  },
+  "Part 25": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    40.7,
+    0.0
+   ]
+  },
+  "Part 11": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    107.5,
+    0.0
+   ]
+  },
+  "bearing (1)": {
+   "body": "upperArm",
+   "group": "drive",
+   "explode": [
+    0.0,
+    155.5,
+    -8.6
+   ]
+  },
+  "Pin": {
+   "body": "forearm",
+   "group": "drive",
+   "explode": [
+    12.9,
+    193.4,
+    -1.5
+   ]
+  },
+  "Part 24 (1)": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    42.2,
+    0.0
+   ]
+  },
+  "Base": {
+   "body": "base",
+   "group": "structure",
+   "explode": [
+    0.0,
+    15.0,
+    0.0
+   ]
+  },
+  "Secondary Elbow Body": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    10.3
+   ]
+  },
+  "Part 12 (1)": {
+   "body": "turret",
+   "group": "drive",
+   "explode": [
+    0.0,
+    115.5,
+    0.0
+   ]
+  },
+  "Part 13": {
+   "body": "turret",
+   "group": "structure",
+   "explode": [
+    0.0,
+    70.9,
+    0.0
+   ]
+  },
+  "skf_bearing_61812-2rz_2_1 (1)": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    22.4,
+    0.0
+   ]
+  },
+  "Part 3": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    -8.6
+   ]
+  },
+  "skf_bearing_61812-2rz_2_1 (2)": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    20.4,
+    0.0
+   ]
+  },
+  "Sprocket": {
+   "body": "forearm",
+   "group": "drive",
+   "explode": [
+    12.9,
+    193.4,
+    -14.6
+   ]
+  },
+  "skf_bearing_61812-2rz_2_1 (3)": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    24.5,
+    0.0
+   ]
+  },
+  "Bearing (1)": {
+   "body": "base",
+   "group": "drive",
+   "explode": [
+    0.0,
+    5.5,
+    0.0
+   ]
+  },
+  "Part 14": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    1.4
+   ]
+  },
+  "Part 15": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    -22.3
+   ]
+  },
+  "Wrist / Part 3": {
+   "body": "forearm",
+   "group": "wrist",
+   "explode": [
+    12.9,
+    193.4,
+    -0.0
+   ]
+  },
+  "Wrist / Part 10": {
+   "body": "tool",
+   "group": "drive",
+   "explode": [
+    16.5,
+    276.6,
+    -0.0
+   ]
+  },
+  "Wrist / Part 15": {
+   "body": "wrist",
+   "group": "wrist",
+   "explode": [
+    5.4,
+    242.0,
+    -0.0
+   ]
+  },
+  "Wrist / Part 8": {
+   "body": "wrist",
+   "group": "drive",
+   "explode": [
+    12.9,
+    233.4,
+    -0.0
+   ]
+  },
+  "Wrist / Spur gear (20 teeth)": {
+   "body": "wrist",
+   "group": "drive",
+   "explode": [
+    -15.8,
+    266.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      392.727,
+      257.923,
+      -50.071
+     ],
+     "axis": [
+      0.656514,
+      -0.754314,
+      -0.0
+     ],
+     "by": {
+      "wrist": 4.0
+     }
+    }
+   ]
+  },
+  "Wrist / Step - Nema 17 - 17HS4401S - Usongshine": {
+   "body": "wrist",
+   "group": "wrist",
+   "explode": [
+    -2.6,
+    251.1,
+    -0.0
+   ]
+  },
+  "Wrist / Part 1": {
+   "body": "forearm",
+   "group": "drive",
+   "explode": [
+    12.9,
+    193.4,
+    -0.0
+   ]
+  },
+  "Wrist / Part 2": {
+   "body": "forearm",
+   "group": "drive",
+   "explode": [
+    12.9,
+    193.4,
+    -0.0
+   ]
+  },
+  "Wrist / Step - Nema 17 - 17HS4401S - Usongshine (1)": {
+   "body": "wrist",
+   "group": "wrist",
+   "explode": [
+    -4.3,
+    253.1,
+    -0.0
+   ]
+  },
+  "Wrist / Part 12": {
+   "body": "wrist",
+   "group": "drive",
+   "explode": [
+    -3.0,
+    251.6,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      452.697,
+      254.173,
+      48.361
+     ],
+     "axis": [
+      0.754311,
+      0.656511,
+      -0.002875
+     ],
+     "by": {
+      "tool": 2.0
+     }
+    }
+   ]
+  },
+  "Wrist / Part 11": {
+   "body": "tool",
+   "group": "wrist",
+   "explode": [
+    -1.0,
+    261.3,
+    0.0
+   ]
+  },
+  "Wrist / Part 14": {
+   "body": "wrist",
+   "group": "wrist",
+   "explode": [
+    -11.4,
+    261.3,
+    -0.0
+   ]
+  },
+  "Wrist / Part 16": {
+   "body": "tool",
+   "group": "wrist",
+   "explode": [
+    12.9,
+    273.4,
+    -0.0
+   ]
+  },
+  "Wrist / Part 4": {
+   "body": "forearm",
+   "group": "drive",
+   "explode": [
+    12.9,
+    193.4,
+    -0.0
+   ]
+  },
+  "Wrist / Part 9": {
+   "body": "wrist",
+   "group": "drive",
+   "explode": [
+    12.9,
+    233.4,
+    -0.0
+   ]
+  },
+  "Motor Side Sprocket": {
+   "body": "upperArm",
+   "group": "drive",
+   "explode": [
+    0.0,
+    155.5,
+    -19.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.386,
+      273.728,
+      -31.971
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    }
+   ]
+  },
+  "Part 16": {
+   "body": "upperArm",
+   "group": "structure",
+   "explode": [
+    0.0,
+    155.5,
+    -21.0
+   ]
+  },
+  "Elbow actuator / Document": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -133.6
+   ]
+  },
+  "Elbow actuator / 1": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (1)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / 1 (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (2)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (3)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -36.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -66.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / 1 (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (1)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / Carrier Bottom": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -63.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Carrier Top": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -35.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (2)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (3)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.5
+   ]
+  },
+  "Elbow actuator / Document (2)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / 1 (5)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (6)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (7)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -45.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -76.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Sun Gear": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -59.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (4)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.3
+   ]
+  },
+  "Elbow actuator / 1 (8)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (9)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -54.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -86.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Rotar": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -95.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (3)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -133.6
+   ]
+  },
+  "Elbow actuator / 1 (10)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -57.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -90.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (5)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -113.8
+   ]
+  },
+  "Elbow actuator / Rotar (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -71.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (11)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (6)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / Document (4)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / Planet Gear": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -41.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -71.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (12)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (13)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -60.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -92.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (7)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / 1 (14)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (8)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -110.2
+   ]
+  },
+  "Elbow actuator / 1 (15)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -63.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -96.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (9)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.2
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (10)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -106.8
+   ]
+  },
+  "Elbow actuator / 1 (16)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -57.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (17)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -60.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -92.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (11)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (12)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -109.6
+   ]
+  },
+  "Elbow actuator / Rotar (2)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -86.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (18)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (19)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -42.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -72.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Magnet Holder": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -101.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (20)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (21)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (13)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -117.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (14)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / 1 (22)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -54.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (15)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.2
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (16)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / Planet Gear (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -59.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -91.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (23)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -63.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -96.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (24)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Stator": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -99.4
+   ]
+  },
+  "Elbow actuator / Rotar (3)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -100.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (17)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -113.8
+   ]
+  },
+  "Elbow actuator / 1 (25)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (18)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -113.8
+   ]
+  },
+  "Elbow actuator / End Cap": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -28.0
+   ]
+  },
+  "Elbow actuator / 1 (26)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (19)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (20)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -109.7
+   ]
+  },
+  "Elbow actuator / 1 (27)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -57.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -90.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Motor Housing": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -86.9
+   ]
+  },
+  "Elbow actuator / 1 (28)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (29)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -54.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -86.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (21)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / 1 (30)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -42.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -72.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (31)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (32)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -60.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -92.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (33)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Ring Segment": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -41.0
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (22)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.2
+   ]
+  },
+  "Elbow actuator / 1 (34)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (35)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -36.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -66.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (23)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.2
+   ]
+  },
+  "Elbow actuator / 1 (36)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (5)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / 1 (37)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Rotar (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -82.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Planet Gear (2)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -41.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.021,
+      -71.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Stator (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -87.4
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (24)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (25)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / 1 (38)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (39)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (40)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Planet Gear (3)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -59.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -91.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (41)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (42)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -39.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -70.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (6)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -133.6
+   ]
+  },
+  "Elbow actuator / Carrier Bottom (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -45.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Carrier Top (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -53.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (43)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (44)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (45)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (26)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (27)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / 1 (46)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -39.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -70.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (47)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (28)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -107.8
+   ]
+  },
+  "Elbow actuator / 1 (48)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -39.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -70.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (29)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -109.7
+   ]
+  },
+  "Elbow actuator / 1 (49)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (50)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (7)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -133.6
+   ]
+  },
+  "Elbow actuator / 1 (51)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -63.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -96.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (52)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -43.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -74.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Planet Gear (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -41.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.853,
+      -71.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (53)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -45.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -76.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (30)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (31)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (32)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.3
+   ]
+  },
+  "Elbow actuator / 1 (54)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -39.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (55)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (56)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -36.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (57)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (58)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Ring Segment (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -59.0
+   ]
+  },
+  "Elbow actuator / Document (8)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / Document (9)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (33)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (34)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.8
+   ]
+  },
+  "Elbow actuator / Document (10)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / 1 (59)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -56.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -88.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (60)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (61)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -61.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      8.424,
+      259.668,
+      -94.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (62)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -42.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -72.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Odrive Cover": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -117.0
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (35)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -109.6
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (36)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.8
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (37)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.8
+   ]
+  },
+  "Elbow actuator / 1 (63)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -45.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -76.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Planet Gear (5)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -59.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      33.579,
+      302.795,
+      -91.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (38)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -113.8
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (39)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -108.2
+   ]
+  },
+  "Elbow actuator / End Connector": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (40)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (41)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / Stator (2)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -87.4
+   ]
+  },
+  "Elbow actuator / 1 (64)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -54.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -86.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (11)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -138.8
+   ]
+  },
+  "Elbow actuator / 1 (65)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -36.7
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -66.43
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (42)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / Motor Adapter": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -66.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 25.529086
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (43)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / 1 (66)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      40.723,
+      245.852,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (44)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (45)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / 1 (67)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      5.576,
+      281.312,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Sun Gear (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -41.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    }
+   ]
+  },
+  "Elbow actuator / Document (12)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -131.2
+   ]
+  },
+  "Elbow actuator / 1 (68)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -57.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.451,
+      273.969,
+      -91.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      58.351,
+      259.447,
+      -90.013
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -13.415608
+     }
+    }
+   ]
+  },
+  "Elbow actuator / 1 (69)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -38.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      33.385,
+      273.728,
+      -71.353
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": 1.0
+     }
+    },
+    {
+     "origin": [
+      53.858,
+      294.02,
+      -68.221
+     ],
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "by": {
+      "forearm": -2.655172
+     }
+    }
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (46)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -109.6
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (47)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.4
+   ]
+  },
+  "Elbow actuator / Stator (3)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -87.4
+   ]
+  },
+  "Elbow actuator / ODrive_S1 (48)": {
+   "body": "upperArm",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    155.5,
+    -105.5
+   ]
+  },
+  "Elbow actuator / Stator (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    155.5,
+    -90.3
+   ]
+  },
+  "Shoulder actuator / ODrive_S1": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.3
+   ]
+  },
+  "Shoulder actuator / 1": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -25.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -88.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -102.3
+   ]
+  },
+  "Shoulder actuator / 1 (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Stator": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -58.6
+   ]
+  },
+  "Shoulder actuator / Stator (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -61.5
+   ]
+  },
+  "Shoulder actuator / 1 (2)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (1)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / 1 (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -11.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -71.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Ring Segment": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -30.2
+   ]
+  },
+  "Shoulder actuator / Document (1)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -110.0
+   ]
+  },
+  "Shoulder actuator / 1 (5)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -11.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -71.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Stator (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -58.6
+   ]
+  },
+  "Shoulder actuator / 1 (6)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -7.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -68.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (2)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (3)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / Planet Gear": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -30.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -93.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (7)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -34.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -97.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Planet Gear (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -12.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -73.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (8)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (4)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (5)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -84.9
+   ]
+  },
+  "Shoulder actuator / 1 (9)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (10)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (11)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -29.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -91.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (2)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -104.8
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (6)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (7)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.4
+   ]
+  },
+  "Shoulder actuator / 1 (12)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (3)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -104.8
+   ]
+  },
+  "Shoulder actuator / Planet Gear (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -30.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -93.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (13)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (8)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -84.9
+   ]
+  },
+  "Shoulder actuator / Stator (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -58.6
+   ]
+  },
+  "Shoulder actuator / 1 (14)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (15)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -13.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -74.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (16)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -25.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (17)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (9)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.9
+   ]
+  },
+  "Shoulder actuator / 1 (18)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (19)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (20)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (21)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (22)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (23)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (4)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -110.0
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (10)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.4
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (11)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / Planet Gear (3)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -12.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.539,
+      -73.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (12)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / Document (5)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -109.9
+   ]
+  },
+  "Shoulder actuator / 1 (24)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -25.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -88.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (25)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (13)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.7
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (14)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -77.9
+   ]
+  },
+  "Shoulder actuator / 1 (26)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (15)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.3
+   ]
+  },
+  "Shoulder actuator / 1 (27)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -31.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -94.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (16)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.4
+   ]
+  },
+  "Shoulder actuator / 1 (28)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (17)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.5
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (18)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.0
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (19)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -84.9
+   ]
+  },
+  "Shoulder actuator / Rotar": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -53.8
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (29)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (20)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (21)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / 1 (30)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (22)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.8
+   ]
+  },
+  "Shoulder actuator / 1 (31)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -7.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (32)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (23)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (24)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / 1 (33)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / End Connector": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    115.5,
+    1.3
+   ]
+  },
+  "Shoulder actuator / Document (6)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -110.0
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (25)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / Sun Gear": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -30.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (34)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -16.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -77.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (26)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.0
+   ]
+  },
+  "Shoulder actuator / 1 (35)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -16.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -77.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (7)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -109.9
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (27)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.4
+   ]
+  },
+  "Shoulder actuator / Planet Gear (4)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -12.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.617,
+      -73.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (36)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -34.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -97.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Odrive Cover": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -88.2
+   ]
+  },
+  "Shoulder actuator / Document (8)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -110.0
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (28)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.4
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (29)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -81.3
+   ]
+  },
+  "Shoulder actuator / 1 (37)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (38)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (30)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.9
+   ]
+  },
+  "Shoulder actuator / 1 (39)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (9)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -110.0
+   ]
+  },
+  "Shoulder actuator / 1 (40)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Motor Adapter": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -37.4
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (41)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -29.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -91.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Magnet Holder": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -72.8
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (42)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -7.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -68.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (31)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.7
+   ]
+  },
+  "Shoulder actuator / 1 (43)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -11.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (44)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (32)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / 1 (45)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Sun Gear (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -12.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (46)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Carrier Bottom": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -34.8
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (47)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (33)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / Rotar (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -42.4
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (34)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / End Cap": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    115.5,
+    0.8
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (35)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (36)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.0
+   ]
+  },
+  "Shoulder actuator / 1 (48)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (37)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.4
+   ]
+  },
+  "Shoulder actuator / Rotar (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -66.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (49)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Carrier Top": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -6.4
+   ]
+  },
+  "Shoulder actuator / 1 (50)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      151.0,
+      -73.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (38)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.8
+   ]
+  },
+  "Shoulder actuator / 1 (51)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -11.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -71.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (52)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -31.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -94.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (53)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -25.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -88.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Carrier Bottom (1)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -16.8
+   ]
+  },
+  "Shoulder actuator / Ring Segment (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -12.2
+   ]
+  },
+  "Shoulder actuator / 1 (54)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -29.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -91.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (55)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Carrier Top (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -24.4
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (39)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -84.9
+   ]
+  },
+  "Shoulder actuator / 1 (56)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (57)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -27.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -90.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (58)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -14.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -76.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (59)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (40)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (41)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.5
+   ]
+  },
+  "Shoulder actuator / 1 (60)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (61)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -29.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (62)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -31.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -94.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (63)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -16.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -77.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (64)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -9.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -70.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (65)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -13.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      -27.666,
+      143.54,
+      -74.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (42)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (43)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.5
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (44)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.4
+   ]
+  },
+  "Shoulder actuator / Motor Housing": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -58.1
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (45)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -76.6
+   ]
+  },
+  "Shoulder actuator / 1 (66)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -13.3
+   ],
+   "turns": [
+    {
+     "origin": [
+      20.56,
+      130.618,
+      -74.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Document (10)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -109.9
+   ]
+  },
+  "Shoulder actuator / Document (11)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -104.8
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (46)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -79.3
+   ]
+  },
+  "Shoulder actuator / Document (12)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -104.8
+   ]
+  },
+  "Shoulder actuator / Rotar (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -58.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (47)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -88.7
+   ]
+  },
+  "Shoulder actuator / ODrive_S1 (48)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    115.5,
+    -80.9
+   ]
+  },
+  "Shoulder actuator / 1 (67)": {
+   "body": "upperArm",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -7.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      7.638,
+      178.843,
+      -68.23
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -2.655172
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (68)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -34.5
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      125.859,
+      -97.813
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / 1 (69)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -32.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      -14.412,
+      175.786,
+      -96.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Planet Gear (5)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -30.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 5.052632
+     }
+    },
+    {
+     "origin": [
+      28.826,
+      150.823,
+      -93.021
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": -13.415608
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Rotar (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -71.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.001,
+      150.823,
+      -93.153
+     ],
+     "axis": [
+      -0.0,
+      -0.0,
+      1.0
+     ],
+     "by": {
+      "upperArm": 25.529086
+     }
+    }
+   ]
+  },
+  "Shoulder actuator / Stator (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    115.5,
+    -70.5
+   ]
+  },
+  "Base actuator / 1": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      103.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.6,
+    -0.0
+   ]
+  },
+  "Base actuator / Planet Gear": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    88.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.142,
+      86.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      103.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Stator": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    134.8,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (1)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (5)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      109.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (2)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / Document": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    181.0,
+    -0.0
+   ]
+  },
+  "Base actuator / Planet Gear (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    106.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      106.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (3)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (6)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / Rotar": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    130.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (7)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    105.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      104.791,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (8)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    87.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      84.791,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Carrier Top": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    100.6,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (9)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      103.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Carrier Bottom": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    93.0,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (10)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (11)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    84.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      81.209,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (4)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.1,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (5)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (6)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (7)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (8)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Sun Gear": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    88.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (9)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    156.2,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (12)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    107.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      107.209,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (13)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (14)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      109.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (10)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / Document (1)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    178.5,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (15)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    89.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      87.209,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (16)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    102.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      101.209,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Stator (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    137.7,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (17)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    89.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      87.209,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (18)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / Stator (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    134.8,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (11)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / Document (2)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (12)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Stator (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    134.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Magnet Holder": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    149.0,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (19)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      103.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (13)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (20)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      103.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (14)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    164.9,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (15)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    156.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (16)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.0,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (21)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    110.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      110.791,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (22)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    87.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (23)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    110.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      110.791,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (24)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      109.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Planet Gear (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    88.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      86.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (25)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (17)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.6,
+    -0.0
+   ]
+  },
+  "Base actuator / Rotar (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    147.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (18)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / Document (3)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (26)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      83.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Stator (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    146.7,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (27)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      103.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Ring Segment": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    106.4,
+    -0.0
+   ]
+  },
+  "Base actuator / Planet Gear (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    106.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.272,
+      106.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (19)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / Rotar (2)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    134.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (4)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    181.0,
+    -0.0
+   ]
+  },
+  "Base actuator / Document (5)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    181.0,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (20)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (21)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.7,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (22)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    161.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (28)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    92.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      90.791,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (29)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    89.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      87.209,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (23)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (30)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    87.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      84.791,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (31)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    110.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      110.791,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (32)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    105.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (33)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      103.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (34)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      89.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (24)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (35)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (36)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (6)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (25)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.9,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (37)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    107.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      107.209,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Carrier Top (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    82.6,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (38)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      109.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (39)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    107.5,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      107.209,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (26)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    154.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (40)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    84.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      81.209,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (41)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    92.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      90.791,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (7)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    181.0,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (42)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    102.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      101.209,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (27)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.7,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (43)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (28)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Sun Gear (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    106.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (29)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (44)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      109.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (45)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      109.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (30)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / End Cap": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    75.4,
+    0.0
+   ]
+  },
+  "Base actuator / Document (8)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (31)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    161.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (46)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    102.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      101.209,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / Motor Housing": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    134.3,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (47)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    105.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      104.791,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (48)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (32)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Planet Gear (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    106.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      106.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (33)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (34)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.0,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (35)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.6,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (36)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / Ring Segment (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    88.4,
+    -0.0
+   ]
+  },
+  "Base actuator / Motor Adapter": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    113.6,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (9)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (49)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      83.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (50)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    84.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      81.209,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (37)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.0,
+    -0.0
+   ]
+  },
+  "Base actuator / End Connector": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    0.0,
+    74.9,
+    0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (10)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / Document (11)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (51)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      89.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (38)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Odrive Cover": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    164.4,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (52)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -7.032,
+      109.0,
+      92.036
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (39)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    161.1,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (53)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      109.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (54)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (55)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    92.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      90.791,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Document (12)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    186.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (40)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    161.1,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (41)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    156.2,
+    -0.0
+   ]
+  },
+  "Base actuator / ODrive_S1 (42)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (56)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      83.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (57)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (58)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    84.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (59)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    105.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      104.791,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (60)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    109.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      109.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (43)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.2,
+    -0.0
+   ]
+  },
+  "Base actuator / Rotar (3)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    143.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (61)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    102.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (44)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.6,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (62)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    87.3,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      84.791,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (63)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      25.141,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (64)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      28.271,
+      103.0,
+      127.34
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (65)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    103.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    },
+    {
+     "origin": [
+      -19.954,
+      103.0,
+      140.262
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 26.831216
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (66)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      83.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / Planet Gear (5)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    88.4,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.785,
+      86.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (67)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      0.178,
+      89.0,
+      148.704
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (45)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    155.6,
+    -0.0
+   ]
+  },
+  "Base actuator / 1 (68)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    91.1,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -2.0
+     }
+    },
+    {
+     "origin": [
+      -24.786,
+      89.0,
+      105.466
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": 5.310345
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (46)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.9,
+    -0.0
+   ]
+  },
+  "Base actuator / Carrier Bottom (1)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    111.0,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (47)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    152.8,
+    -0.0
+   ]
+  },
+  "Base actuator / Rotar (4)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    118.6,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.428,
+      106.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -51.058172
+     }
+    }
+   ]
+  },
+  "Base actuator / 1 (69)": {
+   "body": "turret",
+   "group": "actuators",
+   "explode": [
+    -0.0,
+    85.7,
+    -0.0
+   ],
+   "turns": [
+    {
+     "origin": [
+      0.178,
+      86.131,
+      119.879
+     ],
+     "axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "by": {
+      "turret": -10.105263
+     }
+    }
+   ]
+  },
+  "Base actuator / ODrive_S1 (48)": {
+   "body": "turret",
+   "group": "electronics",
+   "explode": [
+    -0.0,
+    157.5,
+    -0.0
+   ]
+  }
+ },
+ "facts": {
+  "Degrees of freedom": 5,
+  "Reach": "1036 mm",
+  "Actuators": "3 planetary BLDC, 2 NEMA 17",
+  "Motor controllers": "3 ODrive S1",
+  "Shoulder height": "151 mm",
+  "Base footprint": "Ø167 mm",
+  "Parts": 533,
+  "Upper arm (shoulder to elbow)": "424.3 mm",
+  "Forearm (elbow to wrist centre)": "481.6 mm",
+  "Wrist centre to tool point": "129.8 mm",
+  "Base yaw reduction": "51.1:1 (Base actuator, 2-stage planetary, 40:80 spur)",
+  "Shoulder reduction": "25.5:1 (Shoulder actuator, 2-stage planetary, direct)",
+  "Elbow reduction": "25.5:1 (Elbow actuator, 2-stage planetary, 15:15 chain)",
+  "Wrist roll reduction": "4.0:1 (NEMA 17 stepper, 20:80 spur)",
+  "Wrist pitch reduction": "2.0:1 (NEMA 17 stepper, 17:34 belt)"
+ },
+ "endEffector": {
+  "body": "tool",
+  "point": [
+   481.95,
+   157.5,
+   -122.2
+  ]
+ },
+ "loops": [
+  {
+   "kind": "chain",
+   "group": "drive",
+   "closed": true,
+   "normal": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "path": [
+    {
+     "body": "upperArm",
+     "centre": [
+      33.386,
+      273.728,
+      -31.971
+     ],
+     "radius": 15.2709,
+     "wrap": 1
+    },
+    {
+     "body": "upperArm",
+     "centre": [
+      136.023,
+      552.998,
+      -31.971
+     ],
+     "radius": 15.2709,
+     "wrap": 1
+    }
+   ],
+   "width": 3.18,
+   "pitch": 6.35,
+   "by": {
+    "forearm": 15.270907
+   },
+   "explode": [
+    6.4,
+    174.4,
+    -16.8
+   ]
+  },
+  {
+   "kind": "belt",
+   "group": "drive",
+   "closed": true,
+   "normal": [
+    0.754311,
+    0.656511,
+    -0.002875
+   ],
+   "path": [
+    {
+     "body": "wrist",
+     "centre": [
+      452.697,
+      254.173,
+      48.361
+     ],
+     "radius": 5.4113,
+     "wrap": 1
+    },
+    {
+     "body": "wrist",
+     "centre": [
+      484.21,
+      217.568,
+      -0.193
+     ],
+     "radius": 10.8225,
+     "wrap": 1
+    }
+   ],
+   "width": 9.0,
+   "pitch": 2.0,
+   "by": {
+    "tool": 10.822536
+   },
+   "explode": [
+    6.8,
+    264.1,
+    0.0
+   ]
+  }
+ ]
+}

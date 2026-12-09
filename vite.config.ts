@@ -5,11 +5,11 @@ import { projectCards } from './scripts/projectCards.ts';
 
 const slow = Number(process.env.VITE_SLOW_CUBES) || 0; // KB/s; see scripts/dev/slowCubes.ts
 
-// Pages under projects/<id>/index.html: a static write-up per project, and the actuator viewer.
+// Pages under projects/<id>/index.html: a static write-up per project, and the actuator, printer and arm viewers.
 // Also list each in public/sitemap.xml and public/llms.txt.
 const PAGES = [
   'eagleeye', 'aerie', 'actuator', 'mutual', 'spaghetti-detection', 'cone-perception', 'slop-block', 'dripstamp',
-  'factorio-self-drive', 'chaos-cube', 'frc-2026-robot', 'corexy-printer',
+  'factorio-self-drive', 'chaos-cube', 'frc-2026-robot', 'corexy-printer', 'printer', 'arm',
 ];
 
 // Articles: articles/index.html lists them, articles/<id>/index.html is each one. Also list each

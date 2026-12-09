@@ -26,4 +26,6 @@ export const STATIONS: Record<string, Station> = {
   actuator: { preset: 3, move: [0.45, 0.35, 0.7], lambda: 1.6, yaw: -0.62, pitch: 0.22, distance: 2.3, bore: 0, dive: true },
   'frc-2026-robot': { preset: 1, move: [0.72, 0.4, 0.62], lambda: 1.9, yaw: -0.95, pitch: -0.12, distance: 2.3 },
   'corexy-printer': { preset: 3, move: [0.25, 0.68, 0.3], lambda: 1.4, yaw: 1.05, pitch: 0.42, distance: 2.3 },
+  arm: { preset: 4, move: [0.25, 0.65, 0.75], lambda: 1.6, yaw: 2.9, pitch: 0.3, distance: 2.3, bore: 0, dive: true },
+  printer: { preset: 1, move: [0.62, 0.4, 0.55], lambda: 1.6, yaw: 0.95, pitch: 0.28, distance: 2.3, bore: 0, dive: true },
 };

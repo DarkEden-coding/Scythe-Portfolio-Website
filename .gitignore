@@ -21,3 +21,9 @@ bench/.ab
 actuator/.pipeline-work
 actuator/blender/build
 __pycache__
+
+# The arm pipeline's working files.
+arm/.pipeline-work
+
+# The printer pipeline's working files; see printer/README.md.
+printer/.pipeline-work

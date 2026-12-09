@@ -21,6 +21,8 @@ export interface SurfaceFinish {
   clearcoatRoughness?: number;
   /** Replaces the CAD colour (linear), where the CAD colour is only a stand-in. */
   colour?: Color;
+  /** Colour each vertex by the mesh's own `color` attribute (linear), for parts of many colours such as boards. */
+  vertexColours?: boolean;
 }
 
 /** Cut faces read as a drawing: the part's colour, flat and satin, whatever the finish. */
@@ -37,6 +39,9 @@ const TOUCH_TOLERANCE = 0.1;
 
 /** Hatch line spacing on section faces, mm. */
 const HATCH_SPACING = 1.4;
+
+/** Turn between one part's hatch and the next: the golden angle keeps neighbours well apart. */
+export const HATCH_STEP = Math.PI * (Math.sqrt(5) - 1) / 2;
 
 /** Layer of the cut-face meshes, drawn only while the section cuts. */
 export const CAP_LAYER = 1;
@@ -103,9 +108,10 @@ export function createCadMaterials(
     uDepthBias: { value: 0 },
     uPart: { value: ++partCount },
   };
-  const { colour: finishColour, ...parameters } = finish;
+  const { colour: finishColour, vertexColours, ...parameters } = finish;
   const shared = {
-    color: finishColour ?? colour,
+    color: vertexColours ? new Color(1, 1, 1) : (finishColour ?? colour),
+    vertexColors: vertexColours ?? false,
     clippingPlanes: section.clippingPlanes,
     clipIntersection: true,
     clipShadows: true,

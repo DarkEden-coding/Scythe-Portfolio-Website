@@ -16,6 +16,7 @@ export interface ProjectContent {
   stars?: number;      // only if > 0
   page?: string;       // path of its write-up page, if it has one, e.g. '/projects/eagleeye/'
   viewer?: string;     // path of a live 3D view shown at its station instead of the screenshots, which the page also opens full size
+  tour?: true;         // its live view has a guided tour, opened by the panel's "Explain how it works" button
   mechanical?: true;   // hardware: listed under Mechanical instead of Projects
   images: { name: string; alt: string; width: number; height: number }[]; // 0-3 images, name '<id>-1' for src/assets/projects/<id>-1.webp
   thumbFocus?: string; // where the list's 16:9 crop of the first image centres (CSS object-position); default its top
@@ -267,6 +268,7 @@ export const PROJECTS: ProjectContent[] = [
     year: '2026',
     page: '/projects/actuator/',
     viewer: '/projects/actuator/?embed',
+    tour: true,
     mechanical: true,
     images: [
       {
@@ -354,5 +356,59 @@ export const PROJECTS: ProjectContent[] = [
       },
     ],
     thumbFocus: 'center 45%',
+  },
+  {
+    id: 'arm',
+    name: 'Robotic arm',
+    tab: 'Arm',
+    tagline: 'Five-joint arm driven by three of my planetary actuators',
+    summary:
+      'A five-joint robotic arm with about a metre of reach. Three of my planetary actuators drive the base, shoulder and elbow, each through a two-stage 25.5:1 gearbox, and two NEMA 17 steppers turn the wrist.',
+    highlights: [
+      '3 actuators at 25.5:1, each on an ODrive S1',
+      'Elbow driven by chain, base yaw by a 40:80 spur stage',
+      'Damped least-squares IK in the browser viewer',
+    ],
+    stack: ['Onshape', 'BLDC', 'ODrive S1', '3D printing', 'Three.js'],
+    year: '2026',
+    page: '/projects/arm/',
+    viewer: '/projects/arm/?embed',
+    mechanical: true,
+    images: [
+      {
+        name: 'arm-1',
+        alt: 'The robotic arm reaching down: red printed links and joints, two actuators at the shoulder and elbow, a stepper on the wrist',
+        width: 1280,
+        height: 800,
+      },
+    ],
+    thumbFocus: '45% 50%',
+  },
+  {
+    id: 'printer',
+    name: 'CoreXY 3D printer',
+    tab: 'Printer',
+    tagline: 'CoreXY 3D printer on an aluminium extrusion frame and MGN12 rails',
+    summary:
+      'A 3D printer built on a 20 mm aluminium extrusion frame. A CoreXY gantry on MGN12 rails carries an Orbiter-style direct-drive toolhead, and the bed rides four rods, lifted by two lead screws.',
+    highlights: [
+      '208 × 245 × 271 mm build volume in a 400 × 490 mm frame',
+      'Bed on 4 Ø10 mm rods, lifted by 2 Ø8 mm lead screws',
+      'Eddy probe and a toolhead board with an ADXL345',
+    ],
+    stack: ['Onshape', 'CoreXY', 'MGN12', '3D printing', 'Three.js'],
+    year: '2026',
+    page: '/projects/printer/',
+    viewer: '/projects/printer/?embed',
+    mechanical: true,
+    images: [
+      {
+        name: 'printer-1',
+        alt: 'The printer in its black extrusion frame with red printed corner brackets, the toolhead on the gantry above the bed',
+        width: 1280,
+        height: 800,
+      },
+    ],
+    thumbFocus: '50% 50%',
   },
 ];

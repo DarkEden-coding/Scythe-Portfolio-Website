@@ -1,0 +1,2037 @@
+{
+ "units": "mm",
+ "groups": [
+  {
+   "id": "frame",
+   "label": "Frame"
+  },
+  {
+   "id": "xy",
+   "label": "X/Y motion"
+  },
+  {
+   "id": "z",
+   "label": "Z axis"
+  },
+  {
+   "id": "bed",
+   "label": "Bed"
+  },
+  {
+   "id": "toolhead",
+   "label": "Toolhead"
+  },
+  {
+   "id": "electronics",
+   "label": "Electronics"
+  }
+ ],
+ "bodies": [
+  {
+   "id": "frame",
+   "parent": null,
+   "joint": null
+  },
+  {
+   "id": "y",
+   "parent": "frame",
+   "joint": {
+    "type": "prismatic",
+    "origin": [
+     1.03,
+     448.0,
+     -106.93
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "min": -207.8,
+    "max": 36.9,
+    "label": "Y"
+   }
+  },
+  {
+   "id": "x",
+   "parent": "y",
+   "joint": {
+    "type": "prismatic",
+    "origin": [
+     -19.98,
+     430.0,
+     -107.08
+    ],
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "min": -94.7,
+    "max": 113.8,
+    "label": "X"
+   }
+  },
+  {
+   "id": "z",
+   "parent": "frame",
+   "joint": {
+    "type": "prismatic",
+    "origin": [
+     0.0,
+     299.03,
+     0.0
+    ],
+    "axis": [
+     0,
+     -1,
+     0
+    ],
+    "min": -55.3,
+    "max": 216.0,
+    "label": "Z"
+   }
+  }
+ ],
+ "parts": {
+  "Y Endstop Spacer (right)": {
+   "body": "frame",
+   "group": "electronics",
+   "explode": [
+    -63.6,
+    72.0,
+    -62.2
+   ]
+  },
+  "Front Roller Mount (right)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    52.2,
+    69.6,
+    73.1
+   ]
+  },
+  "XY Motor (right)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    55.7,
+    60.6,
+    -66.1
+   ]
+  },
+  "Stop Arm": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    1.7,
+    374.6,
+    -7.9
+   ]
+  },
+  "Roller Spacer Front": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    55.7,
+    71.7,
+    76.6
+   ]
+  },
+  "Mount Left": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -59.1,
+    68.6,
+    -69.7
+   ]
+  },
+  "Roller Inner Piece (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -59.5,
+    56.9,
+    5.3
+   ]
+  },
+  "Front Roller Mount (left)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -52.1,
+    69.6,
+    73.1
+   ]
+  },
+  "Mount Right": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    59.2,
+    67.1,
+    -69.7
+   ]
+  },
+  "Constant-Force Spring (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -59.1,
+    55.2,
+    5.3
+   ]
+  },
+  "Top Spring Holder (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    63.6,
+    58.7,
+    5.2
+   ]
+  },
+  "Belt Roller (left upper)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -55.6,
+    73.2,
+    76.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      -159.0,
+      431.549,
+      204.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898,
+      "y": 0.159895
+     }
+    }
+   ]
+  },
+  "Constant-Force Spring (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    59.2,
+    55.2,
+    5.2
+   ]
+  },
+  "Angle Brace (left)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -59.5,
+    73.5,
+    80.5
+   ]
+  },
+  "Belt Roller (left lower)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -55.6,
+    70.2,
+    76.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      -159.0,
+      423.05,
+      204.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898,
+      "y": -0.159898
+     }
+    }
+   ]
+  },
+  "Belt Roller (right upper)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    55.7,
+    73.2,
+    76.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      159.0,
+      431.549,
+      204.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898,
+      "y": 0.159895
+     }
+    }
+   ]
+  },
+  "X Limit Bracket": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    32.1,
+    215.2,
+    -0.0
+   ]
+  },
+  "Y Endstop Spacer (left)": {
+   "body": "frame",
+   "group": "electronics",
+   "explode": [
+    -68.8,
+    72.0,
+    -62.2
+   ]
+  },
+  "Top Spring Holder (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -63.6,
+    58.7,
+    5.2
+   ]
+  },
+  "Camera Arm": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -45.5,
+    70.0,
+    -82.3
+   ]
+  },
+  "Electrical Enclosure": {
+   "body": "frame",
+   "group": "electronics",
+   "explode": [
+    0.0,
+    -23.8,
+    -63.7
+   ]
+  },
+  "Roller Inner Piece (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    59.5,
+    56.9,
+    5.2
+   ]
+  },
+  "XY Motor (left)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -55.6,
+    63.6,
+    -66.2
+   ]
+  },
+  "Angle Brace (right)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    59.5,
+    73.5,
+    80.5
+   ]
+  },
+  "Belt Roller (right lower)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    55.7,
+    70.2,
+    76.6
+   ],
+   "turns": [
+    {
+     "origin": [
+      159.0,
+      423.05,
+      204.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898,
+      "y": -0.159898
+     }
+    }
+   ]
+  },
+  "8020 450mm (left lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -66.5,
+    -74.3,
+    5.2
+   ]
+  },
+  "Tri - Angle Bracket (front left lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -63.0,
+    -70.8,
+    84.0
+   ]
+  },
+  "8020 360mm (front upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    0.0,
+    65.7,
+    87.5
+   ]
+  },
+  "8020 360mm (front lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    0.0,
+    -74.3,
+    87.5
+   ]
+  },
+  "8020 420mm (front right)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    66.5,
+    -4.3,
+    87.5
+   ]
+  },
+  "Tri - Angle Bracket (front right upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    63.0,
+    62.2,
+    84.0
+   ]
+  },
+  "8020 420mm (front left)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -66.5,
+    -4.3,
+    87.5
+   ]
+  },
+  "8020 360mm (back upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    0.0,
+    65.7,
+    -77.0
+   ]
+  },
+  "8020 420mm (back right)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    66.5,
+    -4.3,
+    -77.0
+   ]
+  },
+  "8020 450mm (left upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -66.5,
+    65.7,
+    5.2
+   ]
+  },
+  "Tri - Angle Bracket (front left upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -63.0,
+    62.2,
+    84.0
+   ]
+  },
+  "Angle Bracket (back left)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -59.5,
+    58.7,
+    -77.0
+   ]
+  },
+  "Tri - Angle Bracket (back right lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    63.0,
+    -70.8,
+    -73.5
+   ]
+  },
+  "8020 360mm (back lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    0.0,
+    -74.3,
+    -77.0
+   ]
+  },
+  "Angle Bracket (back right)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    59.6,
+    58.7,
+    -77.0
+   ]
+  },
+  "Tri - Angle Bracket (front right lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    63.0,
+    -70.8,
+    84.0
+   ]
+  },
+  "8020 450mm (right lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    66.5,
+    -74.3,
+    5.2
+   ]
+  },
+  "8020 420mm (back left)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -66.5,
+    -4.3,
+    -77.0
+   ]
+  },
+  "Tri - Angle Bracket (back left lower)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -63.0,
+    -70.8,
+    -73.5
+   ]
+  },
+  "Angle Bracket (front right)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    66.5,
+    58.7,
+    -70.1
+   ]
+  },
+  "Angle Bracket (front left)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    -66.5,
+    58.7,
+    -70.1
+   ]
+  },
+  "8020 450mm (right upper)": {
+   "body": "frame",
+   "group": "frame",
+   "explode": [
+    66.5,
+    65.7,
+    5.2
+   ]
+  },
+  "Magnet Sticker": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    0.0,
+    78.7,
+    0.0
+   ]
+  },
+  "Lead Screw (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.4,
+    -19.6,
+    5.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      149.5,
+      166.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "z": 0.628319
+     }
+    }
+   ]
+  },
+  "Linear Rod Clamp Side (back left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.8,
+    -72.8,
+    -23.3
+   ]
+  },
+  "Z Axis Plate": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    0.0,
+    6.7,
+    0.0
+   ]
+  },
+  "Lead Screw Coupler (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.4,
+    -64.2,
+    5.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      149.5,
+      166.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "z": 0.628319
+     }
+    }
+   ]
+  },
+  "Linear Rod Clamp Main (back right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    55.9,
+    -73.6,
+    -21.0
+   ]
+  },
+  "Lead Screw Nut Slider Top (left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -14.3,
+    0.0
+   ]
+  },
+  "Linear Rod (front left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.3,
+    -9.9,
+    31.5
+   ]
+  },
+  "Lead Screw Nut Slider Top (right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -14.3,
+    0.0
+   ]
+  },
+  "Heater Pad": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    0.0,
+    60.7,
+    0.0
+   ]
+  },
+  "Linear Rod Top Side (back right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    53.9,
+    53.5,
+    -18.3
+   ]
+  },
+  "Linear Rod Clamp Side (back right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.9,
+    -72.8,
+    -18.7
+   ]
+  },
+  "Lead Screw (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.3,
+    -19.6,
+    5.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      -149.5,
+      166.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "z": 0.628319
+     }
+    }
+   ]
+  },
+  "Lead Screw Nut (left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.9,
+    -65.3,
+    0.0
+   ]
+  },
+  "Linear Rod Top Main (back right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    59.2,
+    55.7,
+    -21.0
+   ]
+  },
+  "Linear Rod Clamp Main (back left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -55.9,
+    -73.6,
+    -21.0
+   ]
+  },
+  "Linear Rod Slip Ring (back right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -24.8,
+    -22.5
+   ]
+  },
+  "Z Motor Holder (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -57.1,
+    -72.2,
+    5.2
+   ]
+  },
+  "Linear Rod Top Side (back left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -53.8,
+    53.5,
+    -23.7
+   ]
+  },
+  "Linear Rod Clamp Main (front right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    55.9,
+    -73.6,
+    31.5
+   ]
+  },
+  "Lead Screw Nut (right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -65.3,
+    0.0
+   ]
+  },
+  "Linear Rod Top Side (front left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -53.8,
+    53.5,
+    28.8
+   ]
+  },
+  "Linear Rod Slip Holder (back left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -36.8,
+    -22.5
+   ]
+  },
+  "Z Motor Holder (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    57.2,
+    -72.2,
+    5.2
+   ]
+  },
+  "Linear Rod Slip Ring (front left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -24.8,
+    22.5
+   ]
+  },
+  "Lead Screw Coupler (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.3,
+    -64.2,
+    5.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      -149.5,
+      166.5,
+      0.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "z": 0.628319
+     }
+    }
+   ]
+  },
+  "Linear Rod Clamp Side (front right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.9,
+    -72.8,
+    33.8
+   ]
+  },
+  "Lead Screw Nut Slider (left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -38.3,
+    0.0
+   ]
+  },
+  "Linear Rod Slip Ring (front right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -24.8,
+    22.5
+   ]
+  },
+  "Linear Rod Clamp Main (front left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -55.9,
+    -73.6,
+    31.5
+   ]
+  },
+  "Linear Rod (back right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.4,
+    -9.9,
+    -21.0
+   ]
+  },
+  "Linear Rod Top Main (front left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -59.1,
+    55.7,
+    31.5
+   ]
+  },
+  "Hot Plate Spacer (back right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    40.7,
+    41.2,
+    -40.7
+   ]
+  },
+  "Linear Rod Top Main (back left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -59.1,
+    55.7,
+    -21.0
+   ]
+  },
+  "Hot Plate Spacer (back left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -40.7,
+    41.2,
+    -40.7
+   ]
+  },
+  "Linear Rod (front right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    52.4,
+    -9.9,
+    31.5
+   ]
+  },
+  "Lead Screw Nut Flange (right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -26.3,
+    -0.0
+   ]
+  },
+  "Linear Rod Slip Holder (front right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -36.8,
+    22.5
+   ]
+  },
+  "Linear Rod Top Main (front right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    59.2,
+    55.7,
+    31.5
+   ]
+  },
+  "Lead Screw Nut Slider (right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -38.3,
+    0.0
+   ]
+  },
+  "Linear Rod Slip Holder (back right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    44.9,
+    -36.8,
+    -22.5
+   ]
+  },
+  "Lead Screw Nut Flange (left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -26.3,
+    -0.0
+   ]
+  },
+  "Linear Rod Slip Holder (front left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -36.8,
+    22.5
+   ]
+  },
+  "Hot Plate Spacer (front left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -40.7,
+    41.2,
+    40.7
+   ]
+  },
+  "Linear Rod Clamp Side (front left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.8,
+    -72.8,
+    29.2
+   ]
+  },
+  "Linear Rod Top Side (front right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    53.9,
+    53.5,
+    34.2
+   ]
+  },
+  "Bed Sheet": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    0.0,
+    84.7,
+    0.0
+   ]
+  },
+  "Hot Plate": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    0.0,
+    69.7,
+    0.0
+   ]
+  },
+  "Hot Plate Spacer (front right)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    40.7,
+    41.2,
+    40.7
+   ]
+  },
+  "Linear Rod Slip Ring (back left)": {
+   "body": "z",
+   "group": "bed",
+   "explode": [
+    -44.8,
+    -24.8,
+    -22.5
+   ]
+  },
+  "Linear Rod (back left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -52.3,
+    -9.9,
+    -21.0
+   ]
+  },
+  "Gantry Roller Spacer (back left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -36.4,
+    192.0,
+    -16.9
+   ]
+  },
+  "Y Rail (right)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    66.5,
+    70.6,
+    5.2
+   ]
+  },
+  "Gantry Belt Roller (front left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -39.8,
+    185.2,
+    16.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -159.0,
+      423.05,
+      -85.835
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898
+     }
+    }
+   ]
+  },
+  "Inner Roller Mount Right": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    39.1,
+    197.9,
+    16.9
+   ]
+  },
+  "Outer Roller Mount Right": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    37.4,
+    194.5,
+    -16.9
+   ]
+  },
+  "Outer Roller Mount Left": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -37.4,
+    197.9,
+    -16.9
+   ]
+  },
+  "Gantry Roller Spacer (front left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -39.8,
+    185.2,
+    16.9
+   ]
+  },
+  "Inner Roller Mount Left": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -39.1,
+    194.5,
+    16.9
+   ]
+  },
+  "Gantry Bottom Mount (left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -47.5,
+    195.2,
+    -0.0
+   ]
+  },
+  "Gantry Belt Roller (front right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    39.7,
+    192.0,
+    16.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      159.0,
+      431.549,
+      -85.835
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.159898
+     }
+    }
+   ]
+  },
+  "Gantry Top Mount (left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -47.5,
+    207.2,
+    -0.0
+   ]
+  },
+  "X Rail": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    0.2,
+    194.0,
+    -0.1
+   ]
+  },
+  "Gantry Roller Spacer (front right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    39.7,
+    192.0,
+    16.9
+   ]
+  },
+  "Gantry Belt Roller (back right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    36.4,
+    185.2,
+    -16.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      145.616,
+      423.05,
+      -128.035
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": 0.156838
+     }
+    }
+   ]
+  },
+  "Gantry 8020 326mm": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    0.2,
+    205.2,
+    -0.0
+   ]
+  },
+  "Gantry Belt Roller (back left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -36.4,
+    192.0,
+    -16.9
+   ],
+   "turns": [
+    {
+     "origin": [
+      -145.552,
+      431.549,
+      -128.035
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": 0.156838
+     }
+    }
+   ]
+  },
+  "Y Rail (left)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -66.4,
+    70.6,
+    5.2
+   ]
+  },
+  "Gantry Roller Spacer (back right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    36.4,
+    185.2,
+    -16.9
+   ]
+  },
+  "Gantry Top Mount (right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    47.5,
+    207.2,
+    -0.0
+   ]
+  },
+  "Gantry Bottom Mount (right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    47.5,
+    195.2,
+    -0.0
+   ]
+  },
+  "T10 SpurGear": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    5.7,
+    363.3,
+    19.5
+   ]
+  },
+  "Fan Duct (left)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -16.1,
+    295.5,
+    8.3
+   ]
+  },
+  "Main Mounting": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.9,
+    340.8,
+    -6.7
+   ]
+  },
+  "91239A118 (left)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -11.4,
+    373.1,
+    19.0
+   ]
+  },
+  "97763A813 (left)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -15.7,
+    347.1,
+    8.3
+   ]
+  },
+  "FlyShaft2": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -5.7,
+    363.3,
+    4.7
+   ]
+  },
+  "Fan Bracket R": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    14.5,
+    315.8,
+    10.5
+   ]
+  },
+  "Molded Gear Housing (65 teeth) v1": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    5.7,
+    363.3,
+    19.5
+   ]
+  },
+  "Latch": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -7.6,
+    369.2,
+    4.8
+   ]
+  },
+  "97763A813 (right)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    17.6,
+    347.1,
+    8.3
+   ]
+  },
+  "91239A118 (right)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    22.8,
+    353.4,
+    19.0
+   ]
+  },
+  "Probe Mount Back": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    317.8,
+    -23.1
+   ]
+  },
+  "Orbiter Spider Shaft v4": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    5.7,
+    363.3,
+    6.7
+   ]
+  },
+  "Hotend Fan": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    330.2,
+    24.7
+   ]
+  },
+  "Fan Bracket L": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -14.5,
+    315.8,
+    10.5
+   ]
+  },
+  "HubHousing V5 With Logo": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    3.1,
+    363.6,
+    6.2
+   ]
+  },
+  "Nozzle": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    296.8,
+    8.3
+   ]
+  },
+  "Heat Block": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    305.9,
+    10.1
+   ]
+  },
+  "Radiator": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    327.0,
+    8.3
+   ]
+  },
+  "Heat Break Mock": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    322.7,
+    8.3
+   ]
+  },
+  "Spring v1": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -18.1,
+    373.2,
+    5.2
+   ]
+  },
+  "Eddy": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.2,
+    307.9,
+    -11.8
+   ]
+  },
+  "92125A138": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -15.4,
+    373.4,
+    5.2
+   ]
+  },
+  "Fan Duct (right)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    16.1,
+    295.5,
+    8.3
+   ]
+  },
+  "LatchShaft": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -8.9,
+    353.5,
+    4.8
+   ]
+  },
+  "KnurledNut": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -24.9,
+    373.4,
+    5.2
+   ]
+  },
+  "90940A412": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -13.2,
+    373.4,
+    5.2
+   ]
+  },
+  "X Endstop PCB": {
+   "body": "y",
+   "group": "electronics",
+   "explode": [
+    29.9,
+    220.1,
+    -0.0
+   ]
+  },
+  "Y Endstop PCB": {
+   "body": "frame",
+   "group": "electronics",
+   "explode": [
+    -66.2,
+    74.3,
+    -59.1
+   ]
+  },
+  "GT2 Timing Pulley (right)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    55.7,
+    69.0,
+    -66.1
+   ],
+   "turns": [
+    {
+     "origin": [
+      158.985,
+      423.05,
+      -203.985
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.157085,
+      "y": -0.157085
+     }
+    }
+   ]
+  },
+  "GT2 Timing Pulley (left)": {
+   "body": "frame",
+   "group": "xy",
+   "explode": [
+    -55.6,
+    72.0,
+    -66.2
+   ],
+   "turns": [
+    {
+     "origin": [
+      -159.0,
+      431.549,
+      -204.0
+     ],
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "by": {
+      "x": -0.157085,
+      "y": 0.157082
+     }
+    }
+   ]
+  },
+  "Z Motor (right)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    51.6,
+    -70.0,
+    5.2
+   ]
+  },
+  "Z Motor (left)": {
+   "body": "frame",
+   "group": "z",
+   "explode": [
+    -51.5,
+    -70.0,
+    5.2
+   ]
+  },
+  "X Carriage": {
+   "body": "x",
+   "group": "xy",
+   "explode": [
+    0.0,
+    336.3,
+    -16.6
+   ]
+  },
+  "Y Carriage (left)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    -47.5,
+    189.2,
+    -0.0
+   ]
+  },
+  "Y Carriage (right)": {
+   "body": "y",
+   "group": "xy",
+   "explode": [
+    47.5,
+    189.2,
+    -0.0
+   ]
+  },
+  "Extruder Motor": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    5.7,
+    362.9,
+    28.9
+   ]
+  },
+  "Toolhead PCB": {
+   "body": "x",
+   "group": "electronics",
+   "explode": [
+    0.8,
+    340.8,
+    -39.0
+   ]
+  },
+  "MR148ZZ Bearing": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    5.7,
+    363.3,
+    -1.7
+   ]
+  },
+  "Blower Fan (right)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    21.2,
+    319.3,
+    22.4
+   ]
+  },
+  "Blower Fan (left)": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    -21.1,
+    319.3,
+    22.4
+   ]
+  },
+  "Bowden Coupler": {
+   "body": "x",
+   "group": "toolhead",
+   "explode": [
+    0.0,
+    380.2,
+    8.5
+   ]
+  }
+ },
+ "facts": {
+  "buildVolume": "208 \u00d7 245 \u00d7 271 mm",
+  "travel": "208 \u00d7 296 \u00d7 271 mm (X \u00d7 Y \u00d7 Z)",
+  "kinematics": "CoreXY",
+  "frameSize": "400 \u00d7 490 \u00d7 420 mm (W \u00d7 D \u00d7 H)",
+  "rails": "MGN12H carriages on MGN12 rails: 2 \u00d7 350 mm (Y), 1 \u00d7 300 mm (X)",
+  "zDrive": "2 lead screws, \u00d88 \u00d7 250 mm, guided by 4 \u00d810 mm rods",
+  "extruder": "Orbiter-style direct drive",
+  "hotend": "0.4 mm nozzle",
+  "probe": "Eddy",
+  "motors": "2 \u00d7 NEMA 17 (X/Y), 2 \u00d7 NEMA 17 pancake 17HM08-1204S (Z), 1 \u00d7 37 mm round pancake (extruder)",
+  "motorCount": 5,
+  "overallSize": "407 \u00d7 520 \u00d7 488 mm (W \u00d7 D \u00d7 H)",
+  "frameExtrusion": "20 \u00d7 20 mm aluminium extrusion",
+  "bedSheet": "257 \u00d7 257 mm",
+  "heaterPad": "200 \u00d7 200 mm"
+ },
+ "loops": [
+  {
+   "kind": "belt",
+   "group": "xy",
+   "closed": false,
+   "normal": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "path": [
+    {
+     "body": "x",
+     "centre": [
+      -38.675,
+      423.05,
+      -92.089
+     ],
+     "radius": 0.0,
+     "wrap": 1
+    },
+    {
+     "body": "y",
+     "centre": [
+      -159.0,
+      423.05,
+      -85.835
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      -159.0,
+      423.05,
+      204.0
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      159.0,
+      423.05,
+      204.0
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      158.985,
+      423.05,
+      -203.985
+     ],
+     "radius": 6.366,
+     "wrap": 1
+    },
+    {
+     "body": "y",
+     "centre": [
+      145.616,
+      423.05,
+      -128.035
+     ],
+     "radius": 6.376,
+     "wrap": -1
+    },
+    {
+     "body": "x",
+     "centre": [
+      -0.94,
+      423.05,
+      -121.659
+     ],
+     "radius": 0.0,
+     "wrap": 1
+    }
+   ],
+   "width": 6.0,
+   "pitch": 2.0
+  },
+  {
+   "kind": "belt",
+   "group": "xy",
+   "closed": false,
+   "normal": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "path": [
+    {
+     "body": "x",
+     "centre": [
+      -38.606,
+      431.549,
+      -121.659
+     ],
+     "radius": 0.0,
+     "wrap": 1
+    },
+    {
+     "body": "y",
+     "centre": [
+      -145.552,
+      431.549,
+      -128.035
+     ],
+     "radius": 6.376,
+     "wrap": -1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      -159.0,
+      431.549,
+      -204.0
+     ],
+     "radius": 6.366,
+     "wrap": 1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      -159.0,
+      431.549,
+      204.0
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "frame",
+     "centre": [
+      159.0,
+      431.549,
+      204.0
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "y",
+     "centre": [
+      159.0,
+      431.549,
+      -85.835
+     ],
+     "radius": 6.254,
+     "wrap": 1
+    },
+    {
+     "body": "x",
+     "centre": [
+      -3.975,
+      431.549,
+      -92.089
+     ],
+     "radius": 0.0,
+     "wrap": 1
+    }
+   ],
+   "width": 6.0,
+   "pitch": 2.0
+  },
+  {
+   "kind": "band",
+   "group": "z",
+   "closed": false,
+   "normal": [
+    0,
+    0,
+    1
+   ],
+   "width": 11.4,
+   "pitch": 5,
+   "path": [
+    {
+     "body": "frame",
+     "centre": [
+      -159.1,
+      367.2,
+      0.25
+     ],
+     "radius": 0,
+     "wrap": 1
+    },
+    {
+     "body": "z",
+     "centre": [
+      -159.1,
+      303.0,
+      0.25
+     ],
+     "radius": 0,
+     "wrap": 1
+    }
+   ]
+  },
+  {
+   "kind": "band",
+   "group": "z",
+   "closed": false,
+   "normal": [
+    0,
+    0,
+    1
+   ],
+   "width": 11.4,
+   "pitch": 5,
+   "path": [
+    {
+     "body": "frame",
+     "centre": [
+      159.1,
+      367.2,
+      -0.25
+     ],
+     "radius": 0,
+     "wrap": 1
+    },
+    {
+     "body": "z",
+     "centre": [
+      159.1,
+      303.0,
+      -0.25
+     ],
+     "radius": 0,
+     "wrap": 1
+    }
+   ]
+  }
+ ]
+}

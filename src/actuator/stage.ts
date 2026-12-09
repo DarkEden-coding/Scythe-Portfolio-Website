@@ -15,6 +15,7 @@ import {
   MeshBasicMaterial,
   MeshDepthMaterial,
   NearestFilter,
+  NoToneMapping,
   PCFShadowMap,
   Plane,
   PerspectiveCamera,
@@ -78,27 +79,36 @@ const EMBEDDED_FOV = 50;
 const ORBIT_DAMPING = 0.08; // fraction of the pending input applied in 1/60 s
 
 /**
+ * Sizes below are in mm for the actuator; other models scale them by their size (Stage's `scale`).
+ *
  * Embedded, the passes draw only the part of the canvas the model and its shadows can reach (see
  * `contentRect`): this far around the model, mm, for the AO's reach (`aoRadius`, twice over)...
  */
 const CONTENT_REACH = 8;
+
+/** Samples per pixel for a `sharp` stage's scene pass. */
+const MSAA_SAMPLES = 4;
 /** ...and this many drawing-buffer pixels further, for the filters that read around each pixel (AO denoise, SMAA's edge search). */
 const CONTENT_MARGIN = 64;
 /** Width of the floor that catches the key light's shadow, mm, at most (see `fitFloor`). */
 const FLOOR_SIZE = 900;
 /** Half the contact shadow's width, mm: its blob is a disc this wide (see `contactShadow`). */
 const CONTACT_HALF = 130;
-/** Corners of an octagon around the contact shadow's disc, x and z, mm. */
-const CONTACT_OUTLINE = Array.from({ length: 8 }, (_, i) => {
-  const angle = ((i + 0.5) * Math.PI) / 4;
-  const reach = CONTACT_HALF / Math.cos(Math.PI / 8);
-  return [reach * Math.cos(angle), reach * Math.sin(angle)];
-});
+/** Corners of an octagon around a contact shadow's disc `half` wide, x and z, mm. */
+function contactOutline(half: number): number[][] {
+  return Array.from({ length: 8 }, (_, i) => {
+    const angle = ((i + 0.5) * Math.PI) / 4;
+    const reach = half / Math.cos(Math.PI / 8);
+    return [reach * Math.cos(angle), reach * Math.sin(angle)];
+  });
+}
 
 /** Renderer, camera, lights and post-processing. Scene content is added by the caller. */
 export class Stage {
   readonly renderer: WebGLRenderer;
   readonly scene = new Scene();
+  /** Drawn over the finished frame, without its effects or tone mapping: e.g. a gizmo. */
+  readonly overlay = new Scene();
   readonly camera: PerspectiveCamera;
   readonly controls: OrbitControls;
   /**
@@ -149,19 +159,33 @@ export class Stage {
   /** Embedded: everything but the model and its shadows is see-through, so only their part of the canvas is drawn. */
   private readonly clipToContent: boolean;
   private readonly contentBox = new Box3();
-  private readonly contentPoints = Array.from({ length: 16 + CONTACT_OUTLINE.length }, () => new Vector3());
+  /** The sizes above, scaled to the model (see the constructor). */
+  private readonly floorSize: number;
+  private readonly contentReach: number;
+  private readonly contactOutline: number[][];
+  private readonly contentPoints: Vector3[];
   private readonly contentRectangle = new Vector4();
   private readonly projected = new Vector3();
   private readonly bufferSize = new Vector2();
 
-  /** `transparent`: no backdrop, so the page shows behind the model and its shadow (the site's cube). */
-  constructor(canvas: HTMLCanvasElement, clippingPlanes: Plane[], transparent = false) {
+  /**
+   * `transparent`: no backdrop, so the page shows behind the model and its shadow (the site's cube).
+   * `scale`: the model's size relative to the actuator's, which the camera's range, the floor, the
+   * shadows' bias and the AO's reach follow, so a bigger model looks the same.
+   * `sharp`: for big models whose thin parts (rods, rails, chains) are only a pixel or two wide.
+   * Renders at 2× even on a 1× display, embedded too, and multisamples the scene pass (4× MSAA, then SMAA).
+   */
+  constructor(canvas: HTMLCanvasElement, clippingPlanes: Plane[], transparent = false, scale = 1, sharp = false) {
+    this.floorSize = FLOOR_SIZE * scale;
+    this.contentReach = CONTENT_REACH * scale;
+    this.contactOutline = contactOutline(CONTACT_HALF * scale);
+    this.contentPoints = Array.from({ length: 16 + this.contactOutline.length }, () => new Vector3());
     this.baseFov = transparent ? EMBEDDED_FOV : STANDALONE_FOV;
     this.adaptive = !transparent;
     this.clipToContent = transparent;
-    this.maxPixelRatio = Math.min(window.devicePixelRatio, transparent ? 1.5 : 2);
+    this.maxPixelRatio = sharp ? 2 : Math.min(window.devicePixelRatio, transparent ? 1.5 : 2);
     this.minPixelRatio = Math.min(this.maxPixelRatio, 0.6);
-    this.camera = new PerspectiveCamera(this.baseFov, 1, 10, 2500);
+    this.camera = new PerspectiveCamera(this.baseFov, 1, 10 * scale, 2500 * scale);
     this.clippingPlanes = clippingPlanes;
     this.frontMaterial = createFrontPartMaterial(clippingPlanes);
     this.pickMaterial = createPickMaterial(clippingPlanes);
@@ -184,40 +208,42 @@ export class Stage {
     const shadowSize = transparent ? 2048 : 4096;
     this.key.shadow.mapSize.set(shadowSize, shadowSize);
     this.key.shadow.bias = -0.0002;
-    this.key.shadow.normalBias = 0.15;
+    this.key.shadow.normalBias = 0.15 * scale;
     this.key.shadow.radius = 4;
     this.scene.add(this.key, this.key.target);
 
-    const plane = new PlaneGeometry(FLOOR_SIZE, FLOOR_SIZE).rotateX(-Math.PI / 2);
+    const plane = new PlaneGeometry(this.floorSize, this.floorSize).rotateX(-Math.PI / 2);
     const cast = new Mesh(plane, new ShadowMaterial({ color: 0x000000, opacity: 0.42 }));
     cast.receiveShadow = true;
     this.shadowCatcher = cast;
     const contact = new Mesh(
-      new PlaneGeometry(2 * CONTACT_HALF, 2 * CONTACT_HALF).rotateX(-Math.PI / 2),
+      new PlaneGeometry(2 * CONTACT_HALF * scale, 2 * CONTACT_HALF * scale).rotateX(-Math.PI / 2),
       new MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false, toneMapped: false }),
     );
     contact.position.y = 0.05;
     this.floor.add(cast, contact);
     this.scene.add(this.floor);
 
-    this.camera.position.set(230, 170, 230);
+    this.camera.position.set(230, 170, 230).multiplyScalar(scale);
     this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.target.set(0, 8, 0);
+    this.controls.target.set(0, 8 * scale, 0);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0;
-    this.controls.minDistance = 60;
-    this.controls.maxDistance = 1200;
+    this.controls.minDistance = 60 * scale;
+    this.controls.maxDistance = 1200 * scale;
     this.controls.autoRotateSpeed = 0.6;
 
     this.composer = new EffectComposer(this.renderer);
     this.ao = new N8AOPass(this.scene, this.camera, 1, 1);
-    this.ao.configuration.aoRadius = 4;
+    this.ao.configuration.aoRadius = 4 * scale;
     this.ao.configuration.distanceFalloff = 1;
     this.ao.configuration.intensity = 0.9;
     this.ao.configuration.gammaCorrection = false;
     this.ao.setQualityMode('Medium');
     // Ambient occlusion is soft, so a quarter of the pixels (upsampled along depth edges) is plenty.
     this.ao.configuration.halfRes = true;
+    // The AO pass draws the scene into its own target; three.js resolves its colour and depth after.
+    if (sharp) this.ao.beautyRenderTarget.samples = MSAA_SAMPLES;
     this.composer.addPass(this.ao);
     this.composer.addPass(new SMAAPass());
     this.composer.addPass(new OutputPass());
@@ -417,6 +443,13 @@ export class Stage {
       this.camera.layers.enable(CAP_LAYER);
     }
     this.composer.render();
+    if (this.overlay.children.some((child) => child.visible)) {
+      const { autoClear, toneMapping } = this.renderer;
+      this.renderer.autoClear = false;
+      this.renderer.toneMapping = NoToneMapping;
+      this.renderer.render(this.overlay, this.camera);
+      Object.assign(this.renderer, { autoClear, toneMapping });
+    }
     this.renderer.setScissorTest(false);
   }
 
@@ -427,7 +460,7 @@ export class Stage {
    */
   private contentOutline(bounds: Box3): Vector3[] | null {
     if (bounds.isEmpty()) return null;
-    const box = this.contentBox.copy(bounds).expandByScalar(CONTENT_REACH);
+    const box = this.contentBox.copy(bounds).expandByScalar(this.contentReach);
     const floorY = this.floor.position.y;
     const points = this.contentPoints;
     let n = 0;
@@ -436,7 +469,7 @@ export class Stage {
       // Where the key light casts that corner on the floor.
       points[n++].copy(corner).addScaledVector(this.keyDirection, -(corner.y - floorY) / this.keyDirection.y);
     }
-    for (const [x, z] of CONTACT_OUTLINE) points[n++].set(x, floorY, z);
+    for (const [x, z] of this.contactOutline) points[n++].set(x, floorY, z);
     return points;
   }
 
@@ -446,7 +479,7 @@ export class Stage {
    * it covers, in each pass.
    */
   private fitFloor(outline: Vector3[] | null): void {
-    const half = FLOOR_SIZE / 2;
+    const half = this.floorSize / 2;
     let [minX, minZ, maxX, maxZ] = [-half, -half, half, half];
     if (outline) {
       const model = outline.slice(0, 16);
@@ -457,7 +490,7 @@ export class Stage {
     }
     this.shadowCatcher.visible = maxX > minX && maxZ > minZ;
     this.shadowCatcher.position.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
-    this.shadowCatcher.scale.set((maxX - minX) / FLOOR_SIZE, 1, (maxZ - minZ) / FLOOR_SIZE);
+    this.shadowCatcher.scale.set((maxX - minX) / this.floorSize, 1, (maxZ - minZ) / this.floorSize);
   }
 
   /**
