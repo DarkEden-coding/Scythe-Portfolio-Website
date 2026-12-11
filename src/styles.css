@@ -6,8 +6,8 @@
 
 /* ---------- nav ---------- */
 
-/* One card: the brand in the top lane and the links in a second lane under it, and the project
-   tabs on a curve rising from the second lane into the first (navLayout.ts places them, sets the card's height and draws its
+/* One card: the brand in the top lane and the project tabs on a curve rising from a second lane
+   into the first, with the links in their own pill under its right end (navLayout.ts places them, sets the card's height and draws its
    outline: glass clipped to it, an outline and a shadow). "Main menu" sits under it. */
 .nav { position: absolute; top: 20px; left: 0; right: 0; z-index: 5; }
 .nav__card { --lane: 56px; position: relative; height: var(--lane); }
@@ -21,8 +21,13 @@
 .nav__brand img:first-child { width: 26px; height: auto; }
 .nav__word { width: 104px; height: auto; }
 .nav__tray { position: absolute; right: 8px; top: 0; height: var(--lane); display: flex; align-items: center; gap: 8px; }
-/* On the curve the links sit in the second lane, under the tabs (navLayout.ts). */
-.nav__card.is-curved .nav__tray { top: 48px; }
+/* On the curve the links hang under the card's right end in a pill of their own (navLayout.ts). */
+.nav__card.is-curved .nav__tray {
+  top: calc(var(--lane) + 10px); right: 0; height: auto; padding: 4px; border-radius: 14px;
+  background: var(--card-glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--card-border); box-shadow: var(--shadow);
+}
+.nav__card.is-curved .nav__tray .nav__linkedin { border-radius: 10px; }
 .nav nav { display: flex; gap: 4px; font-size: 14px; }
 .nav nav a { white-space: nowrap; padding: 10px 16px; border-radius: 999px; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
 .nav nav a:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }

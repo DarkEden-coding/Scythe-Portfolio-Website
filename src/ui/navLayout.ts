@@ -1,8 +1,9 @@
-// The header: one card with the brand at the left of the top lane and the page links at the right
-// of a second lane, under it. The project tabs start in the second lane, under the brand, and
-// climb a curve into the top lane, where they run on over the links. Each tab turns with the curve
-// where it sits. Where the tabs don't fit that way, the links go back up to the top lane and the
-// tabs lie flat in the second lane, wrapping onto more rows as needed (the card loses `is-curved`).
+// The header: one card with the brand at the left of the top lane, and the project tabs on a
+// curve that rises from a second lane, under the brand, into the top lane, where they run on to the
+// right end. The page links hang under the card's right end in a pill of their own (styles.css),
+// so the tabs only have to be up before it. Each tab turns with the curve where it sits. Where the
+// tabs don't fit that way, the links go back into the top lane and the tabs lie flat in the second
+// lane, wrapping onto more rows as needed (the card loses `is-curved`).
 //
 // No box takes that shape, so the card is a path: its glass is clipped to it, and an SVG draws its
 // outline and shadow. Everything is placed again whenever the card, a tab or the links change size.
@@ -15,8 +16,6 @@ const CLEAR = 16; // kept free between the tabs and the brand or the links
 const GAP = 2; // between neighbouring tabs at least...
 const MAX_GAP = 16; // ...and at most, when there's room to spread them over
 const CORNER = 24;
-const DROP = 96; // how far across the bottom edge takes to drop back down to the second lane for the links
-const SHELF = 120; // kept, where there's room, between the top of the climb and that drop
 
 export interface Placement { x: number; y: number; angle: number } // middle, and turn in radians
 
@@ -59,14 +58,12 @@ function curved(width: number, lane: number, brandRight: number, linksLeft: numb
   const low = top + LANE_GAP;
   const total = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, widths.length - 1);
   // The climb sits in the middle of the row, but late enough that the tabs reach the top lane
-  // clear of the brand, and early enough that they're up before the links, a shelf short of them
-  // where there's room.
-  const dropStart = linksLeft - CLEAR - DROP;
+  // clear of the brand, and early enough that they're up before the links' pill.
   const centred = INSET + total / 2 - CLIMB / 2;
   const earliest = brandRight + CLEAR - 0.75 * CLIMB;
   const latest = linksLeft - CLEAR - CLIMB;
   if (earliest > latest) return null;
-  const start = Math.min(latest, Math.max(earliest, Math.min(centred, dropStart - SHELF - CLIMB)));
+  const start = Math.min(latest, Math.max(earliest, centred));
   const y = (x: number) => low + (top - low) * smooth((x - start) / CLIMB);
 
   // Distance along the curve at each whole x, to set the tabs out by length along it.
@@ -91,23 +88,19 @@ function curved(width: number, lane: number, brandRight: number, linksLeft: numb
     s += w + gap;
   }
 
-  // The bottom edge runs half a lane under the tabs' curve, and never above the top lane's bottom,
-  // then drops back down to take in the links.
-  const deep = low + lane / 2;
-  const drop = (x: number) => lane + (deep - lane) * smooth((x - dropStart) / DROP);
-  const bottom = (x: number) => Math.max(lane, y(x) + lane / 2, drop(x));
+  // The bottom edge runs half a lane under the tabs' curve, and never above the top lane's bottom.
+  const bottom = (x: number) => Math.max(lane, y(x) + lane / 2);
   const x0 = 0, x1 = width, R = CORNER;
   const f = (n: number) => n.toFixed(1);
-  let path = `M${R} 0H${f(x1 - R)}A${R} ${R} 0 0 1 ${f(x1)} ${R}V${f(deep - R)}A${R} ${R} 0 0 1 ${f(x1 - R)} ${f(deep)}`;
-  const edge: [number, string][] = [];
-  for (let x = x1 - R; x > x0 + R; x -= 4) edge.push([x, `${f(x)} ${f(bottom(x))}`]);
-  const left = bottom(x0);
-  path += edge.map(([, p]) => `L${p}`).join('') + `L${R} ${f(left)}A${R} ${R} 0 0 1 0 ${f(left - R)}V${R}A${R} ${R} 0 0 1 ${R} 0Z`;
+  const right = bottom(x1);
+  let path = `M${R} 0H${f(x1 - R)}A${R} ${R} 0 0 1 ${f(x1)} ${R}V${f(right - R)}A${R} ${R} 0 0 1 ${f(x1 - R)} ${f(right)}`;
+  const edge: string[] = [];
+  for (let x = x1 - R; x > x0 + R; x -= 4) edge.push(`${f(x)} ${f(bottom(x))}`);
+  const deep = bottom(x0);
+  path += edge.map((p) => `L${p}`).join('') + `L${R} ${f(deep)}A${R} ${R} 0 0 1 0 ${f(deep - R)}V${R}A${R} ${R} 0 0 1 ${R} 0Z`;
   return {
     placements, flat: false, end: last, path, height: deep,
-    climb: [start, start + CLIMB],
-    // The accent's edge stops where the edge drops for the links.
-    edge: `M${R} ${f(left)}` + edge.reverse().filter(([x]) => x < dropStart).map(([, p]) => `L${p}`).join(''),
+    climb: [start, start + CLIMB], edge: `M${R} ${f(deep)}` + edge.reverse().map((p) => `L${p}`).join(''),
   };
 }
 
